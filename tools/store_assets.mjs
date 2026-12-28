@@ -125,13 +125,16 @@ const article = await picture(news);
 
 // ───────────── Lay the captures out at the sizes the store asks for ─────────────
 
-const BASE = `<meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}body{overflow:hidden;font-family:"Inter Display",Inter,system-ui,sans-serif;color:#fff;background:#172048}
+const BASE = `<meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}body{overflow:hidden;font-family:"Inter Display",Inter,system-ui,sans-serif;color:#fff;background:#131418}
   h1{font-weight:700;letter-spacing:-.015em}img{display:block}</style>`;
 const full = (source) => `${BASE}<img src="${source}" style="width:1280px;height:800px">`;
 // The browser draws the toolbar popup outside the page, so it is laid over the page here at its real size.
 const withPopup = (page, popup) => `${full(page)}<img src="${popup}" style="position:absolute;top:14px;right:18px;width:475px;border-radius:12px;box-shadow:0 10px 40px #0006">`;
-const tile = (width, height, size, art) => `${BASE}<style>body{width:${width}px;height:${height}px;display:flex;align-items:center;justify-content:center;gap:${size * 0.4}px}h1{font-size:${size}px;line-height:1}img{width:${art}px}</style>
-  <img src="${icon}"><h1>${NAME}</h1>`;
+// The logo without its tile, and with the fishing line running in from the left edge.
+const art = readFileSync(join(extension, 'icons/icon.svg'), 'utf8').replace(/<rect[^>]*>/, '').replace('M0 46.5C', 'M-400 60C-250 30 -90 28 0 46.5C');
+if (!art.includes('M-400')) throw new Error('icon.svg changed: adjust the line in store_assets.mjs');
+const tile = (width, height, size, side) => `${BASE}<style>body{width:${width}px;height:${height}px;display:flex;align-items:center;justify-content:center;gap:${size * 0.3}px}h1{font-size:${size}px;line-height:1}svg{width:${side}px;overflow:visible}</style>
+  ${art}<h1>${NAME}</h1>`;
 
 const IMAGES = {
   'screenshot-1-warning': [1280, 800, full(danger)],

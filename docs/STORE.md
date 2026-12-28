@@ -5,7 +5,7 @@ Everything to paste or upload is on this page. Requirements were checked against
 ## Before you start
 
 1. **Try it in real Chrome** with [TESTING.md](TESTING.md). The automated tests use Chromium on Linux.
-2. **Make this repository public:** Settings → General → Danger Zone → Change visibility. The privacy policy link below only works after that. Check it in a private window.
+2. **Rename this repository and make it public.** On GitHub, open Settings → General, set the repository name to `nobite`, then scroll to Danger Zone → Change visibility. The links below only work after both. Open the privacy policy link in a private window to check.
 3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.0.0.zip` you were given.
 
 ## 1. Create the developer account
