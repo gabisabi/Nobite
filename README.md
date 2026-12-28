@@ -22,15 +22,17 @@ Works in Chrome, Edge and Brave on a computer.
 
 Nobite spots warning signs. It cannot promise that a link or file is safe, and it does not replace antivirus.
 
-## Windows app (test version)
+## Windows app (in testing)
 
 The extension only sees what happens in your browser. The app also checks links you click in other programs such as Discord or email, links you copy, and what is inside each new download. You can use both.
 
-1. **[Download the installer](https://github.com/gabisabi/Nobite/releases)**: open the newest version and click `Nobite-Setup-….exe` (108 MB).
+When a version is ready to try, its installer is on the [Releases page](https://github.com/gabisabi/Nobite/releases):
+
+1. Open the newest version there and click `Nobite-Setup-….exe` (about 108 MB).
 2. Open it. Windows may say it protected your PC, because the app is new and not signed. **More info → Run anyway** continues.
 3. Press **Agree and turn on**, then **Open Windows Settings**, and choose Nobite for **HTTP** and **HTTPS**. Links still open in your normal browser after the check.
 
-It is new and has had little testing on real PCs. If something goes wrong, uninstall it like any other app and choose your old browser again in Windows Settings under **Default apps**.
+If something goes wrong, uninstall it like any other app and choose your old browser again in Windows Settings under **Default apps**.
 
 ## More
 
