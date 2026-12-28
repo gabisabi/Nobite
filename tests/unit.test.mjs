@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { crc32, deflateRawSync } from 'node:zlib';
+import { stamped } from '../tools/stamp_site.mjs';
 
 const require = createRequire(import.meta.url);
 const file = (path) => new URL(`../extension/${path}`, import.meta.url);
@@ -445,8 +446,9 @@ test('website: its files exist, its installer link is current, and it may not co
   const links = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   for (const link of links) {
     if (link.startsWith('#')) assert.ok(page.includes(`id="${link.slice(1)}"`), link);
-    else if (!link.startsWith('https:')) assert.ok(readFileSync(new URL(link, root)).length, link);
+    else if (!link.startsWith('https:')) assert.ok(readFileSync(new URL(link.split('?')[0], root)).length, link);
   }
+  assert.equal(page, stamped(page), 'run node tools/stamp_site.mjs');
   const { version } = JSON.parse(readFileSync(new URL('windows/package.json', root), 'utf8'));
   assert.ok(links.some((link) => link.endsWith(`/v${version}/Nobite-Setup-${version}.exe`)));
   assert.match(page, /connect-src 'none'/);
