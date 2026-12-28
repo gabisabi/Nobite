@@ -30,7 +30,7 @@ Leave **Public** and all markets as they are. **Save & Continue**.
 **Website**
 
 ```text
-https://github.com/gabisabi/Nobite
+https://gabisabi.github.io/Nobite/
 ```
 
 **Support contact detail**

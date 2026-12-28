@@ -4,6 +4,8 @@
 
 **A free browser extension that checks links and downloads for warning signs before you open them.** It also strips tracking from addresses, tidies search results and points out pressure tactics. The checks run on your own computer, with no account, ads or tracking. Nothing is sent anywhere unless you use the optional Deep Scan with your own VirusTotal key.
 
+**[Open the website](https://gabisabi.github.io/Nobite/)** to try the check on a link without installing anything.
+
 ## Install it
 
 Works in Chrome, Edge and Brave on a computer.
