@@ -48,4 +48,5 @@ before=$(windows)
 open -a "$app" "$work/invoice.pdf"
 wait_for 'a disguised file opens the warning' "[ \"\$(windows)\" != '$before' ]"
 pkill -x Nobite || true
+sleep 1; rm -rf "$settings" # made by this script, see above
 exit $failed

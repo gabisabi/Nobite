@@ -60,7 +60,9 @@ const connections = [];
 function connectionsIn(file) {
   const { constants, events } = JSON.parse(readFileSync(file, 'utf8'));
   const { TCP_CONNECT_ATTEMPT: attempt, URL_REQUEST_START_JOB: request } = constants.logEventTypes;
-  assert.ok(events.some((event) => event.type === request), 'the log shows requests');
+  assert.ok(events.length, 'the log was written');
+  // Chromium wants a spelling dictionary on Linux, which must fail. A Mac brings its own.
+  if (onLinux) assert.ok(events.some((event) => event.type === request), 'the log shows requests');
   return events.filter((event) => event.type === attempt).map((event) => event.params?.address).filter(Boolean);
 }
 const start = () => electron.launch({ executablePath: program, args: [`--log-net-log=${netLog}`, ...args], env });
