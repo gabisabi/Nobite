@@ -13,9 +13,9 @@
 <meta property="og:url" content="https://gabisabi.github.io/Nobite/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ff5a35">
+<meta name="theme-color" content="#f5f4f0">
 <link rel="icon" href="extension/icons/icon48.png">
-<link rel="preload" href="site/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css">
 <script src="extension/shared/heuristics.js" defer></script>
 <script src="extension/shared/files.js" defer></script>
@@ -25,87 +25,81 @@
 </head>
 <body>
 
-<!-- Loading animation. It is CSS only and lifts by itself, so it can never block the page. -->
+<!-- The logo draws itself, then water washes over it. CSS only, and it always ends by itself. -->
 <div class="loader" id="loader" aria-hidden="true">
-  <svg viewBox="0 0 400 220">
-    <g class="l-hook" fill="none" stroke="#b9c9c8" stroke-width="4" stroke-linecap="round">
-      <path d="M250 -200V92"/><circle cx="250" cy="99" r="6"/><path d="M250 106v28a17 17 0 0 0 34 0v-9"/>
-    </g>
-    <g class="l-fish"><use href="#fish" transform="translate(8 120) scale(.42)"/></g>
-  </svg>
+  <div class="ink">
+    <svg viewBox="0 0 128 128" fill="none">
+      <g stroke="#979eab" stroke-width="2.6">
+        <path class="t1" pathLength="1" d="M-420 96C-260 10 -110 24 0 46.5C14.5 49.5 25.5 60 27.3 76.5"/>
+        <g class="t2"><path pathLength="1" d="M27.4 84V96.5a6.95 6.95 0 0 0 13.9 0V93"/><circle pathLength="1" cx="27.4" cy="80.5" r="3.1"/></g>
+      </g>
+      <path class="t3" d="M42.6 88v7.5l-2.7.2-3.7.5z" fill="#979eab"/>
+      <g class="dart" stroke="#ea6a45" stroke-width="7.8" stroke-miterlimit="6">
+        <path class="t4" pathLength="1" d="M77.2 101.5A44.3 44.3 0 0 0 35.3 28.4A44.5 44.5 0 0 0 79.8 71.9A39.8 39.8 0 0 1 110.2 86"/><path class="t5" pathLength="1" d="M66 32.4A26.8 26.8 0 0 1 90.3 38.2"/>
+      </g>
+    </svg>
+  </div>
+  <div class="sheet"></div>
 </div>
 
 <header class="sky" id="top">
   <nav aria-label="Main">
     <a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="40" height="40">Nobite</a>
     <div class="links">
-      <a href="#try">Try it</a><a href="#how">How it works</a><a href="#what">What it does</a><a href="#install">Install</a><a href="#contact">Contact</a>
+      <a href="#try">Try it</a><a href="#how">How it works</a><a href="#questions">Questions</a><a href="#contact">Contact</a><a class="button solid" href="#install">Get Nobite</a>
     </div>
   </nav>
   <div class="intro">
     <h1>Nobite checks links and downloads before you open them</h1>
     <p>Scams work by looking normal. Nobite is a free browser extension and Windows app that looks for the tricks they use, tells you what could go wrong, and lets you decide.</p>
     <div class="buttons">
-      <a class="button solid" href="#extension">Get the extension</a>
-      <a class="button" href="#windows">Get the Windows app</a>
+      <a class="button solid" href="#install">Get Nobite free</a>
+      <a class="button" href="#dive">See how scams work</a>
     </div>
-    <p class="small">Free. No account, no ads. The checks run on your own computer.</p>
+    <p class="small">No account. No ads. The checks run on your own computer.</p>
   </div>
   <svg class="boat" viewBox="0 0 640 380" aria-hidden="true">
-    <circle cx="330" cy="300" r="190" fill="#ffc08a"/>
-    <circle cx="330" cy="300" r="140" fill="#ffd6a8"/>
-    <g fill="#ffe7cc"><path d="M40 118c4-20 32-24 42-8 12-16 40-10 40 10h22a10 10 0 0 1 0 20H34a11 11 0 0 1 6-22z"/><path d="M520 60c4-16 26-18 34-6 10-12 32-8 32 8h16a8 8 0 0 1 0 16h-86a9 9 0 0 1 4-18z"/></g>
+    <circle cx="330" cy="300" r="190" fill="#dfe6eb"/>
+    <circle cx="330" cy="300" r="140" fill="#ebf0f3"/>
+    <g fill="#ffffff"><path d="M40 118c4-20 32-24 42-8 12-16 40-10 40 10h22a10 10 0 0 1 0 20H34a11 11 0 0 1 6-22z"/><path d="M520 60c4-16 26-18 34-6 10-12 32-8 32 8h16a8 8 0 0 1 0 16h-86a9 9 0 0 1 4-18z"/></g>
     <g class="rock">
-      <path d="M322 236Q420 60 492 96" fill="none" stroke="#131418" stroke-width="7" stroke-linecap="round"/>
-      <path d="M214 330c-4-62 10-104 50-108 42-4 62 40 62 108z" fill="#1f222b"/>
-      <path d="M276 222c34 6 50 48 50 108h-34c4-46-2-86-16-108z" fill="#343a48"/>
-      <path d="M222 214c-4-46 16-74 46-74 32 0 50 28 44 66-4 22-20 34-42 34-24 0-44-8-48-26z" fill="#1f222b"/>
-      <path d="M256 204c-2-24 8-38 26-38 16 0 24 14 21 34-2 14-12 22-24 22s-22-6-23-18z" fill="#0b0c0f"/>
-      <circle cx="277" cy="194" r="4" fill="#ffd6a8"/><circle cx="293" cy="194" r="4" fill="#ffd6a8"/>
-      <path d="M272 268q36 2 58-32" fill="none" stroke="#1f222b" stroke-width="22" stroke-linecap="round"/>
-      <path d="M130 318h300c-10 44-40 74-78 74H208c-38 0-68-30-78-74z" fill="#7a2a1c"/>
-      <path d="M130 318h300l-6 20H136z" fill="#a83c26"/>
-      <path d="M352 392c38 0 68-30 78-74h-46c-8 34-30 60-62 74z" fill="#5a1c12"/>
+      <path d="M492 94V420" stroke="#0c1b2e" stroke-width="2.5"/>
+      <path d="M322 236Q420 60 492 96" fill="none" stroke="#0c1b2e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M214 330c-4-62 10-104 50-108 42-4 62 40 62 108z" fill="#13263b"/>
+      <path d="M276 222c34 6 50 48 50 108h-34c4-46-2-86-16-108z" fill="#29425c"/>
+      <path d="M222 214c-4-46 16-74 46-74 32 0 50 28 44 66-4 22-20 34-42 34-24 0-44-8-48-26z" fill="#13263b"/>
+      <path d="M256 204c-2-24 8-38 26-38 16 0 24 14 21 34-2 14-12 22-24 22s-22-6-23-18z" fill="#07111d"/>
+      <circle cx="277" cy="194" r="4" fill="#ef7a55"/><circle cx="293" cy="194" r="4" fill="#ef7a55"/>
+      <path d="M272 268q36 2 58-32" fill="none" stroke="#13263b" stroke-width="22" stroke-linecap="round"/>
+      <path d="M130 318h300c-10 44-40 74-78 74H208c-38 0-68-30-78-74z" fill="#1b3652"/>
+      <path d="M130 318h300l-6 20H136z" fill="#355673"/>
+      <path d="M352 392c38 0 68-30 78-74h-46c-8 34-30 60-62 74z" fill="#10243a"/>
     </g>
-    <path d="M492 96V380" stroke="#131418" stroke-width="2.5"/>
   </svg>
-  <svg class="wave back" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30q100-30 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V60H0z" fill="#17707a"/></svg>
-  <svg class="wave" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34q50 22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V60H0z" fill="#0e5560"/></svg>
+  <svg class="wave back" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30q100-30 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V60H0z" fill="#2f658b"/></svg>
+  <svg class="wave" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34q50 22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V60H0z" fill="#1f4c6e"/></svg>
 </header>
 
-<main>
-<section class="sea" id="try">
-  <svg class="deep" viewBox="0 0 640 640" aria-hidden="true">
-    <defs>
-      <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a35"/><stop offset="1" stop-color="#ff8147"/></linearGradient>
-      <g id="fish">
-        <path d="M26 0C-14-18-44-66-84-78c14 30 18 54 16 78 2 24-2 48-16 78C-44 66-14 18 26 0z" fill="#e04423"/>
-        <path d="M112-56c18-34 52-48 86-46-14 14-20 34-18 56z" fill="#e04423"/>
-        <path d="M0 0C62-78 212-86 300 0 212 86 62 78 0 0z" fill="url(#skin)"/>
-        <path d="M0 0C62 78 212 86 300 0 212 44 72 42 0 0z" fill="#d93f20"/>
-        <path d="M40-28C96-62 184-62 236-34" fill="none" stroke="#ffb48a" stroke-width="7" stroke-linecap="round"/>
-        <path d="M206-46c-20 28-20 64 0 90" fill="none" stroke="#a92d14" stroke-width="6" stroke-linecap="round"/>
-        <path d="M150 14c-14 22-34 34-58 36 4-20 16-36 34-44z" fill="#a92d14"/>
-        <circle cx="246" cy="-14" r="15" fill="#fff"/><circle cx="240" cy="-13" r="7.5" fill="#131418"/>
-      </g>
-    </defs>
-    <path d="M150 0h120L40 640H-160zM420 0h70l-60 640H300z" fill="url(#ray)"/>
-    <g class="sway">
-      <path d="M492-46V214" stroke="#cfe3e0" stroke-width="2.5"/>
-      <g fill="none" stroke="#cfe3e0" stroke-width="8" stroke-linecap="round"><circle cx="492" cy="224" r="9"/><path d="M492 235v62a34 34 0 0 1-68 0v-14"/></g>
-      <path d="M424 278l-14 20 26-2z" fill="#cfe3e0"/>
-      <g transform="rotate(-7 400 316)">
-        <rect x="246" y="306" width="230" height="86" rx="16" fill="#08323b"/>
-        <rect x="246" y="298" width="230" height="86" rx="16" fill="#fff"/>
-        <text x="266" y="334" font-size="22" font-weight="700" fill="#131418">You won a prize!</text>
-        <text x="266" y="363" font-size="19" fill="#1a56c4" text-decoration="underline">Click here to claim</text>
-      </g>
-    </g>
-    <g class="bob"><use href="#fish" transform="translate(300 520) rotate(-9) scale(1.08)"/></g>
-    <g class="bubbles" fill="none" stroke="#bfe6e2" stroke-width="3"><circle cx="604" cy="400" r="9"/><circle cx="586" cy="360" r="5"/><circle cx="612" cy="330" r="6"/></g>
-  </svg>
+<main class="water" id="water">
+  <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+    <radialGradient id="lure"><stop offset="0" stop-color="#ff9a75" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a75" stop-opacity="0"/></radialGradient>
+    <radialGradient id="tail"><stop offset="0" stop-color="#ef7a55" stop-opacity=".8"/><stop offset="1" stop-color="#ef7a55" stop-opacity="0"/></radialGradient>
+  </defs></svg>
 
+  <!-- The fishing line. Only the hook is sticky, so it sinks as fast as you scroll. -->
+  <div class="rig" aria-hidden="true"><div class="tackle" id="tackle">
+    <div class="lamp"></div>
+    <svg viewBox="0 0 128 150" fill="none">
+      <g class="hook"><path d="M27.4 -4000V77.4" stroke="#cfe0de" stroke-width="1"/>
+        <g stroke="#cfe0de" stroke-width="2.6"><path pathLength="1" d="M27.4 84V96.5a6.95 6.95 0 0 0 13.9 0V93"/><circle cx="27.4" cy="80.5" r="3.1"/></g><path d="M42.6 88v7.5l-2.7.2-3.7.5z" fill="#cfe0de"/>
+        <g class="bait"><path d="M34 103v7" stroke="#cfe0de" stroke-width="1"/><rect x="2" y="110" width="64" height="26" rx="4.5" fill="#fff"/><circle cx="34" cy="112.6" r="1.4" fill="#0a1f33"/><text x="34" y="122" text-anchor="middle" font-size="6.8" font-weight="700" fill="#131418">You won a prize!</text><text x="34" y="131" text-anchor="middle" font-size="6" fill="#1a56c4" text-decoration="underline">Click here to claim</text></g>
+      </g>
+      <g class="swim"><g class="nibble" stroke="#ea6a45" stroke-width="7.8" stroke-miterlimit="6"><path d="M35.3 28.4A44.5 44.5 0 0 0 79.8 71.9A44.3 44.3 0 0 0 35.3 28.4z" fill="#5b2519" stroke="none"/><path d="M77.2 101.5A44.3 44.3 0 0 0 35.3 28.4A44.5 44.5 0 0 0 79.8 71.9A39.8 39.8 0 0 1 110.2 86"/><path d="M66 32.4A26.8 26.8 0 0 1 90.3 38.2"/></g></g>
+    </svg>
+  </div></div>
+
+  <section id="try" data-depth="0">
+  <svg class="rays" viewBox="0 0 900 800" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M260 0h130L190 800H-80zM560 0h80L560 800H380zM780 0h60l40 800H720z" fill="url(#ray)"/></svg>
   <div class="tool">
     <h2>Try the real check here</h2>
     <p>Paste a link, or pick an example. It runs in this page with the same code as the extension. Nothing is opened or sent.</p>
@@ -118,46 +112,91 @@
     <p class="file"><button type="button" class="button" id="pick">Check a file instead</button> <span>It is read on this device and never uploaded.</span></p>
     <input type="file" id="file" hidden>
   </div>
-</section>
+  </section>
 
-<section class="how" id="how">
-  <h2>How it works</h2>
-  <ol class="steps">
+  <div id="dive"></div>
+  <svg class="school" viewBox="0 0 520 170" aria-hidden="true" fill="#86a9c4"><path d="M40 40c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M110 22c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M180 52c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M250 28c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M330 56c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M90 84c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M160 104c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M236 92c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M306 112c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M384 90c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M140 146c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M220 140c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M410 34c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/> <path d="M450 66c14-12 34-12 46 0-12 12-32 12-46 0zm2 0l-13-9v18z"/></svg>
+  <article class="creature" data-depth="10">
+    <svg class="art a-octopus" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><path class="o" pathLength="1" d="M206 152C160 164 120 146 92 184S44 262 22 234" fill="none" stroke-width="17"/><path class="o" pathLength="1" d="M226 164C190 200 166 214 156 254S112 316 84 300" fill="none" stroke-width="17"/><path class="o" pathLength="1" d="M248 168C244 216 222 240 236 286S206 330 186 318" fill="none" stroke-width="17"/><path class="o" pathLength="1" d="M268 166C284 212 270 250 304 280S360 316 374 294" fill="none" stroke-width="17"/><path class="o" pathLength="1" d="M286 156C326 172 340 214 386 218S448 244 460 214" fill="none" stroke-width="17"/><path class="o" pathLength="1" d="M300 136C340 134 372 156 406 128S456 98 446 70" fill="none" stroke-width="17"/><g class="d" fill="none" stroke="#5f7f9b" stroke-width="17" stroke-dasharray="13 15"><path d="M206 152C160 164 120 146 92 184S44 262 22 234"/><path d="M226 164C190 200 166 214 156 254S112 316 84 300"/><path d="M248 168C244 216 222 240 236 286S206 330 186 318"/><path d="M268 166C284 212 270 250 304 280S360 316 374 294"/><path d="M286 156C326 172 340 214 386 218S448 244 460 214"/><path d="M300 136C340 134 372 156 406 128S456 98 446 70"/></g><path class="o" pathLength="1" d="M194 158C156 112 166 46 226 30C292 16 338 64 324 116C318 138 304 154 286 164C254 176 218 174 194 158z"/><g class="d"><path d="M206 40l-10-24M276 34l12-22" stroke="#c6d7e5" stroke-width="7" stroke-linecap="round"/><circle cx="222" cy="104" r="17" fill="#e8f0f6"/><circle cx="280" cy="100" r="17" fill="#e8f0f6"/><path d="M212 104h20M270 100h20" stroke="#0a1828" stroke-width="9" stroke-linecap="round"/><path d="M196 74q14-12 30-8M262 60q18-6 32 6" fill="none" stroke="#5f7f9b" stroke-width="9" stroke-linecap="round"/></g></svg>
+    <div><p class="m">10 m</p><h3>Mimic octopus</h3><p>It copies other animals so nobody looks twice. Fake links do the same: this one swaps a letter in paypal for a number.</p><p class="says danger" data-link="https://paypa1.example/signin"><b>Danger 75</b> <code>paypa1.example/signin</code></p></div>
+  </article>
+  <article class="creature flip" data-depth="25">
+    <svg class="art a-puffer" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><path class="o" pathLength="1" d="M124 172C92 146 66 140 46 114C54 152 54 190 46 230C66 204 92 198 124 172z"/><polygon class="o" pathLength="1" points="330,172 356,192 325,203 344,230 311,231 321,263 289,253 288,286 261,267 250,298 230,272 210,298 199,267 172,286 171,253 139,263 149,231 116,230 135,203 104,192 130,172 104,152 135,141 116,114 149,113 139,81 171,91 172,58 199,77 210,46 230,72 250,46 261,77 288,58 289,91 321,81 311,113 344,114 325,141 356,152"/><path class="o" pathLength="1" d="M206 176C176 180 160 200 162 226C186 228 208 212 214 188"/><g class="d"><path d="M150 214C186 240 274 240 310 212" fill="none" stroke="#46657f" stroke-width="5" stroke-linecap="round"/><circle cx="276" cy="132" r="25" fill="#e8f0f6"/><circle cx="282" cy="133" r="12" fill="#0a1828"/><circle cx="287" cy="128" r="4" fill="#e8f0f6"/><circle cx="322" cy="182" r="10" fill="#0a1828" stroke="#c6d7e5" stroke-width="7"/><g fill="#c6d7e5"><circle cx="196" cy="112" r="7"/><circle cx="226" cy="96" r="7"/><circle cx="178" cy="142" r="7"/><circle cx="216" cy="138" r="7"/><circle cx="240" cy="170" r="7"/></g></g></svg>
+    <div><p class="m">25 m</p><h3>Pufferfish</h3><p>It blows itself up to scare you. Scam pages do it with “only 1 left” and countdowns. Nobite points them out, and tells you when a countdown starts over.</p><p class="says caution">Marked as a pressure tactic</p></div>
+  </article>
+
+  <p class="zone" data-depth="200"><b>Twilight zone</b><span>200 m. The sunlight fades from here.</span></p>
+
+  <section id="how" data-depth="220">
+    <h2>How it works</h2>
+    <ol class="steps">
     <li><h3>You point at a link, or a download finishes</h3><p>Nobite looks at it right then. You do not have to open anything or press a button.</p></li>
     <li><h3>It looks for the tricks scams use</h3><p>Look-alike names such as paypa1, text that shows a different site than the one it opens, a program disguised as a PDF, and dozens more.</p></li>
     <li><h3>Every sign adds to a risk score</h3><p>You see the score, what could go wrong and why, in plain words. Then you choose.</p></li>
   </ol>
-  <div class="scale">
+    <div class="scale">
     <div class="safe"><b>0 to 29</b><strong>No warning signs</strong><span>It opens as normal. That is not a promise that it is safe.</span></div>
     <div class="caution"><b>30 to 59</b><strong>Caution</strong><span>Nobite asks before a link opens, and shows the result for a file.</span></div>
     <div class="danger"><b>60 to 100</b><strong>Danger</strong><span>The link is stopped by a full-page warning. For a file, a window opens and offers to delete it.</span></div>
   </div>
-</section>
+  </section>
+  <article class="creature" data-depth="400">
+    <svg class="art a-hatchet" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><path class="o" pathLength="1" d="M70 122C84 96 118 82 150 76C212 64 278 90 320 138L390 128L428 92C420 130 420 162 430 200L390 160L320 168C300 214 270 264 206 282C150 288 98 232 86 180C82 158 60 142 70 122z"/><path class="o" pathLength="1" d="M232 74C246 50 268 42 288 44C284 66 286 82 292 102"/><g class="d"><path d="M72 128l32 34" stroke="#c6d7e5" stroke-width="7" stroke-linecap="round"/><circle cx="134" cy="126" r="26" fill="#0a1828" stroke="#c6d7e5" stroke-width="7"/><circle cx="134" cy="118" r="9" fill="#e8f0f6"/><path d="M190 104C184 150 190 200 214 240M232 104C226 146 234 184 256 214" fill="none" stroke="#46657f" stroke-width="5" stroke-linecap="round"/><g class="glow" fill="#ef7a55"><circle cx="116" cy="212" r="7"/><circle cx="134" cy="236" r="7"/><circle cx="156" cy="254" r="7"/><circle cx="182" cy="264" r="7"/><circle cx="208" cy="262" r="7"/><circle cx="234" cy="248" r="7"/><circle cx="258" cy="228" r="7"/><circle cx="280" cy="204" r="7"/></g></g></svg>
+    <div><p class="m">400 m</p><h3>Hatchetfish</h3><p>Lights on its belly hide its outline from anything below. Some links hide too: the text says northbank.example, but it opens a bare number.</p><p class="says danger" data-link="[https://www.northbank.example/login](http://203.0.113.7/northbank/login)"><b>Danger 95</b> <code>203.0.113.7/northbank</code></p></div>
+  </article>
+  <svg class="whale" viewBox="0 0 660 220" aria-hidden="true"><path d="M20 120C20 60 120 44 260 56C380 66 460 90 520 118L592 78C588 108 602 120 644 128C602 140 588 152 590 182L520 146C440 178 330 188 250 184L226 214C206 210 198 196 200 182C150 180 110 190 60 172C30 160 20 140 20 120z" fill="#1c4263"/><path d="M34 146C80 158 130 154 176 142" fill="none" stroke="#0a1f33" stroke-width="5" stroke-linecap="round"/><circle cx="196" cy="128" r="5" fill="#0a1f33"/></svg>
+  <article class="creature flip" data-depth="700">
+    <svg class="art a-barreleye" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><path class="o" pathLength="1" d="M60 194C58 124 110 80 180 76C272 74 342 120 386 168L444 118C438 160 442 202 456 244L386 208C330 252 240 274 160 264C100 256 62 236 60 194z"/><path class="o" pathLength="1" d="M234 200C274 230 304 226 326 252C284 266 246 248 234 200z"/><g class="d"><path d="M62 188C50 108 102 62 178 70C216 76 232 108 226 146C176 146 112 158 62 188z" fill="#c6d7e5" fill-opacity=".2" stroke="#c6d7e5" stroke-width="7"/><g class="glow" fill="#ef7a55"><rect x="112" y="94" width="32" height="56" rx="16"/><rect x="164" y="88" width="32" height="56" rx="16"/></g><path d="M64 212q22 16 50 6" fill="none" stroke="#c6d7e5" stroke-width="7" stroke-linecap="round"/><path d="M280 116C300 150 304 190 290 226M326 138C338 160 340 184 332 206" fill="none" stroke="#46657f" stroke-width="5" stroke-linecap="round"/></g></svg>
+    <div><p class="m">700 m</p><h3>Barreleye</h3><p>Its head is see-through, and its eyes look straight up through it. Nobite’s Inspect view does that to a link: it takes the address apart without opening it.</p><p class="says ">Nothing is opened</p></div>
+  </article>
 
-<section class="what" id="what">
-  <div class="shot"><img src="site/hover.png" width="960" height="520" loading="lazy" alt="An email with a bank link. Nobite shows that the link really opens 203.0.113.7 and rates it Danger 95."></div>
-  <div class="text">
-    <h2>It shows where a link really goes</h2>
-    <p>The email says northbank.example. The link opens something else. Point at any link and Nobite shows the real address and a risk score.</p>
-    <p class="small">The bank and the addresses are made up.</p>
-  </div>
-  <div class="shot tall"><img src="site/file.png" width="1200" height="1130" loading="lazy" alt="Nobite's result for invoice.pdf.exe: Danger, 80 out of 100. If it is harmful, it could steal your logins."></div>
-  <div class="text">
-    <h2>It warns you about disguised files</h2>
-    <p>Windows usually hides the last part of a file name, so a program can pass for a document. Nobite shows what the file really is and what it could do. The result opens by itself.</p>
-  </div>
-  <ul class="more">
-    <li><h3>Tracking</h3><p>Removes common tracking codes from addresses and blocks about 100 known trackers.</p></li>
-    <li><h3>Search</h3><p>Dims ads and hides sites you do not want on Google, Bing and DuckDuckGo.</p></li>
-    <li><h3>Pressure tactics</h3><p>Points out fake urgency and countdowns that start over.</p></li>
-    <li><h3>Deep Scan</h3><p>Optional. Asks VirusTotal about a link or file, with your own free key, when you ask for it.</p></li>
-  </ul>
-</section>
+  <p class="zone" data-depth="1000"><b>Midnight zone</b><span>1,000 m. No sunlight gets this far.</span></p>
+  <article class="creature" data-depth="1200">
+    <svg class="art a-angler" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><g class="d glow"><circle cx="64" cy="70" r="64" fill="url(#lure)"/></g><path class="o" pathLength="1" d="M196 92C184 34 116 14 72 56" fill="none"/><path class="o" pathLength="1" d="M150 110C212 72 314 86 356 154C378 144 402 126 436 122C424 152 424 188 442 222C406 218 380 206 356 196C324 268 220 306 130 276C92 264 62 238 48 204L64 198C104 218 154 202 180 166C152 152 112 148 84 154C98 134 124 118 150 110z"/><path class="o" pathLength="1" d="M256 200C284 214 296 242 286 266C262 256 248 228 256 200z"/><g class="d"><path d="M94 152l6 30 9-31zM118 150l6 32 9-30zM144 154l4 26 10-20zM74 203l5-36 10 41zM98 210l8-38 9 37zM124 207l8-32 9 25zM148 194l7-22 8 10z" fill="#e8f0f6"/><circle cx="178" cy="132" r="13" fill="#e8f0f6"/><circle cx="174" cy="133" r="6" fill="#0a1828"/><path d="M262 88l14-22 6 30M300 104l20-16-2 30" fill="none" stroke="#c6d7e5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle class="glow" cx="66" cy="66" r="15" fill="#ff9a75"/></g></svg>
+    <div><p class="m">1,200 m</p><h3>Anglerfish</h3><p>That little light looks like food, right up to the teeth. “Claim your prize” messages are the same thing with a link on the end.</p><p class="says danger" data-link="https://paypal.com-claim-prize.example/login"><b>Danger 60</b> <code>paypal.com-claim-prize.example</code></p></div>
+  </article>
+  <article class="creature flip" data-depth="2000">
+    <svg class="art a-gulper" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><path class="o" pathLength="1" d="M398 262C444 306 474 250 440 218S376 190 402 150" fill="none"/><path class="o" pathLength="1" d="M256 132C194 100 132 72 80 70C56 70 52 94 72 102C132 116 192 142 216 176C160 180 100 196 60 232C90 288 196 300 268 238C330 218 370 232 400 264C388 218 330 172 256 132z"/><g class="d"><circle cx="92" cy="86" r="8" fill="#e8f0f6"/><circle cx="90" cy="86" r="4" fill="#0a1828"/><path d="M92 228C132 202 178 196 214 200M118 252C154 226 196 218 232 216" fill="none" stroke="#46657f" stroke-width="5" stroke-linecap="round"/><circle class="glow" cx="402" cy="146" r="30" fill="url(#tail)"/><circle class="glow" cx="402" cy="146" r="10" fill="#ef7a55"/></g></svg>
+    <div><p class="m">2,000 m</p><h3>Gulper eel</h3><p>Thin and harmless, until the mouth opens. invoice.pdf.exe looks like a document, but it is a program. Nobite tells you before you open it.</p><p class="says danger" data-link="https://files.example/invoice.pdf.exe"><b>Danger 80</b> <code>invoice.pdf.exe</code></p></div>
+  </article>
 
-<section class="install" id="install">
-  <h2>Install Nobite</h2>
-  <p>You can use one or both. They need a computer, not a phone.</p>
-  <div class="pair">
+  <section id="what" data-depth="2800">
+    <h2>What you see when something is wrong</h2>
+    <div class="shots">
+      <figure><img src="site/hover.png" width="960" height="520" loading="lazy" alt="An email with a bank link. Nobite shows that the link really opens 203.0.113.7 and rates it Danger 95."><figcaption><b>Point at a link</b> and Nobite shows where it really goes. The bank here is made up.</figcaption></figure>
+      <figure><img src="site/file.png" width="1200" height="1130" loading="lazy" alt="Nobite's result for invoice.pdf.exe: Danger, 80 out of 100. If it is harmful, it could steal your logins."><figcaption><b>Download a risky file</b> and this opens by itself. It lists what the file could do and why Nobite warns you.</figcaption></figure>
+    </div>
+  </section>
+  <p class="zone" data-depth="4000"><b>The abyss</b><span>4,000 m. It is close to freezing here.</span></p>
+  <article class="creature" data-depth="4200">
+    <svg class="art a-dumbo" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><g class="ear"><path class="o" pathLength="1" d="M168 104C126 36 62 54 70 104C92 122 130 128 160 128z"/></g><g class="ear r"><path class="o" pathLength="1" d="M312 104C354 36 418 54 410 104C388 122 350 128 320 128z"/></g><path class="o" pathLength="1" d="M240 40C180 40 150 90 152 152C150 192 110 222 82 264C108 264 122 280 140 294C160 278 176 286 192 306C208 286 226 286 240 308C254 286 272 286 288 306C304 286 320 278 340 294C358 280 372 264 398 264C370 222 330 192 328 152C330 90 300 40 240 40z"/><g class="d"><circle cx="204" cy="156" r="18" fill="#0a1828"/><circle cx="276" cy="156" r="18" fill="#0a1828"/><circle cx="210" cy="149" r="6" fill="#e8f0f6"/><circle cx="282" cy="149" r="6" fill="#e8f0f6"/><path d="M196 214C190 236 176 250 164 262M240 216v52M284 214c6 22 20 36 32 48" fill="none" stroke="#46657f" stroke-width="5" stroke-linecap="round"/></g></svg>
+    <div><p class="m">4,200 m</p><h3>Dumbo octopus</h3><p>Not everything down here is out to get you. When Nobite finds nothing wrong, it stays quiet and the link opens as normal.</p><p class="says safe" data-link="https://en.wikipedia.org/wiki/Fishing"><b>Safe 0</b> <code>en.wikipedia.org/wiki/Fishing</code></p></div>
+  </article>
+
+  <p class="zone" data-depth="6000"><b>The trenches</b><span>6,000 m. Only the deepest cracks in the sea floor go further.</span></p>
+
+  <section id="questions" data-depth="7000">
+    <h2>Good to know</h2>
+    <dl>
+    <div><dt>Is it an antivirus?</dt><dd>No. Nobite finds warning signs, not known viruses. It will miss some scams and sometimes flag an honest site, so keep Windows Security turned on.</dd></div>
+    <div><dt>Can you see what I browse?</dt><dd>No. There is no server, account or tracking. Only a Deep Scan sends anything, and it goes to VirusTotal with your own key. <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Read the privacy policy</a>.</dd></div>
+    <div><dt>What does it cost?</dt><dd>Nothing. There is no paid version.</dd></div>
+    <div><dt>Can I turn parts off?</dt><dd>Yes. Each part has its own switch, and you can pause Nobite on one site or everywhere.</dd></div>
+    <div><dt>Does it work on phones?</dt><dd>No, only on a computer. The check on this page works on a phone too.</dd></div>
+    <div><dt>What else does it do?</dt><dd>It removes tracking codes from addresses, blocks about 100 known trackers, and dims ads on Google, Bing and DuckDuckGo. An optional Deep Scan asks VirusTotal about a link or file.</dd></div>
+    <div><dt>Can I see the code?</dt><dd>Yes, <a href="https://github.com/gabisabi/Nobite">all of it is on GitHub</a>, with a list of <a href="https://github.com/gabisabi/Nobite/blob/main/docs/LIMITATIONS.md">what it can and cannot detect</a>.</dd></div>
+  </dl>
+  </section>
+</main>
+
+<footer class="floor" id="floor" data-depth="10900">
+  <svg class="dune" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C220 0 420 20 640 62s420 50 620 6 260-40 340-18V120H0z" fill="#eeece6"/></svg>
+  <svg class="rocks" viewBox="0 0 420 150" aria-hidden="true"><path d="M20 130c0-44 34-78 80-78s86 34 86 78z" fill="#cbc6ba"/><path d="M106 53c46 2 80 35 80 77h-44c2-36-10-62-36-77z" fill="#b3ad9f"/><path d="M250 124c-8-26 16-42 54-40s84 0 88 22-20 28-60 28-76 6-82-10z" fill="#d8d3c8"/><path d="M262 92l-6-16M286 84l-2-18M312 84l4-18M338 84l8-16M364 90l12-12" stroke="#d8d3c8" stroke-width="7" stroke-linecap="round"/><path d="M250 124c20 10 100 8 140-16-2 22-26 26-58 26s-76 6-82-10z" fill="#bdb7a9"/><path d="M0 132c60-16 330-16 420 0-60 18-360 18-420 0z" fill="#e2dfd6"/></svg>
+  <section class="install" id="install">
+    <p class="m">About 11 km down. You reached the bottom, and nobody took the bait.</p>
+    <h2>Install Nobite</h2>
+    <p>You can use one or both. They need a computer, not a phone.</p>
+    <div class="pair">
     <article id="extension">
       <h3>Browser extension</h3>
       <p>For Edge, Chrome and Brave. Checks links, downloads, tracking and search while you browse.</p>
@@ -182,35 +221,22 @@
       <p class="small">To undo it, uninstall Nobite and choose your old browser again under Default apps.</p>
     </article>
   </div>
-</section>
-
-<section class="questions" id="questions">
-  <h2>Good to know</h2>
-  <dl>
-    <div><dt>Is it an antivirus?</dt><dd>No. Nobite finds warning signs, not known viruses. It will miss some scams and sometimes flag an honest site, so keep Windows Security turned on.</dd></div>
-    <div><dt>Can you see what I browse?</dt><dd>No. There is no server, account or tracking. Only a Deep Scan sends anything, and it goes to VirusTotal with your own key. <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Read the privacy policy</a>.</dd></div>
-    <div><dt>What does it cost?</dt><dd>Nothing. There is no paid version.</dd></div>
-    <div><dt>Can I turn parts off?</dt><dd>Yes. Each part has its own switch, and you can pause Nobite on one site or everywhere.</dd></div>
-    <div><dt>Does it work on phones?</dt><dd>No, only on a computer. The check on this page works on a phone too.</dd></div>
-    <div><dt>Can I see the code?</dt><dd>Yes, <a href="https://github.com/gabisabi/Nobite">all of it is on GitHub</a>, with a list of <a href="https://github.com/gabisabi/Nobite/blob/main/docs/LIMITATIONS.md">what it can and cannot detect</a>.</dd></div>
-  </dl>
-</section>
-</main>
-
-<footer class="floor" id="contact">
-  <svg class="dune" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C220 0 420 20 640 62s420 50 620 6 260-40 340-18V120H0z" fill="#f3c58d"/></svg>
-  <svg class="weed" viewBox="0 0 260 300" aria-hidden="true"><g class="wave-weed" fill="none" stroke-linecap="round" stroke-width="16"><path d="M60 300c-30-60 30-90 4-150s10-70 0-110" stroke="#17707a"/><path d="M110 300c26-50-20-80 6-130s-4-50 4-80" stroke="#0e5560"/><path d="M160 300c-20-40 22-60 6-100" stroke="#17707a"/></g><path d="M176 300c0-30 22-48 46-48s38 20 38 48z" fill="#c98f58"/><path d="M222 252c24 0 38 20 38 48h-22c0-22-4-38-16-48z" fill="#a8713f"/><path d="M-10 300c40-26 90-22 140-14s110-4 170 14c-60 22-250 22-310 0z" fill="#e8b579"/></svg>
-  <div class="contact">
+  </section>
+  <section id="contact"><div class="contact">
     <h2>Contact</h2>
     <p>Found a bug, a wrong warning or a scam it missed? Have an idea or a question? Open an issue on GitHub. You need a free GitHub account.</p>
     <a class="button solid" href="https://github.com/gabisabi/Nobite/issues/new">Write a message on GitHub</a>
     <p class="small">Issues are public, so leave out passwords, private links and personal details.</p>
-  </div>
+  </div></section>
   <div class="end">
-    <a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="40" height="40">Nobite</a>
-    <p><a href="https://github.com/gabisabi/Nobite">GitHub</a> <a href="https://github.com/gabisabi/Nobite/releases">All versions</a> <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Privacy</a></p>
-    <p class="small">This page sets no cookies and has no analytics. GitHub hosts it and may log visits.</p>
+    <div class="who"><a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="36" height="36">Nobite</a><p>Checks links and downloads for warning signs. Free and open to read.</p></div>
+    <div><h3>Download</h3><a href="#extension">Browser extension</a><a href="#windows">Windows app</a><a href="https://github.com/gabisabi/Nobite/releases">All versions</a></div>
+    <div><h3>Learn more</h3><a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Privacy policy</a><a href="https://github.com/gabisabi/Nobite/blob/main/docs/LIMITATIONS.md">What it can detect</a><a href="https://github.com/gabisabi/Nobite">Source code</a></div>
+    <div><h3>Contact</h3><a href="https://github.com/gabisabi/Nobite/issues/new">Report a problem</a><a href="https://github.com/gabisabi/Nobite/issues">See all reports</a></div>
+    <p class="fine">This page sets no cookies and has no analytics. GitHub hosts it and may log visits.</p>
   </div>
 </footer>
+
+<div class="depth" id="depth" hidden><b id="meters">0 m</b><span id="zone">Sunlight zone</span><a href="#install">Get Nobite</a></div>
 </body>
 </html>

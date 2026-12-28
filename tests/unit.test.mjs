@@ -450,4 +450,12 @@ test('website: its files exist, its installer link is current, and it may not co
   const { version } = JSON.parse(readFileSync(new URL('windows/package.json', root), 'utf8'));
   assert.ok(links.some((link) => link.endsWith(`/v${version}/Nobite-Setup-${version}.exe`)));
   assert.match(page, /connect-src 'none'/);
+  // The scores printed next to the sea animals are the ones Nobite really gives.
+  const shown = [...page.matchAll(/data-link="([^"]+)"><b>(\w+) (\d+)<\/b>/g)];
+  assert.ok(shown.length >= 5);
+  for (const [, link, label, points] of shown) {
+    const { href, text } = H.parsePastedLink(link);
+    const result = H.analyzeLink({ href, rawHref: href, text, allow: [], block: [], ratings: {} });
+    assert.equal(`${result.label} ${result.score}`, `${label} ${points}`, link);
+  }
 });
