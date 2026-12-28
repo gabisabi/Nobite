@@ -49,7 +49,7 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 - On Linux, browsers do not note where a file came from, so only its name and contents are checked. It uses X11, also on Wayland desktops, because Wayland hides copied text from programs in the background.
 - Deep Scan does not work on networks that need a proxy server.
 - It does not update itself. Install a newer version over the old one.
-- It has been tested with automated checks on Windows, macOS and Ubuntu, and by hand on one Windows PC only. It needs more testing on others.
+- It has been tested with automated checks on macOS 15, macOS 26 and Ubuntu, with the shared parts for Windows, and by hand on one Windows PC only. It needs more testing on others.
 
 ## Privacy
 
