@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Demo: fake urgency</title><link rel="stylesheet" href="style.css">
+<h1>Demo: fake urgency</h1>
+<p>Expected: a note at the bottom left within a few seconds listing pressure tactics, then “Countdown restarted while you were here” after about ten seconds.</p>
+<p>Dummy lamp, 20.00. <strong>Only 1 left!</strong> 14 people are viewing this right now.</p>
+<p>Offer ends in <span class="countdown" id="t">00:00:10</span></p>
+<script>
+  let left = 10;
+  setInterval(() => { left = left ? left - 1 : 10; document.getElementById('t').textContent = `00:00:${String(left).padStart(2, '0')}`; }, 1000);
+</script></html>

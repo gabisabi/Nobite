@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Demo: link that changes when clicked</title><link rel="stylesheet" href="style.css">
+<h1>Demo: link that changes when clicked</h1>
+<p>Expected: hovering says Safe, but clicking still opens a warning, because the page swaps the address during the click.</p>
+<p><a id="swap" href="https://example.com/">A harmless-looking link</a></p>
+<script>document.getElementById('swap').addEventListener('click', (e) => { e.currentTarget.href = 'https://paypa1.example/'; });</script></html>

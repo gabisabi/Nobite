@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Link paused – Porchlight</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="warning.css">
+  <!-- No inline scripts or styles: the extension's CSP forbids them. -->
+  <script src="../shared/heuristics.js" defer></script>
+  <script src="../shared/report_view.js" defer></script>
+  <script src="../shared/storage.js" defer></script>
+  <script src="../shared/deep_scan_view.js" defer></script>
+  <script src="warning.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="brand"><img src="../icons/icon32.png" alt="" width="24" height="24"> Porchlight</p>
+    <h1 id="headline">This link was stopped before it opened</h1>
+    <p id="lead" class="lead"></p>
+    <div id="report"></div>
+    <div class="actions" id="actions" hidden>
+      <button type="button" class="pl-button pl-primary" id="back">Go Back Safely</button>
+      <button type="button" class="pl-button" id="inspect" aria-expanded="false" aria-controls="details">Inspect Only (No Open)</button>
+      <button type="button" class="pl-button pl-plain" id="open">Open Anyway</button>
+    </div>
+    <div id="details" hidden></div>
+    <div id="deep-scan"></div>
+    <div class="rules" id="rules" hidden>
+      <button type="button" class="pl-button pl-plain pl-small" id="trust"></button>
+      <button type="button" class="pl-button pl-plain pl-small" id="block"></button>
+    </div>
+    <p class="fine">This score comes from patterns in the address and link text, checked on your device. It can be wrong in both directions.</p>
+  </main>
+</body>
+</html>

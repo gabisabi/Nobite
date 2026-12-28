@@ -1,0 +1,5 @@
+body { max-width: 860px; margin: 40px auto; padding: 0 20px; font: 16px/1.55 system-ui, sans-serif; color: #1d2329; background: #fbfbf9; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid #ddd; vertical-align: top; }
+td a { overflow-wrap: anywhere; } .overlay { position: fixed; inset: 0; background: rgb(0 0 0 / .5); z-index: 999; }
+.box { position: fixed; z-index: 1000; top: 50%; left: 50%; translate: -50% -50%; width: 420px; max-width: 90vw; padding: 24px; background: #fff; border: 1px solid #999; }
+.locked { overflow: hidden; }

@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Demo: newsletter pop-up</title><link rel="stylesheet" href="style.css">
+<h1>Demo: newsletter pop-up</h1>
+<p>Turn on “Hide newsletter pop-ups” in Settings first. Expected: the pop-up appears after a second, is hidden shortly after, scrolling works, and a note offers “Show it”.</p>
+<p style="height: 1600px">Scroll space.</p>
+<script>
+  setTimeout(() => {
+    document.body.classList.add('locked');
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="backdrop"></div><div class="box modal" id="box" role="dialog"><h2>Join our newsletter</h2><p>Get 10% off your first order. By signing up you consent to receive emails.</p><input type="email" placeholder="Email"> <button>Sign me up</button></div>`);
+  }, 1000);
+</script></html>

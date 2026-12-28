@@ -1,0 +1,106 @@
+{
+  // Chrome, Edge and Brave accept // comments when loading unpacked, but the
+  // Web Store rejects them. `node tools/package.mjs` strips them for upload.
+  "manifest_version": 3,
+  "name": "Porchlight: Local Link & Privacy Shields",
+  "short_name": "Porchlight",
+  "version": "1.0.0",
+  "description": "See where a link really goes before you open it. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
+  "minimum_chrome_version": "116",
+
+  "permissions": [
+    // Settings, lists, notes and counters, in this browser profile only.
+    "storage",
+
+    // Runs rules/privacy_rules.json (block trackers, strip tracking parameters).
+    // The browser applies the rules itself, so the extension never sees the
+    // requests. The "WithHostAccess" variant respects per-site access limits
+    // the user sets and adds no install warning beyond the host access below.
+    "declarativeNetRequestWithHostAccess",
+
+    // Reads which of OUR rules fired, for the counters. Chrome returns rule
+    // number, tab number and time, never the address of the request.
+    "declarativeNetRequestFeedback",
+
+    // One delayed wake-up after page loads to add up those counters. Without
+    // it the service worker would have to stay awake.
+    "alarms"
+
+    // Deliberately NOT requested: tabs, history, webRequest, webNavigation,
+    // cookies, downloads, scripting, identity, clipboardRead.
+  ],
+
+  "host_permissions": [
+    // Links have to be checked on whatever page they appear, and Chrome only
+    // lets redirect rules (parameter stripping) run where there is host access.
+    // Users can narrow this under "Site access" on the extension's Details page.
+    "http://*/*",
+    "https://*/*"
+  ],
+
+  // "split" gives Incognito its own process and in-memory storage. The full-page
+  // warning cannot open in an Incognito tab under the default "spanning" mode.
+  "incognito": "split",
+
+  "content_security_policy": {
+    // connect-src is the enforceable half of "no telemetry": the browser refuses
+    // any request from extension code except to its own files and VirusTotal
+    // (contacted only for a Deep Scan). Add a host here to enable another provider.
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://www.virustotal.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
+
+  "background": { "service_worker": "background/service_worker.js" },
+
+  "action": {
+    "default_title": "Porchlight",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+
+  // The same dashboard in a full tab. Importing a file needs it: a file picker
+  // closes the small popup.
+  "options_ui": { "page": "popup/popup.html", "open_in_tab": true },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "privacy_rules", "enabled": true, "path": "rules/privacy_rules.json" }
+    ]
+  },
+
+  "content_scripts": [
+    {
+      // Module 1. Runs in frames too, because webmail and ads often put links
+      // in one. document_start so our click listener is registered first.
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["shared/heuristics.js", "shared/report_view.js", "content/common.js", "content/link_shield.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      // Module 3. Match patterns cannot express "google.<any country>", so a glob
+      // narrows the list and search_cleaner.js re-checks the exact hostname.
+      "matches": ["*://*/search*", "*://duckduckgo.com/*", "*://html.duckduckgo.com/*"],
+      "include_globs": ["*://www.google.*/search*", "*://www.bing.com/search*", "*://duckduckgo.com/*", "*://html.duckduckgo.com/*"],
+      "js": ["shared/search_lists.js", "content/search_cleaner.js"],
+      "css": ["content/search_cleaner.css"],
+      "run_at": "document_start"
+    },
+    {
+      // Modules 4 and 5. Top frame only, after the page is usable.
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["shared/text_signals.js", "content/page_hygiene.js"],
+      "run_at": "document_idle"
+    }
+  ]
+
+  // No "web_accessible_resources" on purpose: websites cannot probe for our
+  // files to detect that the extension is installed.
+}

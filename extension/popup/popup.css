@@ -1,0 +1,80 @@
+/* Colours and shared components (.pl-*) come from shared/report_view.js. */
+html { background: #14171c; color-scheme: dark; }
+body { margin: 0; width: 380px; color: var(--pl-text); font: 14px/1.45 var(--pl-font); }
+body.full { width: auto; max-width: 560px; margin: 0 auto; padding: 24px 0 64px; }
+[hidden] { display: none !important; }
+
+header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 650; }
+h2 { margin: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.master { display: flex; align-items: center; gap: 10px; color: var(--pl-dim); cursor: pointer; }
+
+nav { position: sticky; top: 0; z-index: 1; display: flex; gap: 18px; padding: 0 16px; background: var(--pl-bg); border-bottom: 1px solid var(--pl-line); }
+nav button { padding: 8px 0 9px; font: 600 13px var(--pl-font); color: var(--pl-dim); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+nav button:hover { color: var(--pl-text); }
+nav button[aria-selected="true"] { color: var(--pl-text); border-color: var(--pl-accent); }
+nav button:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: -2px; border-radius: 4px; }
+
+main > section { padding: 14px 16px 18px; }
+.block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--pl-line); }
+.hint { margin: 4px 0 0; color: var(--pl-dim); font-size: 13px; }
+.hint:empty, .problem:empty { display: none; }
+.problem, .ds-problem { margin: 8px 0 0; color: var(--pl-danger); font-size: 13px; }
+.inline { display: flex; gap: 8px; }
+.hint + .inline, .hint + .pl-button { margin-top: 10px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.scan label, .list-form label, #note-form > label { display: block; margin-bottom: 6px; font-weight: 600; }
+
+.field { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px 10px; font: 13px var(--pl-mono); color: var(--pl-text); background: var(--pl-surface); border: 1px solid var(--pl-line); border-radius: 7px; }
+.field::placeholder { color: var(--pl-dim); opacity: 1; }
+.field:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 1px; }
+textarea.field { resize: vertical; font-family: var(--pl-font); }
+
+#scan-result { margin-top: 12px; padding: 14px; background: var(--pl-surface); border-radius: 10px; }
+#scan-result .buttons { margin-top: 12px; }
+#scan-result .pl-inspector { margin-top: 12px; }
+.ds { margin-top: 12px; } .ds-output { margin-top: 10px; } .ds-output:empty { display: none; }
+.ds-result { margin: 0 0 4px; } .ds-result b { color: var(--pl-tone); } .ds-link { color: var(--pl-accent); }
+.ds-key { display: grid; gap: 8px; justify-items: start; }
+
+.site-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tag { flex: none; color: var(--pl-dim); font-size: 13px; }
+.tag.trusted, .tag.allowed { color: var(--pl-safe); } .tag.caution { color: var(--pl-caution); } .tag.blocked { color: var(--pl-danger); }
+details { margin-top: 8px; } summary { cursor: pointer; font-size: 13px; color: var(--pl-accent); }
+summary:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 2px; border-radius: 3px; }
+.plain { list-style: none; margin: 6px 0 0; padding: 0; }
+#tracker-list li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font: 12.5px var(--pl-mono); color: var(--pl-dim); }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; cursor: pointer; }
+.row b { display: block; font-weight: 600; }
+.row small { display: block; color: var(--pl-dim); font-size: 13px; line-height: 1.35; }
+.row select { flex: none; padding: 6px 8px; font: 13px var(--pl-font); color: var(--pl-text); background: var(--pl-raised); border: 1px solid var(--pl-line); border-radius: 7px; }
+.row select:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 1px; }
+.off-note { color: var(--pl-dim); }
+
+input[role="switch"] { appearance: none; flex: none; position: relative; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #4a5260; cursor: pointer; transition: background .12s; }
+input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--pl-text); transition: translate .12s; }
+input[role="switch"]:checked { background: var(--pl-accent); }
+input[role="switch"]:checked::after { translate: 16px 0; background: var(--pl-on-accent); }
+input[role="switch"]:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { input[role="switch"], input[role="switch"]::after { transition: none; } }
+body.paused #shields { opacity: .5; }
+
+.counters { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.counters th { font-weight: 400; } .counters thead th { color: var(--pl-dim); font-size: 13px; }
+.counters th, .counters td { padding: 4px 0; text-align: right; }
+.counters th[scope="col"] { width: 4.8em; }
+.counters tbody th { text-align: left; } .counters tbody td { font-weight: 600; } .counters tbody td:nth-child(2) { font-size: 16px; }
+
+.count { color: var(--pl-dim); font-weight: 400; }
+.domains li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--pl-line); }
+.domains li:last-child { border: 0; }
+.domains .name { min-width: 0; font: 13px var(--pl-mono); overflow-wrap: anywhere; }
+.domains .name small { display: block; font: 13px/1.4 var(--pl-font); color: var(--pl-dim); }
+.domains .empty { color: var(--pl-dim); font-size: 13px; border: 0; }
+.domains .pl-button { flex: none; padding: 3px 8px; }
+.domains .side { flex: none; }
+.rating { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 0; border: 0; }
+.rating legend { padding: 0; margin-bottom: 4px; } .rating label { display: flex; align-items: center; gap: 5px; }
+.rating input { accent-color: var(--pl-accent); margin: 0; }
+#note-form > label { margin-top: 12px; }

@@ -1,0 +1,40 @@
+/*
+ * content/search_cleaner.css — injected by the manifest so ads can be dimmed or
+ * hidden before the first paint. Every rule depends on an attribute that
+ * search_cleaner.js sets on <html>, so nothing applies until settings are known.
+ * Ad selectors mirror `adBlocks` in shared/search_lists.js (unit-tested).
+ */
+
+/* Google */
+html[data-porchlight-ads="hide"]:not([data-porchlight-reveal]) :is(#tads, #tadsb, #bottomads, #taw .commercial-unit-desktop-top, .commercial-unit-desktop-rhs, .cu-container, [data-text-ad]),
+/* Bing */
+html[data-porchlight-ads="hide"]:not([data-porchlight-reveal]) :is(#b_results > li.b_ad, .b_adTop, .b_adBottom, .b_adLastChild, #b_context .b_ad),
+/* DuckDuckGo */
+html[data-porchlight-ads="hide"]:not([data-porchlight-reveal]) :is(article[data-testid="ad"], [data-testid="ads"], .result--ad, .module--carousel-products),
+/* Cards recognised by their ad links */
+html[data-porchlight-ads="hide"]:not([data-porchlight-reveal]) [data-porchlight-ad],
+/* Blocked or copycat results */
+html:not([data-porchlight-reveal]) [data-porchlight-result="hide"] {
+  display: none !important;
+}
+
+html[data-porchlight-ads="dim"] :is(#tads, #tadsb, #bottomads, #taw .commercial-unit-desktop-top, .commercial-unit-desktop-rhs, .cu-container, [data-text-ad]),
+html[data-porchlight-ads="dim"] :is(#b_results > li.b_ad, .b_adTop, .b_adBottom, .b_adLastChild, #b_context .b_ad),
+html[data-porchlight-ads="dim"] :is(article[data-testid="ad"], [data-testid="ads"], .result--ad, .module--carousel-products),
+html[data-porchlight-ads="dim"] [data-porchlight-ad],
+[data-porchlight-result="dim"],
+html[data-porchlight-reveal] [data-porchlight-result="hide"] {
+  opacity: .35 !important;
+  transition: opacity .12s;
+}
+
+/* Never fade twice when one ad block sits inside another. */
+html[data-porchlight-ads="dim"] :is(#tads, #tadsb, #bottomads, .b_adTop, .b_adBottom, [data-testid="ads"]) :is([data-text-ad], .b_ad, [data-testid="ad"], [data-porchlight-ad]) {
+  opacity: 1 !important;
+}
+
+/* Dimmed is not disabled: pointing at or tabbing into a block restores it. */
+html[data-porchlight-ads="dim"] :is(#tads, #tadsb, #bottomads, .commercial-unit-desktop-top, .commercial-unit-desktop-rhs, .cu-container, [data-text-ad], .b_ad, .b_adTop, .b_adBottom, article[data-testid="ad"], .result--ad, [data-porchlight-ad]):is(:hover, :focus-within),
+[data-porchlight-result]:is(:hover, :focus-within) {
+  opacity: 1 !important;
+}

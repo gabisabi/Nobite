@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Demo: paywall (must stay)</title><link rel="stylesheet" href="style.css">
+<h1>Demo: paywall (must stay)</h1>
+<p>Expected: the box is never hidden, even with the option on.</p>
+<p style="height: 1600px">Scroll space.</p>
+<script>
+  setTimeout(() => {
+    document.body.classList.add('locked');
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="backdrop"></div><div class="box modal" id="box" role="dialog"><h2>Subscribe to continue reading</h2><p>Join our newsletter list or log in. Already a subscriber?</p><input type="email" placeholder="Email"> <button>Subscribe for 4.00/month</button></div>`);
+  }, 1000);
+</script></html>

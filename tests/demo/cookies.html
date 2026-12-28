@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Demo: cookie choice (must stay)</title><link rel="stylesheet" href="style.css">
+<h1>Demo: cookie choice (must stay)</h1>
+<p>Expected: the box is never hidden, even with the option on.</p>
+<p style="height: 1600px">Scroll space.</p>
+<script>
+  setTimeout(() => {
+    document.body.classList.add('locked');
+    document.body.insertAdjacentHTML('beforeend', `<div class="overlay" id="backdrop"></div><div class="box modal" id="box" role="dialog"><h2>We use cookies</h2><p>Accept all cookies or manage preferences. Subscribe to our newsletter.</p><input type="email" placeholder="Email"> <button>Reject all</button></div>`);
+  }, 1000);
+</script></html>

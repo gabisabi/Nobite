@@ -1,0 +1,6 @@
+dist/
+# Written by the browser when it loads the folder unpacked
+_metadata/
+
+# Dependencies for the optional browser tests
+node_modules/

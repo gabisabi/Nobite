@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Porchlight</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="popup.css">
+  <script src="../shared/heuristics.js" defer></script>
+  <script src="../shared/report_view.js" defer></script>
+  <script src="../shared/storage.js" defer></script>
+  <script src="../shared/deep_scan_view.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="../icons/icon32.png" alt="" width="24" height="24">
+    <h1>Porchlight</h1>
+    <label class="master"><span id="master-label">On</span>
+      <input type="checkbox" role="switch" id="master" aria-label="All shields"></label>
+  </header>
+
+  <nav role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-home" aria-controls="home" aria-selected="true">Dashboard</button>
+    <button type="button" role="tab" id="tab-lists" aria-controls="lists" aria-selected="false" tabindex="-1">Lists &amp; notes</button>
+    <button type="button" role="tab" id="tab-settings" aria-controls="settings" aria-selected="false" tabindex="-1">Settings</button>
+  </nav>
+
+  <main>
+    <!-- ───────────── Dashboard ───────────── -->
+    <section id="home" role="tabpanel" aria-labelledby="tab-home">
+      <form id="scan" class="scan">
+        <label for="scan-input">Paste a link to scan</label>
+        <div class="inline">
+          <input class="field" id="scan-input" autocomplete="off" spellcheck="false" placeholder="https://…">
+          <button type="submit" class="pl-button pl-primary pl-small">Scan</button>
+        </div>
+        <p class="hint" id="scan-hint">Checked on this device. The link is not opened.</p>
+      </form>
+      <div id="scan-result" hidden></div>
+
+      <section id="site" class="block" hidden>
+        <div class="site-head">
+          <h2 id="site-host"></h2><span id="site-tag" class="tag"></span>
+        </div>
+        <p id="site-summary" class="hint"></p>
+        <details id="site-trackers" hidden><summary>What was blocked</summary><ul id="tracker-list" class="plain"></ul></details>
+        <div class="buttons">
+          <button type="button" class="pl-button pl-small" id="site-pause"></button>
+          <button type="button" class="pl-button pl-small" id="site-note">Rate or add a note</button>
+        </div>
+      </section>
+
+      <section class="block" aria-label="Shields" id="shields"></section>
+
+      <section class="block" aria-labelledby="counters-title">
+        <h2 id="counters-title">Counters</h2>
+        <table class="counters">
+          <thead><tr><td></td><th scope="col">Today</th><th scope="col">All time</th></tr></thead>
+          <tbody id="counters"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <!-- ───────────── Lists & notes ───────────── -->
+    <section id="lists" role="tabpanel" aria-labelledby="tab-lists" hidden>
+      <form id="list-form" class="list-form">
+        <label for="list-domain">Add a domain</label>
+        <input class="field" id="list-domain" autocomplete="off" spellcheck="false" placeholder="example.com">
+        <div class="buttons">
+          <button type="submit" value="allow" class="pl-button pl-small">Allow</button>
+          <button type="submit" value="block" class="pl-button pl-small">Block</button>
+          <button type="submit" value="note" class="pl-button pl-small">Rate or note</button>
+        </div>
+        <p class="problem" id="list-problem" role="alert"></p>
+      </form>
+
+      <form id="note-form" class="block" hidden>
+        <h2 id="note-title"></h2>
+        <fieldset class="rating">
+          <legend>Your trust rating</legend>
+          <label><input type="radio" name="rating" value="0" checked>None</label>
+          <label><input type="radio" name="rating" value="1">1</label>
+          <label><input type="radio" name="rating" value="2">2</label>
+          <label><input type="radio" name="rating" value="3">3</label>
+          <label><input type="radio" name="rating" value="4">4</label>
+          <label><input type="radio" name="rating" value="5">5</label>
+        </fieldset>
+        <p class="hint">1 or 2 makes links to this site show Caution. Higher ratings are shown but never lower a risk score.</p>
+        <label for="note-text">Note</label>
+        <textarea class="field" id="note-text" rows="3" maxlength="500"></textarea>
+        <div class="buttons">
+          <button type="submit" class="pl-button pl-primary pl-small">Save</button>
+          <button type="button" class="pl-button pl-plain pl-small" id="note-cancel">Cancel</button>
+        </div>
+      </form>
+
+      <section class="block"><h2>Allowed <span class="count" id="allow-count"></span></h2>
+        <p class="hint">Links to these domains are never flagged.</p><ul class="plain domains" id="allow-list"></ul></section>
+      <section class="block"><h2>Blocked <span class="count" id="block-count"></span></h2>
+        <p class="hint">Hidden from search results. Links to them open a warning.</p><ul class="plain domains" id="block-list"></ul></section>
+      <section class="block"><h2>Paused sites <span class="count" id="pausedSites-count"></span></h2>
+        <p class="hint">All shields are off while you are on these sites.</p><ul class="plain domains" id="pausedSites-list"></ul></section>
+      <section class="block"><h2>Ratings and notes <span class="count" id="notes-count"></span></h2>
+        <ul class="plain domains" id="notes-list"></ul></section>
+
+      <section class="block"><h2>Backup</h2>
+        <p class="hint">A JSON file with your settings, lists and notes. Your API key is never included.</p>
+        <div class="buttons">
+          <button type="button" class="pl-button pl-small" id="export">Export JSON</button>
+          <button type="button" class="pl-button pl-small" id="import">Import JSON</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <p class="hint" id="backup-status" role="status"></p>
+      </section>
+    </section>
+
+    <!-- ───────────── Settings ───────────── -->
+    <section id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <div id="settings-fields"></div>
+      <section class="block"><h2>Deep Scan</h2>
+        <p class="hint">Off until you add your own free VirusTotal API key. The key is stored unencrypted in this browser profile, like other extension data.</p>
+        <form id="key-form" class="inline">
+          <input class="field" id="key-input" type="password" autocomplete="off" spellcheck="false" aria-label="VirusTotal API key">
+          <button type="submit" class="pl-button pl-small" id="key-save">Save</button>
+        </form>
+        <p class="hint" id="key-status" role="status"></p>
+        <label class="row"><span><b>Look up automatically on warning pages</b><small>Sends each address that triggers a full-page warning to VirusTotal.</small></span>
+          <input type="checkbox" role="switch" id="autoDeepScan"></label>
+      </section>
+      <section class="block"><h2>Privacy</h2>
+        <p class="hint">No account, analytics or remote code. Your browser enforces that extension pages can only contact VirusTotal, and only for a Deep Scan.</p>
+        <button type="button" class="pl-button pl-small" id="reset-stats">Reset counters</button>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

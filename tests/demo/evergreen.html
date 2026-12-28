@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Demo: countdown that starts over</title><link rel="stylesheet" href="style.css">
+<h1>Demo: countdown that starts over on every visit</h1>
+<p>Expected: nothing on the first visit. Reload after more than two minutes and the note says “Countdown starts over on each visit”.</p>
+<p>Dummy price reserved: <span class="countdown" id="t">14:59</span></p>
+<script>
+  let left = 899;
+  setInterval(() => { left--; document.getElementById('t').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; }, 1000);
+</script></html>
