@@ -6,7 +6,7 @@
  * the user presses Deep Scan (or turned on automatic lookups).
  */
 'use strict';
-const { heuristics: H, report: R, storage: S, createDeepScan } = globalThis.Porchlight;
+const { heuristics: H, report: R, storage: S, createDeepScan } = globalThis.Nobite;
 const $ = (id) => document.getElementById(id);
 
 const HEADLINES = {
@@ -38,7 +38,7 @@ async function start() {
   const result = H.analyzeLink({ ...entry.link, pageHost: entry.pageHost, allow: lists.allow, block: lists.block, ratings });
   if (!result.ok) { $('lead').textContent = result.error; $('open').remove(); return; }
 
-  document.title = `${result.label}: ${result.displayHost} – Porchlight`;
+  document.title = `${result.label}: ${result.displayHost} – Nobite`;
   $('headline').textContent = result.tag === 'blocked' ? 'You blocked this site' : HEADLINES[result.level];
   $('lead').textContent = `Nothing has been opened yet. The link was on ${entry.pageHost ? H.toUnicodeHost(entry.pageHost) : 'the previous page'}.`;
   $('report').append(R.render(result));

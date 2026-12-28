@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { handler as demo } from './serve.mjs';
 
-const SECTIONS = ['links', 'demo links', 'privacy', 'search', 'pages', 'overlays', 'popup'];
+const SECTIONS = ['setup', 'links', 'demo links', 'privacy', 'search', 'pages', 'overlays', 'popup'];
 if (!process.env.SECTION && !process.env.ONLY) {
   const runs = await Promise.all(SECTIONS.map((section) => new Promise((done) => {
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, SECTION: section }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -34,7 +34,7 @@ if (!process.env.SECTION && !process.env.ONLY) {
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const extension = process.env.EXTENSION_DIR ?? fileURLToPath(new URL('../extension', import.meta.url));
-const work = mkdtempSync(join(tmpdir(), 'porchlight-'));
+const work = mkdtempSync(join(tmpdir(), 'nobite-'));
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
 
@@ -144,7 +144,7 @@ async function press(page, label, nth = 0) {
 }
 const shadowText = async (page) => (await shadow(page)).text;
 const storage = (key) => worker.evaluate(async (k) => (await chrome.storage.local.get(k))[k], key);
-const setSettings = (change) => worker.evaluate(async (c) => { await Porchlight.storage.updateSettings((s) => { const { shields, ...rest } = c; Object.assign(s, rest); Object.assign(s.shields, shields); }); await applying; }, change);
+const setSettings = (change) => worker.evaluate(async (c) => { await Nobite.storage.updateSettings((s) => { const { shields, ...rest } = c; Object.assign(s, rest); Object.assign(s.shields, shields); }); await applying; }, change);
 const shot = (page, name, options) => (shots ? page.screenshot({ path: join(shots, `${name}.png`), ...options }) : null);
 
 async function open(url) { const page = await context.newPage(); await page.goto(url); await sleep(150); return page; }
@@ -161,12 +161,12 @@ async function popup(url, hash = '') {
     }, url);
   }
   await page.goto(`chrome-extension://${id}/popup/popup.html${hash}`);
-  await page.waitForSelector('#counters tr');
+  await page.waitForSelector('#counters tr', { state: 'attached' });
   return page;
 }
 
 let passed = 0;
-let section = 'links';
+let section = 'setup';
 async function test(name, body) {
   if (process.env.ONLY ? !name.includes(process.env.ONLY) : section !== process.env.SECTION) return;
   try { await body(); passed++; console.log(`ok   ${name}`); }
@@ -176,7 +176,65 @@ async function test(name, body) {
 
 // ───────────────────────── Module 1 ─────────────────────────
 
-await until(() => worker.evaluate(() => typeof applying === 'object' && chrome.declarativeNetRequest.getEnabledRulesets().then((r) => r.length)), 'startup');
+const rulesOn = () => worker.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets().then((r) => r.length > 0));
+const welcomeTab = () => context.pages().find((page) => page.url().endsWith('/welcome/welcome.html'));
+
+await test('nothing runs before the user agrees, and declining keeps it off', async () => {
+  await until(welcomeTab, 'welcome page after installation');
+  const welcome = welcomeTab();
+  await welcome.waitForSelector('#agree:visible');
+  assert.match(await welcome.innerText('main'), /Sends\s+Nothing, unless you use the optional Deep Scan/);
+  await shot(welcome, 'welcome');
+
+  const quiet = async (when) => {
+    seen.length = 0;
+    const page = await open('https://app.example/?utm_source=dummy');
+    await until(() => seen.some((s) => s.startsWith('www.google-analytics.com')), `tracker untouched ${when}`);
+    assert.ok(page.url().includes('utm_source'), 'the address is left alone');
+    await page.goto(base);
+    await page.hover('a[href="https://paypa1.example/signin"]');
+    await sleep(700);
+    assert.equal((await shadow(page)).count, 0, 'no badge');
+    await page.close();
+    assert.equal(await rulesOn(), false);
+    assert.equal(await storage('stats'), undefined, 'nothing is counted');
+  };
+  await quiet('before an answer');
+  await welcome.click('#decline');
+  assert.match(await welcome.innerText('#status'), /stays off/);
+  await quiet('after “Not now”');
+
+  // Neither a backup nor a page can answer for the user.
+  await worker.evaluate(() => Nobite.storage.importBackup(JSON.stringify({ app: 'nobite', consent: { version: 1 }, settings: { paused: false, consent: { version: 1 } } })));
+  assert.equal(await storage('consent'), undefined);
+  assert.equal(await rulesOn(), false);
+
+  const dash = await popup('');
+  assert.ok(await dash.isVisible('#open-setup') && !(await dash.isVisible('main')) && !(await dash.isVisible('.master')));
+  await shot(dash, 'popup-setup');
+});
+
+await test('agreeing turns everything on, once', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${id}/welcome/welcome.html`);
+  const waiting = await popup('');
+  await page.click('#agree');
+  await until(async () => /Nobite is on/.test(await page.innerText('#status')), 'confirmation');
+  assert.equal(await rulesOn(), true);
+  assert.ok(!(await page.isVisible('#choice')) && await waiting.isVisible('main') && !(await waiting.isVisible('#setup')));
+  const shop = await open('https://shop.example/?utm_source=dummy');
+  assert.equal(shop.url(), 'https://shop.example/');
+  // Changed data practices ask again: an older agreement no longer counts.
+  await worker.evaluate(async () => { await chrome.storage.local.set({ consent: { version: 0, date: '2026-01-01' } }); await scheduleApply(); });
+  assert.equal(await rulesOn(), false);
+});
+
+// Every other test starts after setup.
+if (process.env.SECTION !== 'setup') await until(welcomeTab, 'welcome page'); // the first section closed it already
+await worker.evaluate(async () => { await Nobite.storage.agree(); await scheduleApply(); });
+await until(rulesOn, 'startup');
+await welcomeTab()?.close();
+section = 'links';
 
 await test('hover badge shows verdict and real domain, only after pointing', async () => {
   const page = await open(base);
@@ -184,7 +242,7 @@ await test('hover badge shows verdict and real domain, only after pointing', asy
   await page.hover('a[href="https://paypa1.example/signin"]');
   await until(async () => /Danger 75\s+paypa1\.example/.test(await shadowText(page)), 'danger badge');
   await shot(page, 'badge-danger', { clip: { x: 0, y: 180, width: 900, height: 260 } });
-  await page.hover('a[href="https://bit.ly/__porchlight__dummy__"]');
+  await page.hover('a[href="https://bit.ly/__nobite__dummy__"]');
   await until(async () => /Caution 35\s+bit\.ly/.test(await shadowText(page)), 'caution badge');
   await page.hover('a[href="https://support.google.com/"]');
   await until(async () => /Safe\s+support\.google\.com\s+Official Google domain/.test(await shadowText(page)), 'safe badge');
@@ -206,7 +264,7 @@ await test('every demo link: safe ones navigate, risky ones never reach the netw
     if (level === 'safe') await until(reached, `${check} to open`);
     else if (level === 'danger') await page.waitForURL(/chrome-extension:.*warning\.html/);
     else {
-      await until(async () => /Porchlight paused this link/.test(await shadowText(page)), `${check} dialog`);
+      await until(async () => /Nobite paused this link/.test(await shadowText(page)), `${check} dialog`);
       assert.equal(page.url(), `${base}/`);
     }
     if (level !== 'safe') assert.ok(!reached(), `${check}: the address was requested`);
@@ -216,7 +274,7 @@ await test('every demo link: safe ones navigate, risky ones never reach the netw
 section = 'links';
 await test('caution dialog: Go Back, Inspect and Open Anyway', async () => {
   const page = await open(base);
-  const link = 'a[href="https://bit.ly/__porchlight__dummy__"]';
+  const link = 'a[href="https://bit.ly/__nobite__dummy__"]';
   await page.click(link);
   await until(async () => /Go Back Safely/.test(await shadowText(page)), 'dialog');
   await press(page, 'Inspect Only');
@@ -228,7 +286,7 @@ await test('caution dialog: Go Back, Inspect and Open Anyway', async () => {
   await page.click(link);
   await until(async () => /Open Anyway/.test(await shadowText(page)), 'dialog again');
   await press(page, 'Open Anyway');
-  await page.waitForURL('https://bit.ly/__porchlight__dummy__');
+  await page.waitForURL('https://bit.ly/__nobite__dummy__');
 });
 
 await test('danger page: contents, Inspect, Go Back, Open Anyway, and a clean history', async () => {
@@ -272,7 +330,7 @@ await test('new-tab clicks and frames open the warning in its own tab; Go Back c
 
 await test('a double-click cannot confirm the warning it triggers', async () => {
   const page = await open(base);
-  await page.click('a[href="https://bit.ly/__porchlight__dummy__"]');
+  await page.click('a[href="https://bit.ly/__nobite__dummy__"]');
   await until(async () => /Open Anyway/.test(await shadowText(page)), 'dialog');
   assert.ok(!(await shadow(page)).has('Open Anyway') && (await shadow(page)).has('Go Back Safely'), 'only the safe choice is ready at once');
   await until(async () => (await shadow(page)).has('Open Anyway'), 'button to become available');
@@ -281,7 +339,7 @@ await test('a double-click cannot confirm the warning it triggers', async () => 
 await test('works under a strict page CSP, and catches an address swapped during the click', async () => {
   const page = await open('https://csp.example/');
   await page.click('#l');
-  await until(async () => /Porchlight paused this link/.test(await shadowText(page)), 'dialog under CSP');
+  await until(async () => /Nobite paused this link/.test(await shadowText(page)), 'dialog under CSP');
   const swap = await open(`${base}/swap.html`);
   seen.length = 0;
   await swap.click('#swap');
@@ -291,10 +349,10 @@ await test('works under a strict page CSP, and catches an address swapped during
 
 await test('page scripts cannot read storage, press the buttons or reach the extension', async () => {
   const page = await open(base);
-  await page.click('a[href="https://bit.ly/__porchlight__dummy__"]');
+  await page.click('a[href="https://bit.ly/__nobite__dummy__"]');
   await until(async () => /Open Anyway/.test(await shadowText(page)), 'dialog');
   assert.equal(await page.evaluate(() => [...document.documentElement.children].filter((e) => e.shadowRoot).length), 0);
-  assert.equal(await page.evaluate(() => globalThis.Porchlight), undefined);
+  assert.equal(await page.evaluate(() => globalThis.Nobite), undefined);
   assert.equal(await page.evaluate(async (u) => { try { await fetch(u); return 'readable'; } catch { return 'refused'; } }, `chrome-extension://${id}/manifest.json`), 'refused');
   // Content scripts run beside the page; storage must be closed to them too.
   const cdp = await context.newCDPSession(page);
@@ -361,7 +419,7 @@ await test('pausing one site lifts every rule there, and resuming restores them'
 });
 
 await test('a paused site is exempt from its first request, and stays so when other settings change', async () => {
-  const setPaused = (method) => worker.evaluate(async (m) => { await Porchlight.storage[m]('pausedSites', 'app.example'); await scheduleApply(); }, method);
+  const setPaused = (method) => worker.evaluate(async (m) => { await Nobite.storage[m]('pausedSites', 'app.example'); await scheduleApply(); }, method);
   const allowed = (path) => seen.some((s) => s.startsWith(`www.google-analytics.com/${path}`));
   await setPaused('addToList');
   const page = await context.newPage();
@@ -370,7 +428,7 @@ await test('a paused site is exempt from its first request, and stays so when ot
     await page.goto('https://app.example/');
     await until(() => allowed('a.js'), `first tracker on load ${load}`, 1000);
   }
-  await worker.evaluate(async () => { await Porchlight.storage.setNote('other.example', { rating: 3 }); await scheduleApply(); });
+  await worker.evaluate(async () => { await Nobite.storage.setNote('other.example', { rating: 3 }); await scheduleApply(); });
   await page.evaluate(() => { document.head.append(Object.assign(document.createElement('script'), { src: 'https://www.google-analytics.com/late.js' })); });
   await until(() => allowed('late.js'), 'tracker on the page that was already open');
   await setPaused('removeFromList');
@@ -402,7 +460,7 @@ await test('Google: ads dimmed, copycat dimmed, tags, one-click block, undo, chi
   for (const label of ['Trusted Brand', 'Unknown', 'Caution', 'Forums & Reddit', 'Official Docs', 'on the copycat list']) assert.ok(text.includes(label), label);
   const opacity = (selector) => page.locator(selector).first().evaluate((e) => getComputedStyle(e).opacity);
   await until(async () => await opacity('#tads') === '0.35', 'ads dimmed');
-  assert.equal(await result('codegrepper').getAttribute('data-porchlight-result'), 'dim');
+  assert.equal(await result('codegrepper').getAttribute('data-nobite-result'), 'dim');
   await shot(page, 'search-google');
 
   await press(page, 'Block this domain', 3);
@@ -426,14 +484,14 @@ await test('Google: ads dimmed, copycat dimmed, tags, one-click block, undo, chi
 });
 
 await test('Bing redirects and DuckDuckGo late results are matched to the real domain', async () => {
-  await worker.evaluate(() => Porchlight.storage.addToList('block', 'spam.example'));
+  await worker.evaluate(() => Nobite.storage.addToList('block', 'spam.example'));
   const bing = await open('https://www.bing.com/search?q=test');
   await until(async () => !(await bing.getByText('Spam via Bing').isVisible()), 'Bing result hidden');
   assert.ok(await bing.getByText('GitHub').isVisible());
   const duck = await open('https://duckduckgo.com/?q=test');
-  await until(() => duck.locator('[data-porchlight-result="hide"]').count(), 'late DuckDuckGo result hidden');
+  await until(() => duck.locator('[data-nobite-result="hide"]').count(), 'late DuckDuckGo result hidden');
   await until(async () => await duck.locator('article[data-testid="ad"]').evaluate((e) => getComputedStyle(e).opacity) === '0.35', 'ad dimmed');
-  await worker.evaluate(() => Porchlight.storage.removeFromList('block', 'spam.example'));
+  await worker.evaluate(() => Nobite.storage.removeFromList('block', 'spam.example'));
 });
 
 await test('search cleanup switches off live and leaves the page as it was', async () => {
@@ -441,7 +499,7 @@ await test('search cleanup switches off live and leaves the page as it was', asy
   await until(async () => (await shadow(page)).count === 6, 'rows');
   await setSettings({ shields: { search: false } });
   await until(async () => (await shadow(page)).count === 0, 'rows removed');
-  assert.equal(await page.locator('[data-porchlight-result]').count(), 0);
+  assert.equal(await page.locator('[data-nobite-result]').count(), 0);
   assert.equal(await page.locator('#tads').evaluate((e) => getComputedStyle(e).opacity), '1');
   await setSettings({ shields: { search: true } });
 });
@@ -549,7 +607,7 @@ await test('lists, notes, export and import through the interface', async () => 
   await dash.setInputFiles('#import-file', path);
   await until(async () => /friend\.example/.test(await dash.innerText('#allow-list')), 'import');
   await dash.setInputFiles('#import-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
-  await until(async () => /not a Porchlight backup/.test(await dash.innerText('#backup-status')), 'bad import message');
+  await until(async () => /not a Nobite backup/.test(await dash.innerText('#backup-status')), 'bad import message');
   await dash.click('#tab-settings');
   await shot(dash, 'popup-settings', { fullPage: true });
 });

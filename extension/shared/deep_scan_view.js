@@ -5,7 +5,7 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
   const { report: { h }, storage: S } = root;
 
   const MESSAGES = {
@@ -20,7 +20,7 @@
   function createDeepScan(getUrl) {
     const output = h('div.ds-output', { role: 'status' });
     const start = h('button.pl-button', { type: 'button', onclick: () => run(false) }, 'Deep Scan with VirusTotal');
-    const panel = h('section.ds', {}, h('div.ds-controls', {}, start), output);
+    const panel = h('section.ds', {}, h('div.ds-controls', {}, start), h('p.pl-none', {}, 'Sends the full address to VirusTotal. Everything else stays on this device.'), output);
 
     async function run(submit = false) {
       if (!(await S.getVirusTotalKey())) return askForKey();
@@ -73,7 +73,7 @@
         } catch (error) { problem.textContent = error.message; }
       });
       output.replaceChildren(
-        h('p.pl-none', {}, 'Needs your own free VirusTotal API key (create an account, then open your profile’s API key page). It is stored only in this browser. Scanning sends the full address to VirusTotal.'),
+        h('p.pl-none', {}, 'Needs your own free VirusTotal API key (create an account, then open your profile’s API key page). It is stored only in this browser.'),
         form, problem);
       field.focus();
     }

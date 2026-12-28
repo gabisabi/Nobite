@@ -9,8 +9,9 @@ Download the repository as a ZIP from GitHub (**Code → Download ZIP**), right-
 1. Open the extensions page: `chrome://extensions` in Chrome, `edge://extensions` in Edge, `brave://extensions` in Brave.
 2. Turn on **Developer mode** (top right in Chrome and Brave, left side in Edge). Leave it on, because current versions switch unpacked extensions off without it.
 3. Click **Load unpacked** and choose the `extension` folder inside it, the one that contains `manifest.json`.
-4. Click the puzzle icon in the toolbar and pin Porchlight.
-5. **Reload any tabs that were already open.** The extension starts working in a tab when the page loads.
+4. A page opens that says what Nobite reads and sends. Click **Agree and turn on**. Until you do, every shield is off.
+5. Click the puzzle icon in the toolbar and pin Nobite.
+6. **Reload any tabs that were already open.** The extension starts working in a tab when the page loads.
 
 After changing a file, press the reload arrow on the extension's card, then reload the page you are testing.
 
@@ -18,7 +19,7 @@ For Incognito or InPrivate, open **Details** on the card and turn on **Allow in 
 
 ## 3. Test links without opening anything
 
-Click the Porchlight icon and paste addresses from this table into **Paste a link to scan**. Nothing is opened. For rows with link text, paste the whole `[text](address)` form.
+Click the Nobite icon and paste addresses from this table into **Paste a link to scan**. Nothing is opened. For rows with link text, paste the whole `[text](address)` form.
 
 Names ending in `.example` are reserved and belong to nobody. `192.0.2.10` and `2001:db8::1` are documentation addresses. Names starting with `_` cannot be registered. The `bit.ly`, `github.com` and `google.com` rows use real sites with dummy paths, so do not choose “Open Anyway” on those.
 
@@ -43,15 +44,15 @@ Names ending in `.example` are reserved and belong to nobody. `192.0.2.10` and `
 | Disguised IP address | `http://3221225994/` | Danger |
 | Raw IPv6 address | `http://[2001:db8::1]/` | Caution |
 | Too many subdomains | `https://a.b.c.d.dummy.example/` | Caution |
-| Often-abused ending (.tk) | `https://_porchlight-dummy.tk/` | Caution |
-| Often-abused ending (.zip) | `https://_porchlight-dummy.zip/` | Caution |
+| Often-abused ending (.tk) | `https://_nobite-dummy.tk/` | Caution |
+| Often-abused ending (.zip) | `https://_nobite-dummy.zip/` | Caution |
 | Program download | `https://downloads.example/setup.exe` | Caution |
 | Script download | `https://downloads.example/get?file=update.ps1` | Caution |
 | Archive download | `https://downloads.example/photos.zip` | Caution |
 | Double extension | `https://downloads.example/invoice.pdf.exe` | Danger |
 | Padded double extension | `https://downloads.example/photo.jpg%20%20%20%20.scr` | Danger |
-| Download on a trusted host | `https://github.com/_porchlight/_dummy/releases/download/v0/tool.exe` | Caution |
-| Link shortener | `https://bit.ly/__porchlight__dummy__` | Caution |
+| Download on a trusted host | `https://github.com/_nobite/_dummy/releases/download/v0/tool.exe` | Caution |
+| Link shortener | `https://bit.ly/__nobite__dummy__` | Caution |
 | Risk hidden behind a Google redirect | `https://www.google.com/url?q=https%3A%2F%2Fpaypa1.example%2F` | Danger |
 | Clean: unknown site | `https://example.com/` | Safe |
 | Clean: official brand domain | `https://support.google.com/` | Safe |

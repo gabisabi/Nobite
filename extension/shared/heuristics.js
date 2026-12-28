@@ -3,7 +3,7 @@
  *
  * Pure functions only: no network, no storage, no DOM. The same file runs in
  * content scripts, the service worker, extension pages and Node (unit tests),
- * so it is a classic script that hangs one object off `globalThis.Porchlight`
+ * so it is a classic script that hangs one object off `globalThis.Nobite`
  * (declared content scripts cannot be ES modules).
  *
  * Every check adds points and a plain-English reason. The score is the capped
@@ -11,7 +11,7 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
   if (root.heuristics) return;
 
   // ───────────────────────────── Tunables ─────────────────────────────

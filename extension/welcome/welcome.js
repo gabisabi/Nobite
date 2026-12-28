@@ -1,0 +1,28 @@
+/**
+ * welcome/welcome.js — says what is read, stored and sent, and asks for agreement.
+ * Opens after installation; every shield stays off until the answer is yes. The
+ * Settings tab links here too, so the same text can be read again later.
+ */
+'use strict';
+const { report: R, storage: S } = globalThis.Nobite;
+const $ = (id) => document.getElementById(id);
+
+R.applyStyles(document);
+show();
+chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.consent) show(); });
+
+$('agree').addEventListener('click', async () => {
+  $('agree').disabled = true;
+  await S.agree();
+  await chrome.runtime.sendMessage({ type: 'state:apply' });
+  $('status').textContent = 'Nobite is on. Reload any pages that were already open. Settings are behind its toolbar icon.';
+});
+$('decline').addEventListener('click', () => {
+  $('status').textContent = 'Nobite stays off. To turn it on later, click its toolbar icon.';
+});
+
+async function show() {
+  const { consented } = await S.load();
+  $('choice').hidden = consented;
+  if (consented) $('lead').textContent = 'Nobite has to read links and pages to check them. You agreed to this, and you can pause or remove it at any time.';
+}

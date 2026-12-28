@@ -1,0 +1,61 @@
+# Nobite privacy policy
+
+Last updated: 28 December 2026
+
+**Nobite has no servers, accounts, analytics or ads. Its developer receives no data about you. Everything runs in your browser, except an optional Deep Scan, which sends an address to VirusTotal with your own key.**
+
+Nobite reads nothing until you agree on the page that opens after installation.
+
+## What Nobite looks at, and why
+
+To do its job, the extension reads the following on pages you visit. All of it is processed on your device and none of it is sent anywhere.
+
+| What | Why |
+|---|---|
+| Links: their address and visible text | To check them for warning signs and show where they lead |
+| Page text, countdowns and pop-ups | To point out pressure tactics and, if you turn it on, hide newsletter pop-ups |
+| Results on Google, Bing and DuckDuckGo | To dim ads, tag results and hide domains you blocked |
+| Which of its own tracker rules fired, in which tab and when | To show counters. The browser does not tell the extension which address was involved |
+
+Nobite does not keep a history of the pages you visit or the links you check.
+
+## What is stored on your device
+
+In the browser's extension storage, unencrypted:
+
+- your settings, and the lists of domains you allow, block or pause
+- ratings and notes you write about sites
+- daily and all-time counters, as numbers only
+- your VirusTotal API key, if you add one
+- the date you agreed to the data use described here
+
+The address of a link you are being warned about, and short codes used to notice countdowns that start over, are held in memory only and disappear when the browser closes.
+
+An exported backup is a file you save yourself. It contains your settings, lists and notes, and never your API key.
+
+## Deep Scan (optional, off until you add a key)
+
+If you add your own VirusTotal API key and run a Deep Scan, Nobite sends **the full address being scanned**, without the part after `#`, **and your API key** to `www.virustotal.com` over an encrypted connection. As with any web request, VirusTotal also sees your IP address.
+
+This happens only when:
+
+- you press **Deep Scan** or **Submit for a new scan**, or
+- a full-page warning opens and you have turned on **Look up automatically on warning pages**, which is off by default.
+
+VirusTotal shares submitted addresses with its community, so do not scan links that are private to you, such as password resets, invitations or shared documents. VirusTotal handles what it receives under its own privacy policy, published on virustotal.com.
+
+## Sharing
+
+Your data is not sold, not used for advertising or credit decisions, and not passed to anyone except VirusTotal as described above. No person can read it, because it never reaches the developer.
+
+Nobite's use of information received through browser permissions follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+## Your choices
+
+You can turn off each shield or pause everything, and remove list entries, notes and your API key inside the extension. Removing Nobite from the browser deletes everything it stored.
+
+## Changes and contact
+
+Changes to this policy are published on this page with a new date. If a change affects how data is handled, the extension switches itself off and asks for your agreement again.
+
+Questions: open an issue at https://github.com/gabisabi/nobite/issues.

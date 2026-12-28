@@ -16,7 +16,7 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
   const VT = 'https://www.virustotal.com/api/v3';
 
   /** VirusTotal identifies a URL by unpadded base64url of its text. */

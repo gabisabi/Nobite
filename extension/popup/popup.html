@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
-  <title>Porchlight</title>
+  <title>Nobite</title>
   <link rel="icon" href="../icons/icon32.png">
   <link rel="stylesheet" href="popup.css">
   <script src="../shared/heuristics.js" defer></script>
@@ -12,13 +12,19 @@
   <script src="../shared/deep_scan_view.js" defer></script>
   <script src="popup.js" defer></script>
 </head>
-<body>
+<body class="needs-setup">
   <header>
     <img src="../icons/icon32.png" alt="" width="24" height="24">
-    <h1>Porchlight</h1>
+    <h1>Nobite</h1>
     <label class="master"><span id="master-label">On</span>
       <input type="checkbox" role="switch" id="master" aria-label="All shields"></label>
   </header>
+
+  <section id="setup" class="setup" hidden>
+    <h2>Nobite is off until you finish setup</h2>
+    <p class="hint">First, see what it reads and where that goes.</p>
+    <button type="button" class="pl-button pl-primary" id="open-setup">Finish setup</button>
+  </section>
 
   <nav role="tablist" aria-label="Sections">
     <button type="button" role="tab" id="tab-home" aria-controls="home" aria-selected="true">Dashboard</button>
@@ -130,7 +136,10 @@
       </section>
       <section class="block"><h2>Privacy</h2>
         <p class="hint">No account, analytics or remote code. Your browser enforces that extension pages can only contact VirusTotal, and only for a Deep Scan.</p>
-        <button type="button" class="pl-button pl-small" id="reset-stats">Reset counters</button>
+        <div class="buttons">
+          <button type="button" class="pl-button pl-small" id="data-use">What it reads and sends</button>
+          <button type="button" class="pl-button pl-small" id="reset-stats">Reset counters</button>
+        </div>
       </section>
     </section>
   </main>

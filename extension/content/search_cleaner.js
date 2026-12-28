@@ -8,7 +8,7 @@
  */
 (() => {
   'use strict';
-  const { heuristics: H, report: R, common: C, searchLists } = globalThis.Porchlight;
+  const { heuristics: H, report: R, common: C, searchLists } = globalThis.Nobite;
   const { h } = R;
   if (!C.isTop) return;
   const engine = searchLists.ENGINES.find((candidate) => candidate.host(location.hostname, H));
@@ -20,7 +20,7 @@
   let bar = null;
   let lastBlocked = '';
 
-  C.onConfig(() => { page.dataset.porchlightAds = C.active('search') ? C.config.settings.ads : 'off'; schedule(); });
+  C.onConfig(() => { page.dataset.nobiteAds = C.active('search') ? C.config.settings.ads : 'off'; schedule(); });
 
   // ───────────────────────── Scheduling ─────────────────────────
 
@@ -61,7 +61,7 @@
   function findAds() {
     for (const link of document.querySelectorAll(engine.adLinks)) {
       if (link.closest(engine.adBlocks)) continue;
-      link.closest(`${engine.results}, li, article`)?.setAttribute('data-porchlight-ad', '');
+      link.closest(`${engine.results}, li, article`)?.setAttribute('data-nobite-ad', '');
     }
   }
 
@@ -77,7 +77,7 @@
 
   function decorate(card, info, on) {
     const plan = on ? treatment(info) : { action: '' };
-    if (plan.action) card.dataset.porchlightResult = plan.action; else delete card.dataset.porchlightResult;
+    if (plan.action) card.dataset.nobiteResult = plan.action; else delete card.dataset.nobiteResult;
     if (plan.action && !counted.has(info.href)) { counted.add(info.href); C.count('spamHidden'); }
     info.action = plan.action;
 
@@ -163,7 +163,7 @@
       const host = document.createElement('div');
       const shadow = host.attachShadow({ mode: 'closed' });
       R.applyStyles(shadow, BAR_CSS);
-      const row = h('div.bar', { role: 'group', 'aria-label': 'Porchlight search filters' });
+      const row = h('div.bar', { role: 'group', 'aria-label': 'Nobite search filters' });
       shadow.append(row);
       bar = { host, row, shown: '' };
     }
@@ -173,9 +173,9 @@
     const actions = [...cards.values()].map((info) => info.action);
     const hidden = actions.filter((action) => action === 'hide').length;
     const dimmed = actions.filter((action) => action === 'dim').length;
-    const ads = settings.ads === 'off' ? 0 : new Set([...document.querySelectorAll(`${engine.adBlocks}, [data-porchlight-ad]`)]
+    const ads = settings.ads === 'off' ? 0 : new Set([...document.querySelectorAll(`${engine.adBlocks}, [data-nobite-ad]`)]
       .filter((ad) => !ad.parentElement.closest(engine.adBlocks))).size;
-    const revealed = 'porchlightReveal' in page.dataset;
+    const revealed = 'nobiteReveal' in page.dataset;
     const q = query();
     const active = Object.keys(engine.chips).find((name) => q.includes(engine.chips[name]));
     const key = JSON.stringify([hidden, dimmed, ads, revealed, q, settings.searchChips, settings.ads, lastBlocked]);
@@ -198,7 +198,7 @@
       ...(lastBlocked ? [h('span.status', { role: 'status' }, `Blocked ${H.toUnicodeHost(lastBlocked)}.`, h('button', { type: 'button', onclick: () => unblock(lastBlocked) }, 'Undo'))] : []),
       ...(parts.length ? [h('span.status', {}, `${parts.join(', ')}.`, canReveal && h('button', {
         type: 'button',
-        onclick: () => { if (revealed) delete page.dataset.porchlightReveal; else page.dataset.porchlightReveal = ''; schedule(); },
+        onclick: () => { if (revealed) delete page.dataset.nobiteReveal; else page.dataset.nobiteReveal = ''; schedule(); },
       }, revealed ? 'Hide again' : 'Show'))] : []));
   }
 })();

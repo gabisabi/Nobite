@@ -18,7 +18,7 @@ globalThis.chrome = {
   } },
 };
 for (const name of ['heuristics', 'storage', 'search_lists', 'text_signals']) require(file(`shared/${name}.js`).pathname);
-const { heuristics: H, storage: S, textSignals: T, searchLists } = globalThis.Porchlight;
+const { heuristics: H, storage: S, textSignals: T, searchLists } = globalThis.Nobite;
 
 const score = (href, extra = {}) => H.analyzeLink({ href, rawHref: href, ...extra });
 const ids = (result) => result.reasons.map((r) => r.id);
@@ -39,7 +39,7 @@ test('docs: the test table and store summary match the code', () => {
     const row = `| ${check} | \`${text ? `[${text}](${href})` : href}\` | ${level[0].toUpperCase()}${level.slice(1)} |`;
     assert.ok(doc('TESTING.md').includes(row), `docs/TESTING.md should contain: ${row}`);
   }
-  assert.ok(doc('LIMITATIONS.md').includes(JSON.parse(read('manifest.json').replace(/^\s*\/\/.*$/gm, '')).description));
+  assert.ok(doc('STORE.md').includes(JSON.parse(read('manifest.json').replace(/^\s*\/\/.*$/gm, '')).description));
 });
 
 test('ordinary addresses are not flagged', () => {
@@ -200,7 +200,7 @@ test('storage: allow and block exclude each other; backup round-trips without th
   assert.deepEqual(restored.lists, { allow: [], block: ['one.example', 'two.example'], pausedSites: [] });
   assert.equal(restored.settings.ads, 'hide');
   assert.equal(restored.notes['three.example'].note, 'Good shop');
-  await assert.rejects(S.importBackup('{}'), /not a Porchlight backup/);
+  await assert.rejects(S.importBackup('{}'), /not a Nobite backup/);
   await assert.rejects(S.importBackup('nope'), /not valid JSON/);
 });
 

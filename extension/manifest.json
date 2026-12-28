@@ -2,8 +2,8 @@
   // Chrome, Edge and Brave accept // comments when loading unpacked, but the
   // Web Store rejects them. `node tools/package.mjs` strips them for upload.
   "manifest_version": 3,
-  "name": "Porchlight: Local Link & Privacy Shields",
-  "short_name": "Porchlight",
+  "name": "Nobite: Check Links Before You Click",
+  "short_name": "Nobite",
   "version": "1.0.0",
   "description": "See where a link really goes before you open it. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
   "minimum_chrome_version": "116",
@@ -52,7 +52,7 @@
   "background": { "service_worker": "background/service_worker.js" },
 
   "action": {
-    "default_title": "Porchlight",
+    "default_title": "Nobite",
     "default_popup": "popup/popup.html",
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
   },
@@ -70,7 +70,8 @@
 
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "privacy_rules", "enabled": true, "path": "rules/privacy_rules.json" }
+      // Off until the user agrees on the welcome page; the service worker enables it.
+      { "id": "privacy_rules", "enabled": false, "path": "rules/privacy_rules.json" }
     ]
   },
 

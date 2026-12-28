@@ -11,7 +11,7 @@
 (() => {
   'use strict';
   if (!(document instanceof HTMLDocument)) return; // XML, SVG, plain feeds
-  const { heuristics: H, report: R, common: C } = globalThis.Porchlight;
+  const { heuristics: H, report: R, common: C } = globalThis.Nobite;
   const { h } = R;
 
   const HOVER_DELAY = 120;
@@ -228,7 +228,7 @@
     R.holdBriefly(...[openAnyway, trust].filter(Boolean));
 
     dialog.append(
-      h('h1', { id: 'title' }, 'Porchlight paused this link'),
+      h('h1', { id: 'title' }, 'Nobite paused this link'),
       R.render(result),
       h('div.actions', {}, back,
         button('', 'Inspect Only (No Open)', (event) => { details.replaceChildren(R.inspect(result.target)); event.target.disabled = true; }),

@@ -7,12 +7,13 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
 
   /**
-   * Starter list: sites that public community filter lists commonly describe as
-   * republishing Stack Overflow or GitHub content. It is an editorial choice, not
-   * a safety verdict, and may be out of date. Results are dimmed by default, and
+   * Starter list: sites that republish Stack Overflow or GitHub content. Each one
+   * was on the community list github.com/quenhus/uBlock-Origin-dev-filter when
+   * checked in December 2026. It is an editorial choice, not a safety verdict, and
+   * may be out of date. Results are dimmed by default, and
    * adding a domain to the allowlist exempts it. One registrable domain per line.
    */
   const CONTENT_FARMS = [
@@ -25,20 +26,15 @@
     'exceptionshub.com',
     'fantashit.com',
     'githubmemory.com',
-    'gitmemory.com',
-    'icode9.com',
     'issueexplorer.com',
     'it-swarm.dev',
-    'itnan.ru',
     'legkovopros.ru',
     'newbedev.com',
-    'programmersought.com',
     'python2.net',
     'solveforum.com',
     'stackoom.com',
     'thinbug.com',
     'titanwolf.org',
-    'wake-up-neo.com',
   ];
 
   /**

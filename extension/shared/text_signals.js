@@ -9,7 +9,7 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
 
   const URGENCY = [
     ['scarcity', 'Scarcity claim', [

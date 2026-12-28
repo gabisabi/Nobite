@@ -1,0 +1,15 @@
+/* Colours and shared components come from shared/report_view.js. */
+html { background: #14171c; color-scheme: dark; }
+body { margin: 0; min-height: 100vh; color: var(--pl-text); font: 15px/1.55 var(--pl-font); }
+main { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: clamp(24px, 9vh, 96px) 24px 48px; }
+.brand { display: flex; align-items: center; gap: 8px; margin: 0 0 28px; color: var(--pl-dim); font-weight: 600; }
+h1 { margin: 0 0 8px; font-size: clamp(26px, 4.4vw, 34px); line-height: 1.15; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.lead { margin: 0 0 24px; color: var(--pl-dim); }
+dl { margin: 0; border-top: 1px solid var(--pl-line); }
+dt { margin-top: 18px; font-weight: 650; }
+dd { margin: 4px 0 0; padding-bottom: 18px; border-bottom: 1px solid var(--pl-line); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+.actions[hidden] { display: none; }
+.actions .pl-button { padding: 11px 18px; font-size: 15px; }
+.status { margin: 20px 0 0; }
+.status:empty { display: none; }

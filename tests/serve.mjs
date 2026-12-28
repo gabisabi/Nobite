@@ -1,4 +1,4 @@
-// Local demo pages for trying Porchlight by hand. No dependencies.
+// Local demo pages for trying Nobite by hand. No dependencies.
 //   node tests/serve.mjs   ->   http://localhost:8099
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -13,8 +13,8 @@ async function index() {
     `<tr><td>${escape(check)}</td><td><a href="${escape(href)}">${escape(text ?? 'Test link')}</a></td><td>${level}</td></tr>`).join('\n');
   const pages = [['pressure', 'Fake urgency'], ['evergreen', 'Countdown that starts over'], ['stuffed', 'Keyword stuffing'], ['alert', 'Support-scam wording'],
     ['newsletter', 'Newsletter pop-up'], ['paywall', 'Paywall (must stay)'], ['login', 'Login box (must stay)'], ['cookies', 'Cookie choice (must stay)'], ['swap', 'Link that changes when clicked']];
-  return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Porchlight demo</title><link rel="stylesheet" href="style.css">
-<h1>Porchlight demo</h1>
+  return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Nobite demo</title><link rel="stylesheet" href="style.css">
+<h1>Nobite demo</h1>
 <p>Hover each link, then click it. Every address uses a reserved name that cannot belong to anyone, except <code>bit.ly</code>, <code>github.com</code> and
 <code>google.com</code>, where the path is a dummy. Nothing here hosts malware. On a warning, choose Go Back Safely.</p>
 <table><thead><tr><th>Check</th><th>Link</th><th>Expected</th></tr></thead><tbody>${rows}</tbody></table>
@@ -32,5 +32,5 @@ export function handler(request, response) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const port = Number(process.env.PORT) || 8099;
-  createServer(handler).listen(port, '127.0.0.1', () => console.log(`Porchlight demo: http://localhost:${port}`));
+  createServer(handler).listen(port, '127.0.0.1', () => console.log(`Nobite demo: http://localhost:${port}`));
 }

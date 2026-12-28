@@ -5,7 +5,7 @@
  * through shared/storage.js; the service worker notices and applies the change.
  */
 'use strict';
-const { heuristics: H, report: R, storage: S, createDeepScan } = globalThis.Porchlight;
+const { heuristics: H, report: R, storage: S, createDeepScan } = globalThis.Nobite;
 const { h } = R;
 const $ = (id) => document.getElementById(id);
 
@@ -68,7 +68,7 @@ async function init() {
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    if (changes.settings || changes.lists || changes.notes) refresh();
+    if (changes.settings || changes.lists || changes.notes || changes.consent) refresh();
     if (changes.stats) refreshStats();
   });
   // Asking for the site summary also brings the counters up to date.
@@ -77,7 +77,9 @@ async function init() {
 
 async function refresh() {
   state = await S.load();
-  const { settings } = state;
+  const { settings, consented } = state;
+  $('setup').hidden = consented;
+  document.body.classList.toggle('needs-setup', !consented);
   $('master').checked = !settings.paused;
   $('master-label').textContent = settings.paused ? 'Paused' : 'On';
   document.body.classList.toggle('paused', settings.paused);
@@ -221,14 +223,14 @@ function selectTab(name) {
 async function exportBackup() {
   const blob = new Blob([JSON.stringify(await S.exportBackup(), null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  h('a', { href: url, download: `porchlight-backup-${S.today()}.json` }).click();
+  h('a', { href: url, download: `nobite-backup-${S.today()}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   $('backup-status').textContent = 'Backup saved to your downloads.';
 }
 
 async function importBackup(file) {
   try {
-    if (file.size > S.LIMITS.importBytes) throw new Error('That file is too large to be a Porchlight backup.');
+    if (file.size > S.LIMITS.importBytes) throw new Error('That file is too large to be a Nobite backup.');
     const n = await S.importBackup(await file.text());
     $('backup-status').textContent = `Imported settings, ${n.allow} allowed, ${n.block} blocked, ${n.pausedSites} paused and ${n.notes} notes.`;
   } catch (error) {
@@ -258,6 +260,7 @@ async function renderKey() {
 // ───────────────────────────── Events ─────────────────────────────
 
 function wire() {
+  for (const id of ['open-setup', 'data-use']) $(id).addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') }));
   $('master').addEventListener('change', (event) => S.updateSettings((settings) => { settings.paused = !event.target.checked; }));
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];

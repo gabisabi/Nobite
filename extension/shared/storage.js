@@ -12,16 +12,21 @@
  *   notes     { domain: { rating: 0..5, note, updated } }
  *   stats     { total: {...}, today: {...}, day: 'YYYY-MM-DD' }
  *   secrets   { virusTotalKey }   kept apart so exports cannot include it
+ *   consent   { version, date }   kept apart so an imported backup cannot grant it
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
   if (root.storage) return;
   const H = root.heuristics;
 
   const LIST_NAMES = ['allow', 'block', 'pausedSites'];
   const COUNTERS = ['linksChecked', 'threatsWarned', 'trackersBlocked', 'urlsCleaned', 'spamHidden', 'popupsHidden'];
   const LIMITS = { listEntries: 5000, notes: 5000, noteLength: 500, importBytes: 2_000_000 };
+
+  // Raise this when the extension starts to read, store or send something new, and
+  // update welcome.html. Everyone is then asked again before anything runs.
+  const DATA_PRACTICES = 1;
 
   const DEFAULT_SETTINGS = Object.freeze({
     paused: false,
@@ -101,8 +106,11 @@
   // ───────────────────────── Read / write ───────────────────────
 
   async function load() {
-    const raw = await chrome.storage.local.get(['settings', 'lists', 'notes']);
-    return { settings: cleanSettings(raw.settings), lists: cleanLists(raw.lists), notes: cleanNotes(raw.notes) };
+    const raw = await chrome.storage.local.get(['settings', 'lists', 'notes', 'consent']);
+    return {
+      settings: cleanSettings(raw.settings), lists: cleanLists(raw.lists), notes: cleanNotes(raw.notes),
+      consented: raw.consent?.version === DATA_PRACTICES,
+    };
   }
 
   // The popup, warning page and service worker can write at the same moment.
@@ -110,7 +118,7 @@
   // read-modify-write inside the lock cannot lose somebody else's change.
   let chain = Promise.resolve();
   function exclusive(task) {
-    if (globalThis.navigator?.locks) return navigator.locks.request('porchlight-storage', task);
+    if (globalThis.navigator?.locks) return navigator.locks.request('nobite-storage', task);
     return (chain = chain.then(task, task));
   }
 
@@ -122,6 +130,9 @@
       return next;
     });
   }
+
+  /** Records that the user agreed to the data practices described on the welcome page. */
+  const agree = () => exclusive(() => chrome.storage.local.set({ consent: { version: DATA_PRACTICES, date: today() } }));
 
   const updateSettings = (change) => mutate('settings', cleanSettings, change);
 
@@ -188,7 +199,7 @@
   /** Backup without the API key or counters, so the file is safe to share. */
   async function exportBackup() {
     const { settings, lists, notes } = await load();
-    return { app: 'porchlight', version: 1, exported: new Date().toISOString(), settings, lists, notes };
+    return { app: 'nobite', version: 1, exported: new Date().toISOString(), settings, lists, notes };
   }
 
   /**
@@ -196,10 +207,10 @@
    * replaced. On conflict the imported allow/block choice wins.
    */
   async function importBackup(text) {
-    if (typeof text !== 'string' || text.length > LIMITS.importBytes) throw new Error('That file is too large to be a Porchlight backup.');
+    if (typeof text !== 'string' || text.length > LIMITS.importBytes) throw new Error('That file is too large to be a Nobite backup.');
     let data;
     try { data = JSON.parse(text); } catch { throw new Error('That file is not valid JSON.'); }
-    if (!isObject(data) || data.app !== 'porchlight') throw new Error('That file is not a Porchlight backup.');
+    if (!isObject(data) || data.app !== 'nobite') throw new Error('That file is not a Nobite backup.');
     const incoming = { lists: cleanLists(data.lists), notes: cleanNotes(data.notes) };
 
     if (isObject(data.settings)) await updateSettings(() => cleanSettings(data.settings));
@@ -224,7 +235,7 @@
    * What a content script may know: settings, lists and numeric ratings.
    * Note text and the API key are left out on purpose.
    */
-  function contentConfig({ settings, lists, notes }, topHost) {
+  function contentConfig({ settings, lists, notes, consented }, topHost) {
     const ratings = {};
     const noted = [];
     for (const [domain, entry] of Object.entries(notes)) {
@@ -232,7 +243,7 @@
       if (entry.note) noted.push(domain);
     }
     return {
-      settings,
+      settings: consented ? settings : { ...settings, paused: true },
       allow: lists.allow, block: lists.block, ratings, noted,
       sitePaused: Boolean(topHost && H.findDomain(topHost, lists.pausedSites)),
     };
@@ -240,7 +251,7 @@
 
   root.storage = Object.freeze({
     DEFAULT_SETTINGS, LIST_NAMES, COUNTERS, LIMITS,
-    load, updateSettings, addToList, removeFromList, setNote,
+    load, agree, updateSettings, addToList, removeFromList, setNote,
     getStats, addStats, resetStats, today,
     getVirusTotalKey, setVirusTotalKey,
     exportBackup, importBackup, contentConfig,

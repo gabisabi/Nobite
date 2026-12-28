@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Set up Nobite</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="welcome.css">
+  <script src="../shared/heuristics.js" defer></script>
+  <script src="../shared/report_view.js" defer></script>
+  <script src="../shared/storage.js" defer></script>
+  <script src="welcome.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="brand"><img src="../icons/icon32.png" alt="" width="24" height="24"> Nobite</p>
+    <h1>What Nobite reads, and where it goes</h1>
+    <p class="lead" id="lead">Nobite has to read links and pages to check them. It stays off until you agree.</p>
+
+    <dl>
+      <dt>Reads on the pages you visit</dt>
+      <dd>Link addresses and their text, page text and countdowns, and results on Google, Bing and DuckDuckGo. It uses them to warn you about risky links, block trackers, tidy results and point out pressure tactics.</dd>
+      <dt>Keeps in this browser</dt>
+      <dd>Your settings, lists, notes and counters. It keeps no history of the pages you visit or the links it checks.</dd>
+      <dt>Sends</dt>
+      <dd>Nothing, unless you use the optional Deep Scan. That needs your own VirusTotal key. It sends the address being scanned, together with your key, to VirusTotal.</dd>
+    </dl>
+
+    <div class="actions" id="choice" hidden>
+      <button type="button" class="pl-button pl-primary" id="agree">Agree and turn on</button>
+      <button type="button" class="pl-button pl-plain" id="decline">Not now</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </main>
+</body>
+</html>

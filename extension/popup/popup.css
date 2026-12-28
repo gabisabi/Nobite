@@ -9,6 +9,10 @@ h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 650; }
 h2 { margin: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
 .master { display: flex; align-items: center; gap: 10px; color: var(--pl-dim); cursor: pointer; }
 
+/* Until the user has agreed on the welcome page, only the setup prompt shows. */
+.needs-setup nav, .needs-setup main, .needs-setup .master { display: none; }
+.setup { padding: 6px 16px 20px; }
+
 nav { position: sticky; top: 0; z-index: 1; display: flex; gap: 18px; padding: 0 16px; background: var(--pl-bg); border-bottom: 1px solid var(--pl-line); }
 nav button { padding: 8px 0 9px; font: 600 13px var(--pl-font); color: var(--pl-dim); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
 nav button:hover { color: var(--pl-text); }

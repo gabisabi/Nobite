@@ -8,7 +8,7 @@
  */
 (() => {
   'use strict';
-  const { heuristics: H, report: R, textSignals: T, common: C } = globalThis.Porchlight;
+  const { heuristics: H, report: R, textSignals: T, common: C } = globalThis.Nobite;
   const { h } = R;
   if (!C.isTop || !(document instanceof HTMLDocument) || !document.body) return;
 
@@ -243,7 +243,7 @@
     surface ??= C.createSurface(CSS);
     const small = (label, action) => h('button.pl-button.pl-plain.pl-small', { type: 'button', onclick: action }, label);
 
-    const box = h('aside', { 'aria-label': 'Porchlight notes about this page' });
+    const box = h('aside', { 'aria-label': 'Nobite notes about this page' });
     if (popup) box.append(h('div.line', {}, h('span', {}, 'Newsletter pop-up hidden'), small('Show it', popup), small('OK', () => { undoPopup = null; render(); })));
     if (visible.length) {
       const details = h('details', { open: open },

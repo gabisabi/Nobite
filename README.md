@@ -1,11 +1,11 @@
-# Porchlight
+# Nobite
 
 A browser extension for Chrome, Edge and Brave (Manifest V3) that shows where a link really goes before you open it, strips tracking, tidies search results and points out pressure tactics. It is plain HTML, CSS and JavaScript with no build step, account, telemetry or subscription.
 
-“Porchlight” is a working name. It appears in `manifest.json`, the page titles and the interface text; check that it is free to use before publishing.
-
 - [Install on Windows and test each module](docs/TESTING.md)
-- [What it can and cannot detect, plus store listing text](docs/LIMITATIONS.md)
+- [What it can and cannot detect](docs/LIMITATIONS.md)
+- [Privacy policy](docs/PRIVACY.md)
+- [Publish it to the Chrome Web Store](docs/STORE.md)
 
 ## Layout
 
@@ -25,8 +25,8 @@ A browser extension for Chrome, Edge and Brave (Manifest V3) that shows where a 
 | `extension/shared/search_lists.js` | Search page selectors and the copycat starter list |
 | `extension/shared/storage.js` | Settings, lists, notes, counters, backup |
 | `extension/shared/report_view.js`, `deep_scan_view.js` | Result and Deep Scan panels used on every surface |
-| `extension/popup/`, `extension/warning/` | Dashboard and full-page warning |
-| `tests/`, `tools/` | Tests, demo pages and the store packager |
+| `extension/popup/`, `extension/warning/`, `extension/welcome/` | Dashboard, full-page warning, and the page that asks for agreement |
+| `tests/`, `tools/`, `store/` | Tests and demo pages, the store packager and image generator, the store images |
 
 ## How a link is scored
 
@@ -36,6 +36,7 @@ Caution opens a dialog on the page. Danger opens a page that belongs to the exte
 
 ## Design choices worth knowing
 
+- **Nothing runs before the user agrees.** The Web Store requires consent inside the extension, even for data that stays on the device. If you change what is read, stored or sent, update `welcome.html` and raise `DATA_PRACTICES` in `storage.js`, and everyone is asked again.
 - **Websites cannot read your data.** Storage is closed to content scripts. They receive settings, lists and ratings, never note text or the API key.
 - **The no-telemetry claim is enforced.** The content security policy makes the browser refuse any request from extension code except to VirusTotal.
 - **The counters never see addresses.** The browser reports which rule fired, in which tab and when, but not the URL.

@@ -10,7 +10,7 @@
 'use strict';
 importScripts('../shared/heuristics.js', '../shared/storage.js', 'deep_scan.js');
 
-const { heuristics: H, storage: S, deepScan } = globalThis.Porchlight;
+const { heuristics: H, storage: S, deepScan } = globalThis.Nobite;
 
 const RULESET = 'privacy_rules';
 const FIRST_BLOCK_RULE = 1000;     // in privacy_rules.json: below = strip, from here = block
@@ -23,8 +23,9 @@ chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
 
 async function applyState() {
   const state = await S.load();
-  const { settings, lists } = state;
-  const privacyOn = !settings.paused && settings.shields.privacy;
+  const { settings, lists, consented } = state;
+  const on = consented && !settings.paused;
+  const privacyOn = on && settings.shields.privacy;
 
   const enabled = (await chrome.declarativeNetRequest.getEnabledRulesets()).includes(RULESET);
   if (enabled !== privacyOn) {
@@ -43,17 +44,17 @@ async function applyState() {
 
   // The browser keeps the per-tab blocked count on the badge by itself.
   await chrome.declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: privacyOn });
-  await chrome.action.setBadgeBackgroundColor({ color: settings.paused ? '#6b7280' : '#3a5f8a' });
+  await chrome.action.setBadgeBackgroundColor({ color: on ? '#3a5f8a' : '#6b7280' });
   await chrome.action.setBadgeTextColor({ color: '#ffffff' });
-  await chrome.action.setBadgeText({ text: settings.paused ? 'off' : '' });
-  await chrome.action.setTitle({ title: settings.paused ? 'Porchlight (paused)' : 'Porchlight' });
+  await chrome.action.setBadgeText({ text: on ? '' : 'off' });
+  await chrome.action.setTitle({ title: !consented ? 'Nobite: finish setup' : on ? 'Nobite' : 'Nobite (paused)' });
 
   for (const tab of await chrome.tabs.query({})) {
     const host = hostOf(tab.url);
     if (!host) continue;
     const config = S.contentConfig(state, host);
     chrome.tabs.sendMessage(tab.id, { type: 'config:changed', config }).catch(() => { /* no content script there */ });
-    markTab(tab.id, config.sitePaused && !settings.paused);
+    markTab(tab.id, config.sitePaused && on);
   }
 }
 
@@ -72,12 +73,17 @@ function pausedSiteRules(sites) {
 }
 
 let applying = Promise.resolve();
-const scheduleApply = () => (applying = applying.then(applyState, applyState).catch((error) => console.error('Porchlight: could not apply settings', error)));
+const scheduleApply = () => (applying = applying.then(applyState, applyState).catch((error) => console.error('Nobite: could not apply settings', error)));
 
-chrome.runtime.onInstalled.addListener(scheduleApply);
+// Ask for agreement after installation, and after an update that changed what the
+// extension does with data. Nothing runs until then.
+chrome.runtime.onInstalled.addListener(async () => {
+  await scheduleApply();
+  if (!(await S.load()).consented) await chrome.tabs.create({ url: 'welcome/welcome.html' });
+});
 chrome.runtime.onStartup.addListener(scheduleApply);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && (changes.settings || changes.lists || changes.notes)) scheduleApply();
+  if (area === 'local' && (changes.settings || changes.lists || changes.notes || changes.consent)) scheduleApply();
 });
 
 function hostOf(url) {
@@ -242,6 +248,6 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     : fromExtensionPage(sender) && Object.hasOwn(EXTENSION_MESSAGES, message.type) ? EXTENSION_MESSAGES : null;
   if (!table) return false;
   Promise.resolve(table[message.type](message, sender))
-    .then((value) => reply({ ok: true, value }), (error) => { console.error('Porchlight:', message.type, error); reply({ ok: false }); });
+    .then((value) => reply({ ok: true, value }), (error) => { console.error('Nobite:', message.type, error); reply({ ok: false }); });
   return true; // reply asynchronously
 });

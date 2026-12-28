@@ -7,7 +7,7 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
   if (root.report) return;
   const H = root.heuristics;
 

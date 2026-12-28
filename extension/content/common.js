@@ -4,7 +4,7 @@
  */
 (() => {
   'use strict';
-  const root = (globalThis.Porchlight ??= {});
+  const root = (globalThis.Nobite ??= {});
   if (root.common) return;
 
   const isTop = window === window.top;
