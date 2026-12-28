@@ -80,7 +80,11 @@
   let running = false;
 
   function measure() {
-    marks = [...document.querySelectorAll('[data-depth]')].map((node) => [node.getBoundingClientRect().top + scrollY, Number(node.dataset.depth)]);
+    marks = [...document.querySelectorAll('[data-depth]')].map((node) => {
+      const { top, height } = node.getBoundingClientRect();
+      // An animal is at its depth when it is in the middle of the screen.
+      return [top + scrollY + (node.matches('.creature') ? height / 2 : 0), Number(node.dataset.depth)];
+    });
   }
 
   function depthAt(y) {
@@ -92,7 +96,7 @@
   }
 
   function frame() {
-    const eye = scrollY + innerHeight * 0.55;
+    const eye = scrollY + innerHeight * 0.5;
     const depth = depthAt(eye);
     // Not in the sky, and not over the install steps on the sea floor.
     $('depth').hidden = depth < 0 || scrollY < innerHeight * 0.3 || eye > marks.at(-1)[0] + 220;
