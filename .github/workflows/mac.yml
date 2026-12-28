@@ -40,9 +40,27 @@ jobs:
         if: always()
         run: |
           mkdir try; ditto -xk dist/Nobite-*-mac-apple-silicon.zip try
-          bash tests/mac.sh "$PWD/try/Nobite.app"
+          bash tests/mac.sh "$PWD/try/Nobite.app"; shasum -a 256 dist/*.zip; ls -l dist/*.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures, path: shots, retention-days: 5 }
       - uses: actions/upload-artifact@v4
-        with: { name: mac-apps, path: dist/*.zip, retention-days: 5, compression-level: 0 }
+        with: { name: mac-apps, path: dist/*.zip, retention-days: 30, compression-level: 0 }
+  intel:
+    needs: mac
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    env:
+      SHOTS: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: mac-apps, path: apps }
+      - name: The finished app on an Intel Mac
+        run: |
+          sw_vers; uname -m; mkdir shots try; ditto -xk apps/Nobite-*-mac-intel.zip try
+          bash tests/mac.sh "$PWD/try/Nobite.app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures-intel, path: shots, retention-days: 5 }
