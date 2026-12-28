@@ -2,7 +2,7 @@
 
 # Nobite
 
-**A free browser extension that checks links and downloads for warning signs before you open them.** It also strips tracking from addresses, tidies search results and points out pressure tactics. Everything runs on your own computer, with no account, ads or tracking.
+**A free browser extension that checks links and downloads for warning signs before you open them.** It also strips tracking from addresses, tidies search results and points out pressure tactics. The checks run on your own computer, with no account, ads or tracking. Nothing is sent anywhere unless you use the optional Deep Scan with your own VirusTotal key.
 
 ## Install it
 
