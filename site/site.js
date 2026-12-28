@@ -72,12 +72,9 @@
   // ───────────── The dive ─────────────
 
   const ZONES = [[6000, 'The trenches'], [4000, 'The abyss'], [1000, 'Midnight zone'], [200, 'Twilight zone'], [0, 'Sunlight zone']];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const tackle = $('tackle').style;
   let marks = [];      // [position on the page, depth in metres], top to bottom
-  let last = scrollY;
-  let speed = 0;
-  let running = false;
+  let waiting = false;
 
   function measure() {
     marks = [...document.querySelectorAll('[data-depth]')].map((node) => {
@@ -103,16 +100,9 @@
     $('meters').textContent = `${Math.round(Math.max(depth, 0)).toLocaleString('en')} m`;
     $('zone').textContent = ZONES.find(([from]) => Math.max(depth, 0) >= from)[1];
     tackle.setProperty('--dark', Math.min(Math.max((depth - 150) / 1200, 0), 1).toFixed(2));
-    // The hook trails behind a little, and the fish points where it is swimming.
-    speed = calm.matches ? 0 : speed * 0.86 + (scrollY - last) * 0.14;
-    last = scrollY;
-    const push = Math.max(-1, Math.min(1, speed / 60));
-    tackle.setProperty('--lag', `${(-push * 9).toFixed(2)}px`);
-    tackle.setProperty('--tilt', `${(-push * 38).toFixed(1)}deg`);
-    running = Math.abs(speed) > 0.05;
-    if (running) requestAnimationFrame(frame);
+    waiting = false;
   }
-  const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  const wake = () => { if (!waiting) { waiting = true; requestAnimationFrame(frame); } };
 
   new ResizeObserver(() => { measure(); wake(); }).observe(document.body);
   addEventListener('scroll', wake, { passive: true });

@@ -74,13 +74,9 @@ nav { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-item
 
 /* The fishing line */
 .rig { position: absolute; z-index: 1; top: 0; bottom: 60px; right: var(--line); width: 0; pointer-events: none; clip-path: inset(-26px -460px 0 -260px); }
-.tackle { position: sticky; top: calc(47vh - var(--k) * 84px); width: 0; height: calc(var(--k) * 150px); margin-top: calc(var(--k) * 20px); --tilt: 0deg; --lag: 0px; --dark: 0; }
+.tackle { position: sticky; top: calc(47vh - var(--k) * 84px); width: 0; height: calc(var(--k) * 150px); margin-top: calc(var(--k) * 20px); --dark: 0; }
 .tackle svg { position: absolute; left: calc(var(--k) * -27.4px); top: 0; width: calc(var(--k) * 128px); max-width: none; overflow: visible; font-family: "Hanken Grotesk", sans-serif; }
-.hook { transform: translateY(var(--lag)); }
-.swim { transform-origin: 72px 60px; transform: translateY(calc(var(--lag) * -.6)) rotate(var(--tilt)); }
-.nibble { animation: nibble 6s ease-in-out infinite; }
 .lamp { position: absolute; left: calc(var(--k) * -70px); top: calc(var(--k) * -30px); width: calc(var(--k) * 220px); height: calc(var(--k) * 220px); background: radial-gradient(closest-side, #6ea6d24d, #6ea6d21a 55%, transparent); opacity: var(--dark); }
-@keyframes nibble { 0%, 100% { transform: translate(6px, 0); } 30% { transform: translate(3px, -3px); } 55% { transform: translate(-1px, 3px) rotate(-3deg); } 65% { transform: translate(10px, -1px) rotate(3deg); } }
 
 /* The check */
 #try { padding-block: 44px 60px; }
