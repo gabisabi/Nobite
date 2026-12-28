@@ -35,10 +35,10 @@ main > section { padding: 14px 16px 18px; }
 textarea.field { resize: vertical; font-family: var(--pl-font); }
 
 #scan-result { margin-top: 12px; padding: 14px; background: var(--pl-surface); border-radius: 10px; }
-#scan-result .buttons { margin-top: 12px; }
+#scan-result .buttons { margin-top: 12px; } #scan-result .pl-dangers { background: var(--pl-raised); }
 #scan-result .pl-inspector { margin-top: 12px; }
 .ds { margin-top: 12px; } .ds-output { margin-top: 10px; } .ds-output:empty { display: none; }
-.ds-result { margin: 0 0 4px; } .ds-result b { color: var(--pl-tone); } .ds-link { color: var(--pl-accent); }
+.ds-result { margin: 0 0 4px; } .ds-result b { color: var(--pl-tone); } .ds-threats { margin: 0 0 4px; overflow-wrap: anywhere; } .ds-link { color: var(--pl-accent); }
 .ds-key { display: grid; gap: 8px; justify-items: start; }
 
 .downloads button { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; font: 13px var(--pl-font); color: var(--pl-text); background: none; border: 0; cursor: pointer; text-align: left; }

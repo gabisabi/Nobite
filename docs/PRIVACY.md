@@ -2,13 +2,13 @@
 
 Last updated: 28 December 2026
 
-**Nobite has no servers, accounts, analytics or ads. Its developer receives no data about you. Everything runs in your browser, except an optional Deep Scan, which sends an address or a file's fingerprint to VirusTotal with your own key.**
+**Nobite has no servers, accounts, analytics or ads. Its developer receives no data about you. Everything runs on your own device, except an optional Deep Scan, which sends an address or a file's fingerprint to VirusTotal with your own key.**
 
 Nobite reads nothing until you agree on the page that opens after installation.
 
 ## What Nobite looks at, and why
 
-To do its job, the extension reads the following on pages you visit. All of it is processed on your device and none of it is sent anywhere.
+This part is about the browser extension. The Windows app has its own section below. To do its job, the extension reads the following on pages you visit. All of it is processed on your device and none of it is sent anywhere.
 
 | What | Why |
 |---|---|
@@ -48,6 +48,20 @@ This happens only when:
 
 VirusTotal shares submitted addresses with its community, so do not scan links that are private to you, such as password resets, invitations or shared documents. VirusTotal handles what it receives under its own privacy policy, published on virustotal.com.
 
+## The Windows app
+
+The app is separate from the extension and also reads nothing until you agree in its first window. After that it looks at:
+
+| What | Why |
+|---|---|
+| Links that other programs open, if you make Nobite your default browser | To check them before passing them to your real browser |
+| Copied text, once a second, if you leave this on | To check it when it is one single link. Other text is ignored, and no copy of it is kept |
+| New files in your Downloads folder, if you leave this on: name, contents and the web address your browser noted for them | To warn you about disguised or risky files |
+| Files you choose, drop or right-click | The same |
+| The list of installed browsers | To know where to open links |
+
+All of this stays on your PC. The app stores your settings, the sites you trust, your chosen browser and your VirusTotal key, which Windows encrypts for your account. The last five results are kept in memory until you quit. Deep Scan works as described above, and the app blocks every other connection. Uninstalling it deletes everything it stored.
+
 ## Sharing
 
 Your data is not sold, not used for advertising or credit decisions, and not passed to anyone except VirusTotal as described above. No person can read it, because it never reaches the developer.
@@ -56,7 +70,7 @@ Nobite's use of information received through browser permissions follows the Chr
 
 ## Your choices
 
-You can turn off each shield or pause everything, and remove list entries, notes and your API key inside the extension. Removing Nobite from the browser deletes everything it stored.
+You can turn off each shield or pause everything, and remove list entries, notes and your API key inside the extension or app. Removing Nobite from the browser deletes everything it stored.
 
 ## Changes and contact
 

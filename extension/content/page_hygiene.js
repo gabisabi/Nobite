@@ -2,20 +2,23 @@
  * content/page_hygiene.js — Module 4 (fake urgency, scam wording, low-signal
  * copy) and the optional newsletter pop-up hider from Module 5.
  *
- * Reads the page after it settles and shows one small, dismissible note. Each
+ * Reads the page after it settles and shows one small, dismissible note, which
+ * opens by itself when the address looks dangerous or the page reads like a scam. Each
  * finding is labelled "Heuristic Signal" and quotes its evidence. Page text
  * never leaves this script.
  */
 (() => {
   'use strict';
-  const { heuristics: H, report: R, textSignals: T, common: C } = globalThis.Nobite;
+  const N = globalThis.Nobite;
+  const { heuristics: H, report: R, textSignals: T, common: C } = N;
   const { h } = R;
   if (!C.isTop || !(document instanceof HTMLDocument) || !document.body) return;
 
   const MAX_TEXT = 200_000;
-  const signals = new Map();   // id -> { title, detail }
+  const signals = new Map();   // id -> { title, detail, level, dangers }
   let started = false;
   let dismissed = false;
+  let open = false;            // is the note unfolded?
 
   C.onConfig(() => {
     if (!started && (C.active('trust') || popupsOn())) { started = true; setTimeout(begin, 600); }
@@ -27,7 +30,12 @@
     watchPopups();
   }
 
-  const signal = (id, title, detail) => { signals.set(id, { title, detail }); render(); };
+  /** `alert` opens the note without a click. */
+  const signal = (id, title, detail, { level = 'caution', dangers = N.dangersOf([{ id }]), alert = false } = {}) => {
+    signals.set(id, { title, detail, level, dangers });
+    if (alert) open = true;
+    render();
+  };
   const shown = (element) => element.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true;
 
   // ───────────────────────── Address and wording ─────────────────────────
@@ -39,10 +47,12 @@
     if (!result.ok || result.tag === 'allowed') return;
     const password = [...document.querySelectorAll('input[type="password"]')].some(shown);
     const why = result.reasons[0]?.title.toLowerCase();
-    if (password && result.level !== 'safe') {
-      signal('address', 'Asks for a password on a flagged address', `${result.displayHost} scored ${result.score} of 100: ${why}. Check the address before typing anything.`);
-    } else if (result.score >= 45) {
-      signal('address', 'This page’s own address looks risky', `${result.displayHost} scored ${result.score} of 100: ${why}.`);
+    if (result.level === 'safe') return;
+    const about = { level: result.level, dangers: N.dangersIn(result), alert: password || result.level === 'danger' };
+    if (password) {
+      signal('address', 'Asks for a password on a flagged address', `${result.displayHost} scored ${result.score} of 100: ${why}. Check the address before typing anything.`, about);
+    } else {
+      signal('address', `This page’s own address looks ${result.level === 'danger' ? 'dangerous' : 'risky'}`, `${result.displayHost} scored ${result.score} of 100: ${why}.`, about);
     }
   }
 
@@ -53,7 +63,7 @@
 
     if (!H.officialBrand(location.hostname)) {
       const hasInput = Boolean(document.querySelector('input:not([type="hidden"]):not([type="search"]), textarea'));
-      for (const scam of T.findScams(text, { hasInput })) signal(scam.id, scam.title, `Matched “${scam.quote}”. News and help articles can use the same words.`);
+      for (const scam of T.findScams(text, { hasInput })) signal(scam.id, scam.title, `Matched “${scam.quote}”. News and help articles can use the same words.`, { alert: true });
     }
 
     const language = document.documentElement.lang.toLowerCase();
@@ -227,28 +237,49 @@
     aside { position: fixed; left: 14px; bottom: 14px; box-sizing: border-box; width: max-content; max-width: min(360px, calc(100vw - 28px)); max-height: calc(100vh - 28px); overflow: auto;
       border: 1px solid var(--pl-line); border-radius: 10px; background: var(--pl-bg); color: var(--pl-text); font: 13px/1.45 var(--pl-font); text-align: left; box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
     .line { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; }
-    .line > span { flex: 1; }
+    .line > span { flex: 1; overflow-wrap: anywhere; } .file { font-family: var(--pl-mono); font-size: 12px; }
+    aside.pl-danger { border-color: var(--pl-danger); } .verdict { color: var(--pl-tone); } p.could { margin: 0; padding: 9px 0; border-top: 1px solid var(--pl-line); color: var(--pl-text); }
     details { padding: 0 12px; } summary { padding: 8px 0; cursor: pointer; font-weight: 600; }
     summary:focus-visible { outline: 2px solid var(--pl-accent); border-radius: 4px; }
     ul { list-style: none; margin: 0; padding: 0 0 4px; } li { padding: 9px 0; border-top: 1px solid var(--pl-line); }
     small { display: block; color: var(--pl-caution); font-size: 12px; } p { margin: 2px 0 0; color: var(--pl-dim); overflow-wrap: anywhere; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0 8px; border-top: 1px solid var(--pl-line); color: var(--pl-dim); }`;
   let surface = null;
-  let open = false;
+
+  // The service worker reports a finished download that had no warning signs.
+  let cleanDownload = '';
+  let cleanTimer = 0;
+  try {
+    chrome.runtime.onMessage.addListener((message, sender) => {
+      if (sender.id !== chrome.runtime.id || message?.type !== 'download:clean') return;
+      cleanDownload = String(message.name).slice(0, 120);
+      clearTimeout(cleanTimer);
+      cleanTimer = setTimeout(() => { cleanDownload = ''; render(); }, 8000);
+      render();
+    });
+  } catch { /* extension context already gone */ }
 
   function render() {
     const visible = C.active('trust') && !dismissed ? [...signals.values()] : [];
     const popup = popupsOn() && undoPopup;
-    if (!visible.length && !popup) { surface?.host.remove(); return; }
+    if (!visible.length && !popup && !cleanDownload) { surface?.host.remove(); return; }
     surface ??= C.createSurface(CSS);
     const small = (label, action) => h('button.pl-button.pl-plain.pl-small', { type: 'button', onclick: action }, label);
 
     const box = h('aside', { 'aria-label': 'Nobite notes about this page' });
     if (popup) box.append(h('div.line', {}, h('span', {}, 'Newsletter pop-up hidden'), small('Show it', popup), small('OK', () => { undoPopup = null; render(); })));
+    if (cleanDownload) {
+      box.append(h('div.line', { role: 'status' }, h('span', {}, h('b', {}, 'No warning signs'), ' in the name or source of ', h('span.file', {}, R.visible(cleanDownload)), '. The contents were not checked.'),
+        small('OK', () => { cleanDownload = ''; render(); })));
+    }
     if (visible.length) {
+      const worst = visible.find(({ level }) => level === 'danger') ?? visible[0];
+      box.className = `pl-${worst.level}`;
+      const dangers = [...new Map(visible.flatMap((entry) => entry.dangers).map((danger) => [danger.id, danger])).values()];
       const details = h('details', { open: open },
-        h('summary', {}, `${visible.length} heuristic ${visible.length === 1 ? 'signal' : 'signals'} on this page`),
+        h('summary', {}, h('span.verdict', {}, worst.level === 'danger' ? 'Danger: ' : 'Caution: '), worst.title, visible.length > 1 && ` (and ${visible.length - 1} more)`),
         h('ul', {}, ...visible.map(({ title, detail }) => h('li', {}, h('small', {}, 'Heuristic Signal'), h('b', {}, title), h('p', {}, R.visible(detail))))),
+        dangers.length > 0 && h('p.could', {}, `If this page is harmful, it could ${N.dangersInWords(dangers)}.`),
         h('div.foot', {}, h('span', {}, 'Patterns, not proof.'), small('Dismiss', () => { dismissed = true; render(); })));
       details.addEventListener('toggle', () => { open = details.open; });
       box.append(details);

@@ -12,7 +12,7 @@ h1 { margin: 0 0 8px; font-size: clamp(26px, 4.4vw, 34px); line-height: 1.15; fo
 .ds { padding: 18px 0; border-top: 1px solid var(--pl-line); }
 .ds-output { margin-top: 12px; }
 .ds-output:empty { display: none; }
-.ds-result { margin: 0 0 4px; } .ds-result b { color: var(--pl-tone); }
+.ds-result { margin: 0 0 4px; } .ds-result b { color: var(--pl-tone); } .ds-threats { margin: 0 0 4px; overflow-wrap: anywhere; }
 .ds-link { color: var(--pl-accent); }
 .ds-key { display: flex; flex-wrap: wrap; gap: 8px; }
 .ds-problem { margin: 8px 0 0; color: var(--pl-danger); }

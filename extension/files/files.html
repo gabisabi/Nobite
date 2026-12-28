@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="files.css">
   <script src="../shared/heuristics.js" defer></script>
   <script src="../shared/files.js" defer></script>
+  <script src="../shared/dangers.js" defer></script>
   <script src="../shared/report_view.js" defer></script>
   <script src="../shared/storage.js" defer></script>
   <script src="../shared/deep_scan_view.js" defer></script>
@@ -31,6 +32,11 @@
       </div>
       <p class="status" id="status" role="status"></p>
       <div id="deep-scan"></div>
+
+      <section id="others" class="others" hidden>
+        <h2 class="pl-head">Other new downloads</h2>
+        <ul id="others-list"></ul>
+      </section>
 
       <div class="drop" id="drop">
         <p id="drop-text">Drop a file here</p>

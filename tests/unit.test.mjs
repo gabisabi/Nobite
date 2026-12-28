@@ -18,7 +18,7 @@ globalThis.chrome = {
     async remove(key) { delete store[key]; },
   } },
 };
-for (const name of ['heuristics', 'files', 'storage', 'search_lists', 'text_signals']) require(file(`shared/${name}.js`).pathname);
+for (const name of ['heuristics', 'files', 'dangers', 'storage', 'search_lists', 'text_signals']) require(file(`shared/${name}.js`).pathname);
 const { heuristics: H, files: F, storage: S, textSignals: T, searchLists } = globalThis.Nobite;
 
 const score = (href, extra = {}) => H.analyzeLink({ href, rawHref: href, ...extra });
@@ -407,4 +407,32 @@ test('files: fingerprint, sizes and damaged input', async () => {
     const result = await check(['a.docx', 'a.zip', 'a.exe', 'a'][i % 4], bytes.subarray(0, random(bytes.length) + 1));
     assert.ok(result.ok && result.score >= 0 && result.score <= 100);
   }
+});
+
+// ───────────────────────── Dangers ─────────────────────────
+
+const { dangersIn, dangersOf, dangersInWords, DANGER_SIGNS } = globalThis.Nobite;
+
+test('dangers: every sign the checks can report has an answer to “what could go wrong”', () => {
+  const sources = ['shared/heuristics.js', 'shared/files.js', 'shared/text_signals.js', 'content/page_hygiene.js'].map(read).join('\n');
+  const used = [...sources.matchAll(/(?:\badd\((?:isMain \? \d+ : \d+, |\d+, |points, )?|\bid: |\bsignal\(|\btest\()'([a-z-]+)'/g)].map((m) => m[1]);
+  const other = new Set(['low-stock', 'crowd', 'deadline', 'address']); // parts of “urgency”, and the page address, which brings its own list
+  const missing = [...new Set(used)].filter((id) => !DANGER_SIGNS.includes(id) && !id.startsWith('brand-') && !other.has(id) && !H.BRANDS?.some?.((brand) => brand.id === id));
+  assert.ok(used.length > 60);
+  assert.deepEqual(missing, []);
+  for (const id of DANGER_SIGNS) for (const kind of ['', 'exe', 'zip', 'reg', 'apk', 'url']) for (const danger of dangersOf([{ id, kind }])) assert.ok(danger.title && danger.detail);
+});
+
+test('dangers: they fit the file or link, and clean results have none', async () => {
+  const titles = (result) => dangersIn(result).map((danger) => danger.id);
+  assert.deepEqual(titles(F.checkDownload({ name: 'Setup.exe' })), ['access', 'logins', 'extras']);
+  assert.deepEqual(titles(F.checkDownload({ name: 'photo.jpg.scr' })), ['fooled', 'access', 'logins']);
+  assert.deepEqual(titles(F.checkDownload({ name: 'pack.zip' })), ['inside']);
+  assert.deepEqual(titles(F.checkDownload({ name: 'notes.txt' })), []);
+  assert.deepEqual(titles(score('https://paypa1.example/signin')), ['fake']);
+  assert.deepEqual(titles(score('https://plain.example/a/tool.exe')), ['access', 'logins', 'extras']);
+  assert.deepEqual(titles(score('https://plain.example/')), []);
+  assert.deepEqual(titles(score('nonsense')), []);
+  assert.deepEqual(titles(score('https://plain.example/', { block: new Set(['plain.example']) })), [], 'a personal rule is not a danger');
+  assert.equal(dangersInWords(dangersOf([{ id: 'recovery-phrase' }, { id: 'urgency' }])), 'empty your crypto wallet, rush you into paying');
 });

@@ -79,6 +79,7 @@
     .badge b { color: var(--pl-tone); font-weight: 650; }
     .badge .host { font: 12px/1.4 var(--pl-mono); margin-left: 6px; overflow-wrap: anywhere; }
     .badge .why { display: block; color: var(--pl-dim); }
+    .badge .could { display: block; margin-top: 2px; }
     dialog { box-sizing: border-box; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; padding: 20px 22px;
       border: 1px solid var(--pl-line); border-radius: 12px; background: var(--pl-bg); color: var(--pl-text); font: 14px/1.45 var(--pl-font); text-align: left; }
     dialog::backdrop { background: rgb(8 10 13 / .72); }
@@ -100,10 +101,12 @@
   function showBadge(link, result, x, y) {
     ui();
     badge.className = `badge pl-${result.level}`;
-    badge.replaceChildren(
+    const dangers = globalThis.Nobite.dangersIn(result).slice(0, 2);
+    badge.replaceChildren(...[
       h('b', {}, result.level === 'safe' ? result.label : `${result.label} ${result.score}`),
       h('span.host', {}, R.visible(result.displayHost)),
-      h('span.why', {}, R.visible(result.summary)));
+      h('span.why', {}, R.visible(result.summary)),
+      dangers.length && h('span.could', {}, `It could ${globalThis.Nobite.dangersInWords(dangers)}.`)].filter(Boolean));
     try { badge.showPopover(); } catch { return; } // already open, or the page is going away
     const box = badge.getBoundingClientRect();
     badge.style.left = `${Math.max(8, Math.min(x + 12, innerWidth - box.width - 8))}px`;

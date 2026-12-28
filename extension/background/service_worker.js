@@ -184,9 +184,9 @@ async function openWarning({ link, newTab }, sender) {
 // ───────────────────────────── Downloads ─────────────────────────────────────
 
 /**
- * Checks the name and source of every finished download. Dangerous ones open a
- * page that says why; the rest are listed in the popup. The browser does not let
- * an extension read the file, so the page offers to check the contents too.
+ * Checks the name and source of every finished download and says what it found
+ * without being asked, because silence reads as "nothing wrong". The browser does
+ * not let an extension read the file, so the result offers to check the contents.
  */
 async function checkDownload(downloadId) {
   const state = await S.load();
@@ -202,7 +202,30 @@ async function checkDownload(downloadId) {
   const { downloads = [] } = await chrome.storage.session.get('downloads');
   await chrome.storage.session.set({ downloads: [entry, ...downloads].slice(0, 5) }); // memory only
   await S.addStats({ filesChecked: 1 });
-  if (result.level === 'danger') await chrome.tabs.create({ url: `files/files.html#${entry.id}` });
+  const { downloadResults } = state.settings;
+  if (result.level === 'danger' || (result.level === 'caution' && downloadResults !== 'danger')) await showResult(entry.id);
+  else if (result.level === 'safe' && downloadResults === 'all') await noteResult(result);
+}
+
+/** A warning gets its own window, so it shows whatever the user is looking at. */
+async function showResult(id) {
+  const url = chrome.runtime.getURL(`files/files.html#${id}`);
+  const { resultWindow } = await chrome.storage.session.get('resultWindow');
+  if (resultWindow) { // still open from the last download: use it again, the page lists both
+    try {
+      await chrome.tabs.update(resultWindow.tab, { url });
+      await chrome.windows.update(resultWindow.id, { focused: true, state: 'normal' });
+      return;
+    } catch { /* closed meanwhile */ }
+  }
+  const { id: windowId, tabs } = await chrome.windows.create({ url, type: 'popup', width: 620, height: 780, focused: true, incognito: chrome.extension.inIncognitoContext });
+  await chrome.storage.session.set({ resultWindow: { id: windowId, tab: tabs[0].id } });
+}
+
+/** A clean result gets a short note on the page the user is on. */
+async function noteResult({ name }) {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (tab) await chrome.tabs.sendMessage(tab.id, { type: 'download:clean', name }, { frameId: 0 }).catch(() => { /* no page there, such as a new tab */ });
 }
 
 let checking = Promise.resolve();

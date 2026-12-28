@@ -1,8 +1,8 @@
 /**
  * files/files.js — the "Check a file" page.
  *
- * Opened from the popup, or by the service worker for a download that looks
- * dangerous. In that case the fragment names an entry in storage.session, and only
+ * Opened from the popup, or by the service worker as soon as a download gets a
+ * warning. In that case the fragment names an entry in storage.session, and only
  * the name and source are known until the user drops the file here.
  */
 'use strict';
@@ -21,7 +21,10 @@ start();
 async function start() {
   $('open-setup').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') }));
   await gate();
-  chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.consent) gate(); });
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.consent) gate();
+    if (area === 'session' && changes.downloads && download) listOthers(changes.downloads.newValue ?? []);
+  });
   wire();
   await openEntry();
   window.addEventListener('hashchange', openEntry);
@@ -44,6 +47,15 @@ async function openEntry() {
   $('lead').textContent = 'You just downloaded this file. Nobite checked its name and where it came from, but has not looked inside.';
   $('drop-text').textContent = 'To check what is inside, drop the file here';
   $('actions').hidden = false;
+  listOthers(downloads);
+}
+
+/** Several downloads can finish together, and they share one window. */
+function listOthers(downloads) {
+  const others = downloads.filter((entry) => entry.id !== download.id);
+  $('others').hidden = !others.length;
+  $('others-list').replaceChildren(...others.map(({ id, result }) =>
+    h(`li.pl-${result.level}`, {}, h('a', { href: `#${id}` }, R.visible(result.name)), h('span', {}, result.label))));
 }
 
 function show(result) {

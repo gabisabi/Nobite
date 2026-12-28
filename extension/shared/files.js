@@ -56,13 +56,13 @@
     const { flat, ext, decoy } = nameParts(name);
     const risk = riskOf(ext);
     if (FLIPS.test(name)) {
-      return { id: 'name-flipped', points: 80, title: 'The name uses a text-direction trick', detail: `Hidden characters show part of the name backwards. The real ending is ${ext ? '.' + ext : 'missing'}.` };
+      return { id: 'name-flipped', kind: ext, points: 80, title: 'The name uses a text-direction trick', detail: `Hidden characters show part of the name backwards. The real ending is ${ext ? '.' + ext : 'missing'}.` };
     }
     if (risk && decoy && !H.ARCHIVES.has(ext)) {
-      return { id: 'name-decoy', points: 80, title: `Disguised as a .${decoy} file`, detail: `It really ends in .${ext}, so it is ${risk[1]}. Windows hides the real ending by default.` };
+      return { id: 'name-decoy', kind: ext, points: 80, title: `Disguised as a .${decoy} file`, detail: `It really ends in .${ext}, so it is ${risk[1]}. Windows hides the real ending by default.` };
     }
     if (risk && /\s{5,}\.[^.]+$/.test(flat)) {
-      return { id: 'name-padded', points: 70, title: 'The real ending is pushed out of sight', detail: `A long gap in the name hides the .${ext} at the end.` };
+      return { id: 'name-padded', kind: ext, points: 70, title: 'The real ending is pushed out of sight', detail: `A long gap in the name hides the .${ext} at the end.` };
     }
     if (HIDDEN.test(name)) return { id: 'name-hidden', points: 30, title: 'The name contains invisible characters', detail: 'They can make two different names look the same.' };
     return null;
@@ -100,7 +100,7 @@
     const trick = disguise(clean);
     const risk = riskOf(ext);
     if (trick) reasons.push(trick);
-    else if (risk && !source.allowed) reasons.push({ id: 'type', points: risk[0], title: `A .${ext} file`, detail: `This is ${risk[1]}. Only open it if you asked for it and know the source.` });
+    else if (risk && !source.allowed) reasons.push({ id: 'type', kind: ext, points: risk[0], title: `A .${ext} file`, detail: `This is ${risk[1]}. Only open it if you asked for it and know the source.` });
     return finish({ name: clean, size, ext, source: source.host, type: '', contents: false, notes: [] }, reasons);
   }
 
@@ -330,14 +330,14 @@
     const article = /^([aeiou]|SVG)/i.test(shown) ? 'an' : 'a';
     if (runs && (!risk || H.ARCHIVES.has(ext) || DISKS.has(ext))) {
       reasons.push(expected
-        ? { id: 'mismatch', points: 80, title: `A program pretending to be a .${ext} file`, detail: `The name says .${ext}, but the contents are ${article} ${shown}.` }
-        : { id: 'type', points: 45, title: `Contains ${article} ${shown}`, detail: `Its ending${ext ? `, .${ext},` : ''} does not say so.` });
+        ? { id: 'mismatch', kind: 'program', points: 80, title: `A program pretending to be a .${ext} file`, detail: `The name says .${ext}, but the contents are ${article} ${shown}.` }
+        : { id: 'type', kind: ext, points: 45, title: `Contains ${article} ${shown}`, detail: `Its ending${ext ? `, .${ext},` : ''} does not say so.` });
     } else if (H.ARCHIVES.has(ext) && ['rar', '7z'].includes(kind)) {
-      reasons.push({ id: 'type', points: 30, title: 'Nobite cannot look inside', detail: `It can only list ZIP archives. Check the files again after you unpack this .${ext} file.` });
+      reasons.push({ id: 'type', kind: ext, points: 30, title: 'Nobite cannot look inside', detail: `It can only list ZIP archives. Check the files again after you unpack this .${ext} file.` });
     } else if (expected && kind !== 'empty' && !expected.has(kind)) {
       reasons.push({ id: 'mismatch', points: kind === 'unknown' || kind === 'text' ? 20 : 35, title: 'The contents do not match the name', detail: `The name says .${ext}, but ${type ? `the contents look like ${article} ${shown}` : 'the contents are something else'}. It may be a failed download or a disguise.` });
     } else if (risk && !H.ARCHIVES.has(ext) && !trick && !source.allowed) {
-      reasons.push({ id: 'type', points: risk[0], title: `A .${ext} file`, detail: `This is ${risk[1]}. Only open it if you asked for it and know the source.` });
+      reasons.push({ id: 'type', kind: ext, points: risk[0], title: `A .${ext} file`, detail: `This is ${risk[1]}. Only open it if you asked for it and know the source.` });
     }
     reasons.push(...inside);
     if (kind === 'empty') notes.push('The file is empty, so there was nothing to look at.');

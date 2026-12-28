@@ -30,6 +30,9 @@ const FIELDS = [
   ['Links', [
     ['hoverBadge', 'Hover badge', 'Risky links are always stopped when clicked', [['external', 'Links to other sites'], ['all', 'Every link'], ['risky', 'Risky links only']]],
   ]],
+  ['Downloads', [
+    ['downloadResults', 'Show results by themselves', 'As soon as a download finishes', [['all', 'Every download'], ['risky', 'Caution and Danger'], ['danger', 'Danger only']]],
+  ]],
   ['Search results', [
     ['ads', 'Sponsored results', '', STRENGTH],
     ['contentFarms', 'Copycat content sites', 'Built-in starter list; allow a domain to exempt it', STRENGTH],

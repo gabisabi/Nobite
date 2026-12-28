@@ -68,7 +68,8 @@ function internet(request, response) {
       vt.calls.push({ method: request.method, path: url.pathname, key: request.headers['x-apikey'], body });
       const reply = (status, data) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(data)); };
       if (request.method === 'POST') return reply(200, { data: { id: 'analysis' } });
-      if (vt.mode === 'found') return reply(200, { data: { attributes: { last_analysis_date: 1700000000, last_analysis_stats: { malicious: 7, suspicious: 1, harmless: 60, undetected: 22 } } } });
+      if (vt.mode === 'found') return reply(200, { data: { attributes: { last_analysis_date: 1700000000, last_analysis_stats: { malicious: 7, suspicious: 1, harmless: 60, undetected: 22 },
+        popular_threat_classification: { suggested_threat_label: 'trojan.dummy/test' }, last_analysis_results: { A: { category: 'malicious', result: 'phishing' }, B: { category: 'malicious', result: 'malicious' }, C: { category: 'harmless', result: 'clean' } } } } });
       reply({ not_found: 404, bad_key: 401, rate_limited: 429 }[vt.mode], {});
     });
     return;
@@ -389,23 +390,30 @@ async function fetchFile(address) {
   await sleep(300);
 }
 
-await test('every download is checked by name and source; dangerous ones open a page', async () => {
+await test('every download gets a result by itself: a note when clean, a window when not', async () => {
   const folder = await keepNames();
   seen.length = 0;
   await fetchFile('https://plain.example/get/notes.txt');
   await until(async () => (await recent()).length === 1, 'first check');
+  const clean = await until(async () => { for (const page of context.pages()) { const text = await shadowText(page); if (/No warning signs/.test(text)) { await shot(page, 'download-clean'); return text; } } }, 'note about a clean download');
+  assert.match(clean, /No warning signs in the name or source of notes\.txt ?\. The contents were not checked/);
+  assert.equal(filePage(), undefined, 'a clean file does not open a window');
   await fetchFile('https://plain.example/get/tool.zip');
   await until(async () => (await recent()).length === 2, 'second check');
   assert.deepEqual(await recent(), [['tool.zip', 'caution'], ['notes.txt', 'safe']]);
-  assert.equal(filePage(), undefined, 'only dangerous files interrupt');
+  const first = await until(filePage, 'window for a cautious result');
+  await first.waitForSelector('.pl-dangers');
+  assert.match(await first.innerText('#report'), /Caution[\s\S]*If it is harmful, it could[\s\S]*Hide a harmful file inside[\s\S]*Why Nobite warns you/);
+  assert.match(await first.innerText('#others'), /notes\.txt\s+No warning signs/);
+  await shot(first, 'file-caution', { fullPage: true });
 
   const dash = await popup('');
   assert.match(await dash.innerText('#download-list'), /tool\.zip\s+Caution\s+notes\.txt\s+No warning signs/);
   await shot(dash, 'popup-downloads');
   await fetchFile('https://paypa1.example/get/notes2.txt');
   const page = await until(filePage, 'file page');
-  await page.waitForSelector('.pl-reasons');
-  assert.equal(await page.innerText('h1'), 'This file looks dangerous');
+  await until(async () => await page.innerText('h1') === 'This file looks dangerous', 'the open window shows the newest warning');
+  assert.equal(context.pages().filter((open) => open.url().includes('/files/files.html#')).length, 1, 'one window, not one per file');
   assert.match(await page.innerText('#report'), /paypa1\.example[\s\S]*Came from a suspicious address/);
   assert.match(await page.innerText('#lead'), /has not looked inside/);
   await shot(page, 'file-download', { fullPage: true });
@@ -473,7 +481,7 @@ await test('Check a file: verdicts, hidden characters, and Deep Scan by fingerpr
   await page.click('.ds-controls button');
   await page.fill('.ds-key input', 'ab'.repeat(32));
   await page.click('.ds-key button');
-  await until(async () => /8 of 90 scanners flag this file/.test(await page.innerText('.ds-output')), 'result');
+  await until(async () => /8 of 90 scanners flag this file[\s\S]*They call it: trojan\.dummy\/test, phishing\n/.test(await page.innerText('.ds-output')), 'result');
   assert.deepEqual(vt.calls.map(({ method, path, body }) => [method, path, body]), [['GET', '/api/v3/files/2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', '']], 'only the SHA-256 of “x”');
   vt.mode = 'not_found';
   await page.click('.ds-controls button');

@@ -27,7 +27,9 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 
 ## Files
 
-**Every download** is checked by name and source as soon as it finishes. Browsers do not let an extension read downloaded files, so this cannot see what is inside. A dangerous result opens a page. Anything milder is listed in the popup.
+**Every download** is checked by name and source as soon as it finishes. Browsers do not let an extension read downloaded files, so this cannot see what is inside. Caution and Danger open a window by themselves. A clean result shows a short note on the page you are on, or only in the popup if you are on a page extensions cannot reach, such as a new tab.
+
+**The list of dangers says what could happen, not what will.** It follows from the kind of file or trick. Nobite does not run the file or watch what it does.
 
 **A file you drop on “Check a file”** is also checked by its contents: whether it is what the name claims, whether an archive holds programs, whether a document has macros, and whether a web page file asks for a password.
 
@@ -37,6 +39,16 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 - Honest files are flagged too. Every program shows Caution, and so does every ZIP download until you check its contents.
 - It checks a file after it has been saved, and does not stop you from opening it.
 - A Deep Scan of a file only finds files VirusTotal has already seen.
+
+## Windows app
+
+- **It can only check links Windows hands to it.** That needs Nobite to be the default browser in Windows Settings. Links clicked inside a browser stay in that browser, so use the extension there too. Apps that open links in a window of their own are not covered.
+- It looks at the Downloads folder only, and at files directly inside it.
+- It checks files after they are saved, and does not stop you from opening them.
+- It is not signed, so Windows warns about an unknown publisher when you install it.
+- Deep Scan does not work on networks that need a proxy server.
+- It does not update itself. Install a newer version over the old one.
+- It has been tested with automated checks on Linux and, without its windows, under Wine. It needs more testing on real Windows PCs.
 
 ## Privacy
 

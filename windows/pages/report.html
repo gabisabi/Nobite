@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>Nobite</title>
+  <link rel="stylesheet" href="../../extension/files/files.css">
+  <link rel="stylesheet" href="pages.css">
+  <script src="../../extension/shared/heuristics.js" defer></script>
+  <script src="../../extension/shared/files.js" defer></script>
+  <script src="../../extension/shared/dangers.js" defer></script>
+  <script src="../../extension/shared/report_view.js" defer></script>
+  <script src="bridge.js" defer></script>
+  <script src="../../extension/shared/deep_scan_view.js" defer></script>
+  <script src="report.js" defer></script>
+</head>
+<body class="report">
+  <main>
+    <h1 id="headline"></h1>
+    <p class="lead" id="lead"></p>
+    <section id="report"></section>
+    <div class="actions" id="actions"></div>
+    <div class="more" id="more"></div>
+    <p class="status" id="status" role="status"></p>
+    <div id="details"></div>
+    <div id="deep-scan"></div>
+    <p class="fine">These are patterns, checked on this PC. They can be wrong in both directions. Nobite is not antivirus, so keep Windows Security turned on.</p>
+  </main>
+</body>
+</html>

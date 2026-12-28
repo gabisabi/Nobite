@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const root = (globalThis.Nobite ??= {});
-  const { report: { h }, storage: S } = root;
+  const { report: { h, visible }, storage: S } = root;
 
   const MESSAGES = {
     not_found: 'VirusTotal has no report on this address. That is neither good nor bad.',
@@ -63,6 +63,7 @@
         const tone = result.malicious >= 2 ? 'danger' : flagged ? 'caution' : 'safe';
         output.replaceChildren(
           h(`p.ds-result.pl-${tone}`, {}, h('b', {}, `${flagged} of ${result.total}`), subject.flags),
+          ...(result.threats?.length ? [h('p.ds-threats', {}, 'They call it: ', h('b', {}, visible(result.threats.join(', '))))] : []),
           h('p.pl-none', {},
             (result.checked ? `Last checked ${new Date(result.checked).toLocaleDateString()}. ` : '') +
             (flagged ? 'One or two flags can be mistakes; several rarely are.' : subject.clean)),
@@ -94,7 +95,7 @@
         } catch (error) { problem.textContent = error.message; }
       });
       output.replaceChildren(
-        h('p.pl-none', {}, 'Needs your own free VirusTotal API key (create an account, then open your profile’s API key page). It is stored only in this browser.'),
+        h('p.pl-none', {}, 'Needs your own free VirusTotal API key (create an account, then open your profile’s API key page). It is stored only ' + (S.keyPlace ?? 'in this browser') + '.'),
         form, problem);
       field.focus();
     }

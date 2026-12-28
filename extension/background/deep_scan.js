@@ -44,6 +44,17 @@
     try { return { body: await response.json() }; } catch { return { problem: { status: 'error', message: 'VirusTotal sent an unreadable answer.' } }; }
   }
 
+  /** What the scanners call it: the agreed name for a file first, then the most common words. */
+  function threatNames(attributes) {
+    const votes = new Map();
+    const vote = (name, weight) => { if (typeof name === 'string' && name.trim()) votes.set(name.trim().slice(0, 60), (votes.get(name.trim().slice(0, 60)) ?? 0) + weight); };
+    vote(attributes.popular_threat_classification?.suggested_threat_label, 1e6);
+    for (const entry of Object.values(attributes.last_analysis_results ?? {})) {
+      if (['malicious', 'suspicious'].includes(entry?.category) && !['malicious', 'suspicious'].includes(entry.result)) vote(entry.result, 1);
+    }
+    return [...votes].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name);
+  }
+
   function summarize(body, link) {
     const attributes = body?.data?.attributes ?? {};
     const stats = attributes.last_analysis_stats ?? {};
@@ -52,7 +63,7 @@
     if (!total) return { status: 'queued' };
     return {
       status: 'found', malicious: number('malicious'), suspicious: number('suspicious'), total,
-      checked: Number(attributes.last_analysis_date) * 1000 || null, link,
+      checked: Number(attributes.last_analysis_date) * 1000 || null, link, threats: threatNames(attributes),
     };
   }
 

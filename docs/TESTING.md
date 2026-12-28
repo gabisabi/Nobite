@@ -87,11 +87,23 @@ Then open `http://localhost:8099`.
 
 In the popup, choose **Rate or add a note** and give a site 1 or 2. Links to it from other sites now show Caution.
 
-**File checks.** Nothing here can run or do harm. Open Notepad, type a few words and save the file as `invoice.pdf.exe` (with **Save as type** set to **All files**). Then click the Nobite icon, press **Check a file** and drop it in. Expected: Danger, “Disguised as a .pdf file”. Delete the file afterwards. An ordinary photo or PDF should show “No warning signs”. Then download any small ZIP: it appears under **Latest downloads** in the popup with Caution.
+**File checks.** Nothing here can run or do harm. Open Notepad, type a few words and save the file as `invoice.pdf.exe` (with **Save as type** set to **All files**). Then click the Nobite icon, press **Check a file** and drop it in. Expected: Danger, “Disguised as a .pdf file”. Delete the file afterwards. An ordinary photo or PDF should show “No warning signs”. Then download any small ZIP: a window opens by itself with Caution and lists what could go wrong. Download a picture: a short note says it has no warning signs.
 
 **Module 5: dashboard.** Turn on **Hide newsletter pop-ups** in Settings. The newsletter demo should lose its pop-up and offer **Show it**, while the paywall, login and cookie demos keep theirs. Switch each shield and the main switch off and on. In Lists & notes, export a backup, remove an entry and import the file again (importing opens a full tab, because a file window closes the popup).
 
 **Deep Scan (optional).** Scan any address in the popup, press **Deep Scan with VirusTotal** and paste your own free key. Use a public address such as `https://example.com/`, because VirusTotal receives it.
+
+## 5. Test the Windows app
+
+1. Install it, agree in the first window, then press **Open Windows Settings** and choose Nobite for **HTTP** and **HTTPS**.
+2. Paste `https://example.com/` into Notepad, Discord or an email to yourself and click it there. It should open in your normal browser as usual.
+3. Do the same with `https://paypa1.example/signin`. Nobite should ask first, and **Do Not Open** should leave it closed. The address does not exist, so nothing can load.
+4. Copy `https://paypa1.example/signin`. A warning should open by itself.
+5. Save the Notepad file `invoice.pdf.exe` from the file check above into **Downloads**. A warning should open by itself.
+6. Right-click any file (on Windows 11, choose **Show more options** first) and press **Check with Nobite**.
+7. Restart the PC. The Nobite icon should be next to the clock, perhaps behind the small arrow.
+
+To undo it all, choose your old browser again in Windows Settings and uninstall Nobite like any other app.
 
 ## If something does not work
 

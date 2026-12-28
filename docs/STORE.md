@@ -6,7 +6,7 @@ Everything to paste or upload is on this page. Requirements were checked against
 
 1. **Try it in real Chrome** with [TESTING.md](TESTING.md). The automated tests use Chromium on Linux.
 2. **Rename this repository and make it public.** On GitHub, open Settings → General, set the repository name to `nobite`, then scroll to Danger Zone → Change visibility. The links below only work after both. Open the privacy policy link in a private window to check.
-3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.1.0.zip` you were given.
+3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.2.0.zip` you were given.
 
 ## 1. Create the developer account
 
@@ -19,7 +19,7 @@ Open <https://chrome.google.com/webstore/devconsole>, accept the agreement and p
 
 ## 2. Upload
 
-**Add new item** → choose `nobite-1.1.0.zip`.
+**Add new item** → choose `nobite-1.2.0.zip`.
 
 ## 3. Store Listing tab
 
@@ -48,7 +48,7 @@ Point at a link and it shows the real destination. If an address uses a trick th
 
 WHAT IT DOES
 • Links: a quick check when you point at one, and a clear warning before a risky one opens
-• Files: checks the name and source of each download, and looks inside a file when you drop it on the “Check a file” page
+• Files: checks the name and source of each download, tells you the result by itself, and looks inside a file when you drop it on the “Check a file” page
 • Tracking: removes common tracking codes from addresses and blocks about 100 known trackers
 • Search: dims or hides ads and sites you do not want in results from Google, Bing and DuckDuckGo
 • Pages: points out fake urgency and countdowns that start over, always marked as a heuristic signal

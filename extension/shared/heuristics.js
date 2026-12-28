@@ -492,13 +492,13 @@
       const risk = Object.hasOwn(RISKY_EXTENSIONS, ext) ? RISKY_EXTENSIONS[ext] : null;
       if (!risk) continue;
       const shown = flat.replace(/\s+/g, ' ').slice(0, 80);
-      let signal = { id: 'risky-download', points: risk[0], archive: ARCHIVES.has(ext), title: `Downloads a .${ext} file`,
+      let signal = { id: 'risky-download', kind: ext, points: risk[0], archive: ARCHIVES.has(ext), title: `Downloads a .${ext} file`,
         detail: `“${shown}” is ${risk[1]}. Only open it if you asked for it and know the source.` };
       if (!ARCHIVES.has(ext) && pieces.length > 2 && DECOY_EXTENSIONS.has(pieces.at(-2))) {
-        signal = { id: 'double-extension', points: 80, archive: false, title: `Program disguised as a .${pieces.at(-2)} file`,
+        signal = { id: 'double-extension', kind: ext, points: 80, archive: false, title: `Program disguised as a .${pieces.at(-2)} file`,
           detail: `“${shown}” ends in .${ext}, so it runs as a program. The “.${pieces.at(-2)}” part is a decoy, and Windows hides the real ending by default.` };
       } else if (flat !== name && /[\u202a-\u202e]/.test(name)) {
-        signal = { id: 'double-extension', points: 80, archive: false, title: 'File name uses a text-direction trick',
+        signal = { id: 'double-extension', kind: ext, points: 80, archive: false, title: 'File name uses a text-direction trick',
           detail: `Hidden characters reverse part of the name. The real ending is .${ext}.` };
       }
       if (!best || signal.points > best.points) best = signal;
@@ -556,7 +556,7 @@
     try { original = new URL(href); } catch { return { ok: false, error: 'That is not a valid web address.' }; }
 
     const reasons = [];
-    const add = (id, points, title, detail) => reasons.push({ id, points, title, detail });
+    const add = (id, points, title, detail, kind = '') => reasons.push({ id, points, title, detail, ...(kind && { kind }) });
     const textHost = domainInText(input.text);
     let via = [];
 
@@ -628,7 +628,7 @@
       if (download) {
         const known = brand && download.id === 'risky-download';
         add(download.id, known ? (download.archive ? 15 : 30) : download.points, download.title,
-          download.detail + (known ? ` ${brand.name} hosts it, but anyone can upload there.` : ''));
+          download.detail + (known ? ` ${brand.name} hosts it, but anyone can upload there.` : ''), download.kind);
       }
     }
 

@@ -9,10 +9,10 @@
 Works in Chrome, Edge and Brave on a computer.
 
 1. **[Download nobite.zip](https://raw.githubusercontent.com/gabisabi/Nobite/main/download/nobite.zip)**
-2. Right-click the file and choose **Extract All**. Keep the folder somewhere permanent, such as Documents, because the browser loads Nobite from it every time it starts.
+2. Right-click the file and choose **Extract All**. You get a folder called `nobite`. Keep it somewhere permanent, such as Documents, because the browser loads Nobite from it every time it starts.
 3. Open the extensions page: type `chrome://extensions` in the address bar (`edge://extensions` in Edge, `brave://extensions` in Brave).
 4. Turn on **Developer mode**. Leave it on, or the browser switches Nobite off.
-5. Click **Load unpacked** and choose the extracted folder, the one with `manifest.json` in it.
+5. Click **Load unpacked** and choose the `nobite` folder. It is the right one if `manifest.json` is directly inside it.
 6. A page opens that says what Nobite reads and sends. Click **Agree and turn on**.
 7. Reload any tabs that were already open.
 
@@ -21,6 +21,16 @@ Works in Chrome, Edge and Brave on a computer.
 **If Developer mode is greyed out,** your browser is managed by a school or company that does not allow it.
 
 Nobite spots warning signs. It cannot promise that a link or file is safe, and it does not replace antivirus.
+
+## Windows app (test version)
+
+The extension only sees what happens in your browser. The app also checks links you click in other programs such as Discord or email, links you copy, and what is inside each new download. You can use both.
+
+1. **[Download the installer](https://github.com/gabisabi/Nobite/releases)**: open the newest version and click `Nobite-Setup-….exe` (108 MB).
+2. Open it. Windows may say it protected your PC, because the app is new and not signed. **More info → Run anyway** continues.
+3. Press **Agree and turn on**, then **Open Windows Settings**, and choose Nobite for **HTTP** and **HTTPS**. Links still open in your normal browser after the check.
+
+It is new and has had little testing on real PCs. If something goes wrong, uninstall it like any other app and choose your old browser again in Windows Settings under **Default apps**.
 
 ## More
 
@@ -31,7 +41,7 @@ Nobite spots warning signs. It cannot promise that a link or file is safe, and i
 
 ## For developers
 
-Manifest V3, in plain HTML, CSS and JavaScript with no build step.
+Manifest V3, in plain HTML, CSS and JavaScript with no build step. The Windows app is Electron and uses the same checks.
 
 ### Layout
 
@@ -41,7 +51,7 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step.
 | `extension/manifest.json` | Permissions, each with a comment saying why it is needed |
 | `extension/background/service_worker.js` | Applies settings, counts what the rules did, opens warnings, routes messages |
 | `extension/background/deep_scan.js` | VirusTotal lookup and the URLhaus / Safe Browsing hooks. The only networking code |
-| `extension/files/` | The “Check a file” page, also shown for dangerous downloads |
+| `extension/files/` | The “Check a file” page, also opened by itself for downloads with a warning |
 | `extension/content/common.js` | Messaging, settings snapshot and isolated UI for the content scripts |
 | `extension/content/link_shield.js` | Module 1: hover badge, click interception, in-page dialog |
 | `extension/content/search_cleaner.js`, `.css` | Module 3: ads, copycat sites, block button, filter chips, trust tags |
@@ -49,12 +59,14 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step.
 | `extension/rules/privacy_rules.json` | Module 2: parameter stripping (ids below 1000) and tracker blocking (1000 and up) |
 | `extension/shared/heuristics.js` | Scoring engine and brand list |
 | `extension/shared/files.js` | File checks: name, source, real type and contents |
+| `extension/shared/dangers.js` | What could go wrong, in plain words, for every sign the checks can report |
 | `extension/shared/text_signals.js` | Text patterns for Module 4 |
 | `extension/shared/search_lists.js` | Search page selectors and the copycat starter list |
 | `extension/shared/storage.js` | Settings, lists, notes, counters, backup |
 | `extension/shared/report_view.js`, `deep_scan_view.js` | Result and Deep Scan panels used on every surface |
 | `extension/popup/`, `extension/warning/`, `extension/welcome/` | Dashboard, full-page warning, and the page that asks for agreement |
 | `download/nobite.zip` | Ready-made copy of the extension for the install steps above. Built by `tools/package.mjs` |
+| `windows/` | The Windows app: `main.js`, `lib/`, `pages/` and `installer.nsi`. Built by `tools/build_app.mjs` |
 | `tests/`, `tools/`, `store/` | Tests and demo pages, the store packager and image generator, the store images |
 
 ### How links and files are scored
@@ -84,7 +96,7 @@ Caution opens a dialog on the page. Danger opens a page that belongs to the exte
 ### Run the tests
 
 ```bash
-node --test tests/unit.test.mjs
+node --test tests/unit.test.mjs tests/app_units.test.mjs
 ```
 
 ```bash
@@ -92,6 +104,8 @@ node tests/e2e.mjs
 ```
 
 The second command needs Playwright and runs the real extension in Chromium against a local stand-in for the internet.
+
+`tests/app.mjs` drives the Windows app and `tools/build_app.mjs` builds its installer. Both say what they need at the top.
 
 After any change to `extension/`, rebuild the download (and the store upload, which cannot have comments in `manifest.json`):
 

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>Nobite</title>
+  <link rel="stylesheet" href="../../extension/popup/popup.css">
+  <link rel="stylesheet" href="pages.css">
+  <script src="../../extension/shared/heuristics.js" defer></script>
+  <script src="../../extension/shared/dangers.js" defer></script>
+  <script src="../../extension/shared/report_view.js" defer></script>
+  <script src="home.js" defer></script>
+</head>
+<body class="full home">
+  <header>
+    <img src="../../extension/icons/icon48.png" alt="" width="28" height="28">
+    <h1>Nobite</h1>
+    <label class="master" id="master-box" hidden><span id="master-label">On</span>
+      <input type="checkbox" role="switch" id="master" aria-label="All checks"></label>
+  </header>
+
+  <!-- Shown until the user agrees. Nothing is read before that. Update DATA_PRACTICES
+       in lib/settings.js when this text gains something new. -->
+  <main id="setup" hidden>
+    <section>
+      <h2 class="big">What Nobite reads, and where it goes</h2>
+      <p class="hint">Nobite has to read links and files to check them. It stays off until you agree.</p>
+      <dl class="uses">
+        <dt>Links other programs open</dt>
+        <dd>If you make Nobite your default browser. Clean links go straight on to your real browser. Risky ones wait for your answer.</dd>
+        <dt><label class="row"><span>Links you copy</span><input type="checkbox" role="switch" id="setup-copied" checked></label></dt>
+        <dd>It looks at copied text once a second, and only checks it when it is one single link. It keeps no copy of it.</dd>
+        <dt><label class="row"><span>New files in your Downloads folder</span><input type="checkbox" role="switch" id="setup-downloads" checked></label></dt>
+        <dd>The name, the web address it came from and what is inside. Files are never opened, changed or uploaded.</dd>
+        <dt><label class="row"><span>Start with Windows</span><input type="checkbox" role="switch" id="setup-startup" checked></label></dt>
+        <dd>So checks also work after you restart. Nobite then waits next to the clock.</dd>
+        <dt>Keeps on this PC</dt>
+        <dd>Your settings and the sites you trust. The last five results are forgotten when you quit.</dd>
+        <dt>Sends</dt>
+        <dd>Nothing, unless you use the optional Deep Scan. That needs your own VirusTotal key. It sends the address, or the fingerprint of the file, together with your key to VirusTotal.</dd>
+      </dl>
+      <div class="buttons"><button type="button" class="pl-button pl-primary" id="agree">Agree and turn on</button></div>
+    </section>
+  </main>
+
+  <main id="tool" hidden>
+    <section>
+      <section id="default" class="notice" hidden>
+        <h2>Links in other programs are not checked yet</h2>
+        <p class="hint">Windows only shows a clicked link to your default browser. Make Nobite the default, and it checks each link before passing it to <span id="next-browser">your browser</span>.</p>
+        <ol class="hint"><li>Press the button below.</li><li>In Windows Settings, choose Nobite for <b>HTTP</b> and <b>HTTPS</b>.</li></ol>
+        <div class="buttons"><button type="button" class="pl-button pl-primary pl-small" id="make-default">Open Windows Settings</button></div>
+      </section>
+
+      <form id="scan" class="scan">
+        <label for="scan-input">Paste a link to check</label>
+        <div class="inline">
+          <input class="field" id="scan-input" autocomplete="off" spellcheck="false" placeholder="https://…">
+          <button type="submit" class="pl-button pl-primary pl-small">Check</button>
+        </div>
+        <p class="problem" id="scan-problem" role="alert"></p>
+      </form>
+      <div class="drop" id="drop"><span>Drop a file here to look inside it</span>
+        <button type="button" class="pl-button pl-small" id="pick">Choose a file</button></div>
+
+      <section class="block"><h2>Latest results</h2>
+        <ul class="plain downloads" id="recent"></ul>
+        <p class="hint" id="recent-empty">Nothing yet. Warnings open by themselves, so you do not need to keep this window open.</p></section>
+
+      <section class="block" id="switches" aria-label="What to check"></section>
+
+      <section class="block"><h2><label for="browser">Open links with</label></h2>
+        <p class="hint">Where a link goes after the check.</p>
+        <select id="browser"></select>
+        <p class="hint" id="no-browser" hidden>No other browser was found on this PC.</p></section>
+
+      <section class="block"><h2>Sites you trust</h2>
+        <p class="hint">Links to these are not checked.</p>
+        <ul class="plain domains" id="trusted"></ul></section>
+
+      <section class="block" id="key" hidden><h2>Deep Scan</h2>
+        <p class="hint">Your VirusTotal key is saved on this PC, encrypted by Windows.</p>
+        <div class="buttons"><button type="button" class="pl-button pl-small" id="key-remove">Remove the key</button></div></section>
+
+      <p class="hint block">Nobite <span id="version"></span>. It finds warning signs, not known viruses, so keep Windows Security turned on.</p>
+    </section>
+  </main>
+</body>
+</html>

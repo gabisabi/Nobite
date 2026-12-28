@@ -74,8 +74,21 @@
         h('div', {}, h('b', {}, visible(reason.title)), h('p', {}, visible(reason.detail))))));
   }
 
-  /** Verdict, destination and reasons as one block. */
-  const render = (result) => h('div.pl-report', {}, verdict(result), destination(result), reasons(result));
+  /** What could go wrong, in plain words. Nothing to show for a clean result. */
+  function dangers(result) {
+    const found = root.dangersIn(result);
+    if (!found.length) return null;
+    return h(`section.pl-dangers.pl-${result.level}`, {},
+      h('h2.pl-head', {}, 'If it is harmful, it could'),
+      h('ul', {}, ...found.map(({ title, detail }) => h('li', {}, h('b', {}, title), h('p', {}, detail)))),
+      h('p.pl-none', {}, 'Nobite has not seen it do any of this. It found the signs below.'));
+  }
+  const why = (result) => (result.reasons.length && result.level !== 'safe' ? h('h2.pl-head', {}, 'Why Nobite warns you') : null);
+
+  const block = (...parts) => h('div.pl-report', {}, ...parts);
+
+  /** Verdict, destination, dangers and reasons as one block. */
+  const render = (result) => block(verdict(result), destination(result), dangers(result), why(result), reasons(result));
 
   /** The same block for a file from shared/files.js. */
   function renderFile(result, sizeText) {
@@ -85,7 +98,7 @@
     if (result.type) row('Really is', result.type);
     if (Number.isFinite(result.size) && result.size >= 0) row('Size', sizeText(result.size));
     if (result.source) row('Came from', h('span.pl-address', {}, visible(result.source)));
-    return h('div.pl-report', {}, verdict(result), facts,
+    return block(verdict(result), facts, dangers(result), why(result),
       result.reasons.length ? reasons(result) : h('p.pl-none', {}, result.contents
         ? 'Nothing suspicious in the name, type or contents. This is not proof that the file is safe: new malware can look clean.'
         : 'Nothing suspicious in the name or source. The contents were not checked.'),
@@ -139,6 +152,12 @@
     .pl-address { font: 13px/1.5 var(--pl-mono); overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
     .pl-address strong { font-weight: 700; color: var(--pl-text); }
     .pl-quiet { color: var(--pl-dim); }
+    .pl-head { margin: 0 0 8px; font: 650 14px/1.3 var(--pl-font); color: var(--pl-text); }
+    .pl-dangers { margin: 0 0 16px; padding: 12px 14px 4px; background: var(--pl-surface); border-radius: 8px; }
+    .pl-dangers ul { list-style: none; margin: 0 0 10px; padding: 0; }
+    .pl-dangers li { position: relative; margin: 0 0 8px; padding-left: 18px; }
+    .pl-dangers li::before { content: "!"; position: absolute; left: 3px; font-weight: 700; color: var(--pl-tone, var(--pl-caution)); }
+    .pl-dangers b { font-weight: 600; } .pl-dangers p { margin: 1px 0 0; color: var(--pl-dim); }
     .pl-reasons { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pl-line); }
     .pl-reasons li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--pl-line); }
     .pl-reasons b { font-weight: 600; } .pl-reasons p { margin: 1px 0 0; color: var(--pl-dim); overflow-wrap: anywhere; }

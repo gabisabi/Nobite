@@ -34,6 +34,7 @@
     paused: false,
     shields: Object.freeze({ links: true, files: true, privacy: true, search: true, trust: true }),
     hoverBadge: 'external',  // external | all | risky
+    downloadResults: 'all',  // all | risky | danger: which results appear by themselves
     ads: 'dim',              // off | dim | hide
     contentFarms: 'dim',     // off | dim | hide
     blockedResults: 'hide',  // dim | hide
@@ -46,6 +47,7 @@
   // Every accepted value, so imports and messages cannot store anything else.
   const CHOICES = {
     hoverBadge: ['external', 'all', 'risky'],
+    downloadResults: ['all', 'risky', 'danger'],
     ads: ['off', 'dim', 'hide'],
     contentFarms: ['off', 'dim', 'hide'],
     blockedResults: ['dim', 'hide'],
