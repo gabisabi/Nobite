@@ -48,7 +48,7 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 - It is not signed, so Windows warns about an unknown publisher when you install it.
 - Deep Scan does not work on networks that need a proxy server.
 - It does not update itself. Install a newer version over the old one.
-- It has been tested with automated checks on Linux and, without its windows, under Wine. It needs more testing on real Windows PCs.
+- It has been tested with automated checks and by hand on one Windows PC. It needs more testing on others.
 
 ## Privacy
 
