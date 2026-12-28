@@ -40,15 +40,16 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 - It checks a file after it has been saved, and does not stop you from opening it.
 - A Deep Scan of a file only finds files VirusTotal has already seen.
 
-## Windows app
+## Desktop app
 
-- **It can only check links Windows hands to it.** That needs Nobite to be the default browser in Windows Settings. Links clicked inside a browser stay in that browser, so use the extension there too. Apps that open links in a window of their own are not covered.
+- **It can only check links the system hands to it.** That needs Nobite to be the default browser. Links clicked inside a browser stay in that browser, so use the extension there too. Apps that open links in a window of their own are not covered.
 - It looks at the Downloads folder only, and at files directly inside it.
 - It checks files after they are saved, and does not stop you from opening them.
-- It is not signed, so Windows warns about an unknown publisher when you install it.
+- It is not signed, so Windows warns about an unknown publisher, and macOS refuses to open it until you allow it in System Settings.
+- On Linux, browsers do not note where a file came from, so only its name and contents are checked. It uses X11, also on Wayland desktops, because Wayland hides copied text from programs in the background.
 - Deep Scan does not work on networks that need a proxy server.
 - It does not update itself. Install a newer version over the old one.
-- It has been tested with automated checks and by hand on one Windows PC. It needs more testing on others.
+- It has been tested with automated checks on Windows, macOS and Ubuntu, and by hand on one Windows PC only. It needs more testing on others.
 
 ## Privacy
 

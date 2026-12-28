@@ -6,7 +6,7 @@
 <title>Nobite link and download checker</title>
 <!-- The browser enforces the promise that nothing is sent: this page may not connect anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="Nobite is a free browser extension and Windows app that checks links and downloads for signs of a scam before you open them. No account, no ads, and the checks run on your own computer.">
+<meta name="description" content="Nobite is a free browser extension and desktop app that checks links and downloads for signs of a scam before you open them. No account, no ads, and the checks run on your own computer.">
 <meta property="og:title" content="Nobite">
 <meta property="og:description" content="Checks links and downloads for signs of a scam before you open them. Free, no account.">
 <meta property="og:image" content="https://gabisabi.github.io/Nobite/store/promo-marquee-1400x560.png">
@@ -16,12 +16,12 @@
 <meta name="theme-color" content="#f5f4f0">
 <link rel="icon" href="extension/icons/icon48.png">
 <link rel="preload" href="site/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/site.css?v=e781315abe">
+<link rel="stylesheet" href="site/site.css?v=135e3a5290">
 <script src="extension/shared/heuristics.js?v=6e70fc3942" defer></script>
 <script src="extension/shared/files.js?v=d83a77b754" defer></script>
 <script src="extension/shared/dangers.js?v=11b8d057df" defer></script>
 <script src="extension/shared/report_view.js?v=44138eb9f8" defer></script>
-<script src="site/site.js?v=c4d893f9df" defer></script>
+<script src="site/site.js?v=19213e4e25" defer></script>
 </head>
 <body>
 
@@ -51,7 +51,7 @@
   </nav>
   <div class="intro">
     <h1>Nobite checks links and downloads before you open them</h1>
-    <p>Scams work by looking normal. Nobite is a free browser extension and Windows app that looks for the tricks they use, tells you what could go wrong, and lets you decide.</p>
+    <p>Scams work by looking normal. Nobite is a free browser extension and desktop app that looks for the tricks they use, tells you what could go wrong, and lets you decide.</p>
     <div class="buttons">
       <a class="button solid" href="#install">Get Nobite free</a>
       <a class="button" href="#dive">See how scams work</a>
@@ -177,7 +177,7 @@
   <section id="questions" data-depth="7000">
     <h2>Good to know</h2>
     <dl>
-    <div><dt>Is it an antivirus?</dt><dd>No. Nobite finds warning signs, not known viruses. It will miss some scams and sometimes flag an honest site, so keep Windows Security turned on.</dd></div>
+    <div><dt>Is it an antivirus?</dt><dd>No. Nobite finds warning signs, not known viruses. It will miss some scams and sometimes flag an honest site, so keep your usual protection turned on.</dd></div>
     <div><dt>Can you see what I browse?</dt><dd>No. There is no server, account or tracking. Only a Deep Scan sends anything, and it goes to VirusTotal with your own key. <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Read the privacy policy</a>.</dd></div>
     <div><dt>What does it cost?</dt><dd>Nothing. There is no paid version.</dd></div>
     <div><dt>Can I turn parts off?</dt><dd>Yes. Each part has its own switch, and you can pause Nobite on one site or everywhere.</dd></div>
@@ -208,16 +208,39 @@
         <li>Click <b>Agree and turn on</b>, then reload your open tabs.</li>
       </ol>
     </article>
-    <article id="windows">
-      <h3>Windows app <span>test version</span></h3>
-      <p>Checks links from other programs such as Discord and email, links you copy, and new downloads.</p>
-      <a class="button solid" href="https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-Setup-1.2.0.exe">Download for Windows, 108 MB</a>
-      <ol>
-        <li>Open the file. Windows may say it protected your PC, because the app is new and not signed. <b>More info</b>, then <b>Run anyway</b> continues.</li>
-        <li>Click <b>Agree and turn on</b>.</li>
-        <li>Click <b>Open Windows Settings</b> and choose Nobite for <b>HTTP</b> and <b>HTTPS</b>. Links still open in your normal browser after the check.</li>
-      </ol>
-      <p class="small">To undo it, uninstall Nobite and choose your old browser again under Default apps.</p>
+    <article id="app">
+      <h3>App for Windows, Mac and Linux <span>test version</span></h3>
+      <p>Checks links from other programs such as Discord and email, links you copy, and new downloads. Links still open in your normal browser after the check.</p>
+      <details id="windows" open>
+        <summary>Windows</summary>
+        <a class="button solid" href="https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-Setup-1.2.0.exe">Download for Windows, 108 MB</a>
+        <ol>
+          <li>Open the file. Windows may say it protected your PC, because the app is new and not signed. <b>More info</b>, then <b>Run anyway</b> continues.</li>
+          <li>Click <b>Agree and turn on</b>.</li>
+          <li>Click <b>Open Windows Settings</b> and choose Nobite for <b>HTTP</b> and <b>HTTPS</b>.</li>
+        </ol>
+      </details>
+      <details id="mac">
+        <summary>Mac</summary>
+        <a class="button solid" href="https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-mac-apple-silicon.zip">Download for Apple chips, 121 MB</a>
+        <a class="button line" href="https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-mac-intel.zip">Download for Intel, 127 MB</a>
+        <ol>
+          <li>Not sure which one? Open the Apple menu and choose <b>About This Mac</b>. A chip called M1 or later is an Apple chip. You need macOS 13 or newer.</li>
+          <li>Open the zip and drag Nobite into <b>Applications</b>, then open it. macOS will refuse, because the app is not registered with Apple. Click <b>Done</b>.</li>
+          <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>. Scroll down and click <b>Open Anyway</b>.</li>
+          <li>Click <b>Agree and turn on</b>, then <b>Make Nobite the default</b>. After that, Nobite waits in the menu bar.</li>
+        </ol>
+      </details>
+      <details id="linux">
+        <summary>Linux</summary>
+        <a class="button solid" href="https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-linux.deb">Download for Linux, 92 MB</a>
+        <ol>
+          <li>This is for Ubuntu, Debian and Mint on a 64-bit Intel or AMD computer.</li>
+          <li>Open a terminal in the folder with the file and run <code>sudo apt install ./Nobite-1.2.0-linux.deb</code>.</li>
+          <li>Open Nobite from your list of programs. Click <b>Agree and turn on</b>, then <b>Make Nobite the default</b>.</li>
+        </ol>
+      </details>
+      <p class="small">To undo it, choose your old browser as the default again and uninstall Nobite.</p>
     </article>
   </div>
   </section>
@@ -229,7 +252,7 @@
   </div></section>
   <div class="end">
     <div class="who"><a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="36" height="36">Nobite</a><p>Checks links and downloads for warning signs. Free and open to read.</p></div>
-    <div><h3>Download</h3><a href="#extension">Browser extension</a><a href="#windows">Windows app</a><a href="https://github.com/gabisabi/Nobite/releases">All versions</a></div>
+    <div><h3>Download</h3><a href="#extension">Browser extension</a><a href="#app">Windows, Mac and Linux app</a><a href="https://github.com/gabisabi/Nobite/releases">All versions</a></div>
     <div><h3>Learn more</h3><a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Privacy policy</a><a href="https://github.com/gabisabi/Nobite/blob/main/docs/LIMITATIONS.md">What it can detect</a><a href="https://github.com/gabisabi/Nobite">Source code</a></div>
     <div><h3>Contact</h3><a href="https://github.com/gabisabi/Nobite/issues/new">Report a problem</a><a href="https://github.com/gabisabi/Nobite/issues">See all reports</a></div>
     <p class="fine">This page sets no cookies and has no analytics. GitHub hosts it and may log visits.</p>

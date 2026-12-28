@@ -24,15 +24,38 @@ Works in Chrome, Edge and Brave on a computer.
 
 Nobite spots warning signs. It cannot promise that a link or file is safe, and it does not replace antivirus.
 
-## Windows app (test version)
+## App for Windows, Mac and Linux (test version)
 
 The extension only sees what happens in your browser. The app also checks links you click in other programs such as Discord or email, links you copy, and what is inside each new download. You can use both.
+
+### Windows
 
 1. **[Download Nobite-Setup-1.2.0.exe](https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-Setup-1.2.0.exe)** (108 MB). Newer versions will be on the [Releases page](https://github.com/gabisabi/Nobite/releases).
 2. Open it. Windows may say it protected your PC, because the app is new and not signed. **More info → Run anyway** continues.
 3. Press **Agree and turn on**, then **Open Windows Settings**, and choose Nobite for **HTTP** and **HTTPS**. Links still open in your normal browser after the check.
 
-If something goes wrong, uninstall it like any other app and choose your old browser again in Windows Settings under **Default apps**.
+### Mac
+
+Needs macOS 13 or newer. Open the Apple menu and choose **About This Mac** to see which chip you have.
+
+1. **Download the zip for [Apple chips (M1 or later)](https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-mac-apple-silicon.zip) or [Intel](https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-mac-intel.zip)**, open it and drag Nobite into **Applications**.
+2. Open Nobite. macOS will refuse, because the app is not registered with Apple. Click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+3. Press **Agree and turn on**, then **Make Nobite the default**. Nobite then waits in the menu bar.
+
+### Linux
+
+For Ubuntu, Debian and Mint on a 64-bit Intel or AMD computer.
+
+1. **[Download Nobite-1.2.0-linux.deb](https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-linux.deb)** and run this in the same folder:
+
+   ```bash
+   sudo apt install ./Nobite-1.2.0-linux.deb
+   ```
+2. Open Nobite from your list of programs. Press **Agree and turn on**, then **Make Nobite the default**.
+
+### To undo it
+
+Choose your old browser as the default again, then uninstall Nobite like any other app.
 
 ## More
 

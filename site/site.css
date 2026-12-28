@@ -164,6 +164,12 @@ article .button.solid { margin-top: 22px; }
 .pair article { padding: 34px 36px 38px; border-radius: 16px; background: #fbfaf8; }
 .pair h3 { font-size: 25px; letter-spacing: -.02em; } .pair h3 span { font: 500 15px "Hanken Grotesk", sans-serif; letter-spacing: 0; margin-left: 6px; color: #55637a; }
 .pair article > p { margin-top: 8px; color: #3d4c5e; }
+.pair details { border-bottom: 1px solid #0c1b2e24; } .pair details:first-of-type { margin-top: 18px; border-top: 1px solid #0c1b2e24; }
+.pair summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-weight: 600; font-size: 18px; cursor: pointer; list-style: none; }
+.pair summary::-webkit-details-marker { display: none; }
+.pair summary::after { content: ""; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.pair details[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.pair details .button { margin: 6px 6px 0 0; } .pair details ol { margin: 16px 0 24px; }
 .pair ol { margin-top: 26px; padding-left: 22px; }
 .pair li { padding: 5px 0 5px 6px; } .pair li::marker { font-weight: 600; color: #55637a; }
 .pair .small { margin-top: 14px; }

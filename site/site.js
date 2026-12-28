@@ -116,6 +116,10 @@
   }, { rootMargin: '0px 0px -22% 0px' });
   for (const animal of document.querySelectorAll('.creature')) watcher.observe(animal);
 
+  // Show the install steps for the visitor's own system first.
+  const system = /Mac/.test(navigator.platform) ? 'mac' : /Linux/.test(navigator.platform) ? 'linux' : 'windows';
+  for (const name of ['windows', 'mac', 'linux']) $(name).open = name === system || $(name).matches(':target');
+
   // ───────────── Sound ─────────────
   // Bubbles and water, made by the browser itself, so there is no file to load.
   // Silent until the button is pressed: browsers and visitors both prefer that.

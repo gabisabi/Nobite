@@ -8,7 +8,7 @@ Nobite reads nothing until you agree on the page that opens after installation.
 
 ## What Nobite looks at, and why
 
-This part is about the browser extension. The Windows app has its own section below. To do its job, the extension reads the following on pages you visit. All of it is processed on your device and none of it is sent anywhere.
+This part is about the browser extension. The desktop app has its own section below. To do its job, the extension reads the following on pages you visit. All of it is processed on your device and none of it is sent anywhere.
 
 | What | Why |
 |---|---|
@@ -48,7 +48,7 @@ This happens only when:
 
 VirusTotal shares submitted addresses with its community, so do not scan links that are private to you, such as password resets, invitations or shared documents. VirusTotal handles what it receives under its own privacy policy, published on virustotal.com.
 
-## The Windows app
+## The desktop app
 
 The app is separate from the extension and also reads nothing until you agree in its first window. After that it looks at:
 
@@ -57,10 +57,10 @@ The app is separate from the extension and also reads nothing until you agree in
 | Links that other programs open, if you make Nobite your default browser | To check them before passing them to your real browser |
 | Copied text, once a second, if you leave this on | To check it when it is one single link. Other text is ignored, and no copy of it is kept |
 | New files in your Downloads folder, if you leave this on: name, contents and the web address your browser noted for them | To warn you about disguised or risky files |
-| Files you choose, drop or right-click | The same |
+| Files you choose, drop on Nobite or, on Windows, right-click | The same |
 | The list of installed browsers | To know where to open links |
 
-All of this stays on your PC. The app stores your settings, the sites you trust, your chosen browser and your VirusTotal key, which Windows encrypts for your account. The last five results are kept in memory until you quit. Deep Scan works as described above, and the app blocks every other connection. Uninstalling it deletes everything it stored.
+All of this stays on your computer. The app stores your settings, the sites you trust, your chosen browser and your VirusTotal key, which Windows, the Mac’s Keychain or your Linux desktop’s password store encrypts for your account. Without a password store, the app does not save the key. The last five results are kept in memory until you quit. Deep Scan works as described above, and the app blocks every other connection. On Windows, uninstalling it deletes everything it stored. On a Mac, also delete the folder `~/Library/Application Support/Nobite`. On Linux, also delete `~/.config/Nobite` and `~/.config/autostart/nobite.desktop`.
 
 ## The website
 

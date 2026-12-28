@@ -440,7 +440,7 @@ test('dangers: they fit the file or link, and clean results have none', async ()
 
 // ───────────────────────── Website ─────────────────────────
 
-test('website: its files exist, its installer link is current, and it may not connect anywhere', () => {
+test('website: its files exist, its download links are current, and it may not connect anywhere', () => {
   const root = new URL('../', import.meta.url);
   const page = readFileSync(new URL('index.html', root), 'utf8');
   const links = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
@@ -450,7 +450,7 @@ test('website: its files exist, its installer link is current, and it may not co
   }
   assert.equal(page, stamped(page), 'run node tools/stamp_site.mjs');
   const { version } = JSON.parse(readFileSync(new URL('desktop/package.json', root), 'utf8'));
-  assert.ok(links.some((link) => link.endsWith(`/v${version}/Nobite-Setup-${version}.exe`)));
+  for (const file of [`Nobite-Setup-${version}.exe`, `Nobite-${version}-mac-apple-silicon.zip`, `Nobite-${version}-mac-intel.zip`, `Nobite-${version}-linux.deb`]) assert.ok(links.some((link) => link.endsWith(`/v${version}/${file}`)), file);
   assert.match(page, /connect-src 'none'/);
   // The scores printed next to the sea animals are the ones Nobite really gives.
   const shown = [...page.matchAll(/data-link="([^"]+)"><b>(\w+) (\d+)<\/b>/g)];
