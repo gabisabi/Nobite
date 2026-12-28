@@ -1,5 +1,7 @@
 # Publish Nobite to the Chrome Web Store
 
+This store charges US$5 once. [Edge Add-ons](EDGE.md) is free.
+
 Everything to paste or upload is on this page. Requirements were checked against Google's documentation on 28 December 2026.
 
 ## Before you start
@@ -99,7 +101,7 @@ Leave the others empty. From January 2027 the form gets an “I do not collect a
 
 Tick all three certifications. They are true: nothing is sold, used for an unrelated purpose, or used for credit decisions.
 
-**Privacy policy URL**
+**Privacy policy URL.** First add this sentence to the Sharing section of `docs/PRIVACY.md`, because Google requires it: “Nobite's use of information received through browser permissions follows the Chrome Web Store User Data Policy, including the Limited Use requirements.” Microsoft's store does not allow a mention of other browsers, so it is left out until you publish here.
 
 ```text
 https://github.com/gabisabi/nobite/blob/main/docs/PRIVACY.md

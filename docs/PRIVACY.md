@@ -66,7 +66,7 @@ All of this stays on your PC. The app stores your settings, the sites you trust,
 
 Your data is not sold, not used for advertising or credit decisions, and not passed to anyone except VirusTotal as described above. No person can read it, because it never reaches the developer.
 
-Nobite's use of information received through browser permissions follows the Chrome Web Store User Data Policy, including the Limited Use requirements.
+Nobite uses information it receives through browser permissions only for the features described here.
 
 ## Your choices
 

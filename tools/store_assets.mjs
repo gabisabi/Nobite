@@ -1,11 +1,12 @@
 /**
- * Regenerates every Chrome Web Store image in store/ from the real extension.
+ * Regenerates every store image in store/ from the real extension.
  *   node tools/store_assets.mjs     (needs Playwright, like the browser tests)
  *
  * The screenshots are plain captures of the running extension on made-up pages,
  * because the store asks for full-bleed images without padding. The name comes from
  * manifest.json. It also redraws extension/icons from icon.svg. The store wants the
- * 128 px one as 96 px of artwork with 16 px of clear space around it.
+ * 128 px one as 96 px of artwork with 16 px of clear space around it. Edge
+ * Add-ons uses logo-300.png instead.
  */
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -61,6 +62,10 @@ for (const size of [16, 32, 48, 128]) {
   if (size === 128) writeFileSync(join(root, 'store', 'icon-128.png'), file);
   await page.close();
 }
+const logo = await browser.newPage({ viewport: { width: 300, height: 300 }, deviceScaleFactor: 1 });
+await logo.setContent(`<style>body{margin:0}img{display:block;width:300px}</style><img src="${icon}">`);
+writeFileSync(join(root, 'store', 'logo-300.png'), await logo.screenshot({ omitBackground: true }));
+await logo.close();
 
 // ───────────── Photograph the extension ─────────────
 
@@ -155,4 +160,4 @@ for (const [name, [width, height, html]] of Object.entries(IMAGES)) {
 
 await Promise.all([browser.close(), context.close()]);
 server.close();
-console.log(`Wrote ${Object.keys(IMAGES).length + 1} images to store/`);
+console.log(`Wrote ${Object.keys(IMAGES).length + 2} images to store/`);

@@ -5,6 +5,7 @@
  *
  * Starts one browser per section and runs the sections side by side. To run a
  * single section or test: SECTION=links or ONLY="part of the test name".
+ * To test another browser, such as Edge: BROWSER=/path/to/msedge.
  *
  * All hostnames are mapped to a local server, so nothing reaches the internet
  * and no real site, search engine or VirusTotal account is involved. The search
@@ -41,6 +42,8 @@ if (shots) mkdirSync(shots, { recursive: true });
 // ───────────────────────── Fake internet ─────────────────────────
 
 const seen = [];
+/** Requests the browser makes for itself, such as Edge's own block lists. */
+const BROWSER_OWN = /^(accounts\.google\.com\/ListAccounts|[\w.-]+\.(microsoft|msn|msedge)\.(com|net)\/|www\.bing\.com\/(api|bloomfilterfiles)\/)/;
 const vt = { mode: 'found', calls: [] };
 const SEARCH = {
   'www.google.com': (q) => `<div id="rcnt"><div id="center_col"><div id="taw"><div id="tads"><div data-text-ad><a href="https://www.google.com/aclk?x=1"><h3>Ad: Buy now</h3></a></div></div></div>
@@ -94,13 +97,14 @@ await Promise.all([plain, secure].map((server) => server.listening || new Promis
 // ───────────────────────── Browser ─────────────────────────
 
 const context = await chromium.launchPersistentContext(join(work, 'profile'), {
-  channel: 'chromium', headless: true, viewport: { width: 1100, height: 800 }, deviceScaleFactor: shots ? 2 : 1, colorScheme: 'light',
+  ...(process.env.BROWSER ? { executablePath: process.env.BROWSER } : { channel: 'chromium' }), headless: true, viewport: { width: 1100, height: 800 }, deviceScaleFactor: shots ? 2 : 1, colorScheme: 'light',
   args: ['--no-proxy-server', '--ignore-certificate-errors', `--disable-extensions-except=${extension}`, `--load-extension=${extension}`,
     `--host-resolver-rules=MAP *:443 127.0.0.1:${secure.address().port}, MAP *:80 127.0.0.1:${plain.address().port}`],
 });
 context.setDefaultTimeout(6000);
 const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
 const id = new URL(worker.url()).host;
+const anchor = await context.newPage(); // stays open, because Edge quits with its last tab
 const base = 'http://localhost';
 const problems = [];
 context.on('page', (page) => {
@@ -176,7 +180,7 @@ async function test(name, body) {
   if (process.env.ONLY ? !name.includes(process.env.ONLY) : section !== process.env.SECTION) return;
   try { await body(); passed++; console.log(`ok   ${name}`); }
   catch (error) { process.exitCode = 1; console.log(`FAIL ${name}\n     ${error.stack.split('\n').slice(0, 9).join('\n     ')}`); }
-  for (const page of context.pages().slice(1)) await page.close();
+  for (const page of context.pages()) if (page !== anchor) await page.close();
 }
 
 // ───────────────────────── Module 1 ─────────────────────────
@@ -378,7 +382,7 @@ section = 'files';
 /** Saves downloads under their own name. Playwright replaces it with a random one. */
 async function keepNames() {
   const folder = mkdtempSync(join(work, 'downloads-'));
-  const cdp = await context.newCDPSession(context.pages()[0]);
+  const cdp = await context.newCDPSession(anchor);
   await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
   return folder;
 }
@@ -423,7 +427,7 @@ await test('every download gets a result by itself: a note when clean, a window 
   assert.ok(!existsSync(join(folder, 'notes2.txt')) && existsSync(join(folder, 'notes.txt')), 'only that file is gone');
   assert.equal((await storage('stats')).total.filesChecked, 3);
   // Chromium itself asks Google for signed-in accounts now and then.
-  assert.deepEqual(seen.filter((address) => !/^(plain|paypa1)\.example|^accounts\.google\.com\/ListAccounts/.test(address)), [], 'checking sends nothing');
+  assert.deepEqual(seen.filter((address) => !/^(plain|paypa1)\.example/.test(address) && !BROWSER_OWN.test(address)), [], 'checking sends nothing');
 });
 
 await test('a disguised download is caught, then its contents are checked when dropped', async () => {
@@ -475,7 +479,7 @@ await test('Check a file: verdicts, hidden characters, and Deep Scan by fingerpr
   assert.match(await pick('photo\u202egpj.exe', 'MZ dummy'), /photo\ufffdgpj\.exe[\s\S]*text-direction trick/);
   assert.match(await pick('<img src=x>.txt', 'x'), /<img src=x>\.txt/);
   assert.equal(await page.isVisible('#actions'), false, 'nothing to delete for a picked file');
-  assert.deepEqual(seen.filter((address) => !address.startsWith('accounts.google.com/ListAccounts')), [], 'nothing is sent');
+  assert.deepEqual(seen.filter((address) => !BROWSER_OWN.test(address)), [], 'nothing is sent');
 
   await page.waitForSelector('.ds-controls button:enabled');
   await page.click('.ds-controls button');
@@ -768,6 +772,7 @@ await test('Deep Scan: no key means no request; then found, not found, submit, b
 });
 
 await test('automatic lookups happen only when switched on', async () => {
+  await worker.evaluate(() => Nobite.storage.setVirusTotalKey('ab'.repeat(32)));
   const page = await open(base);
   const visit = async () => { await page.goto(base); await page.click('a[href="https://paypa1.example/signin"]'); await page.waitForURL(/warning\.html/); await page.waitForSelector('.pl-verdict'); await sleep(500); };
   vt.calls.length = 0;
