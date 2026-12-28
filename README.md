@@ -8,7 +8,7 @@
 
 Works in Chrome, Edge and Brave on a computer.
 
-1. **[Download nobite.zip](https://github.com/gabisabi/Nobite/raw/main/download/nobite.zip)**
+1. **[Download nobite.zip](https://raw.githubusercontent.com/gabisabi/Nobite/main/download/nobite.zip)**
 2. Right-click the file and choose **Extract All**. Keep the folder somewhere permanent, such as Documents, because the browser loads Nobite from it every time it starts.
 3. Open the extensions page: type `chrome://extensions` in the address bar (`edge://extensions` in Edge, `brave://extensions` in Brave).
 4. Turn on **Developer mode**. Leave it on, or the browser switches Nobite off.
