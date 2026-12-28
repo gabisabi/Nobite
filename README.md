@@ -48,6 +48,7 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step. The Windows a
 | Path | Role |
 |---|---|
 | `extension/` | The folder to load in the browser |
+| `index.html`, `site/` | The website. Its link check uses the code in `extension/shared` |
 | `extension/manifest.json` | Permissions, each with a comment saying why it is needed |
 | `extension/background/service_worker.js` | Applies settings, counts what the rules did, opens warnings, routes messages |
 | `extension/background/deep_scan.js` | VirusTotal lookup and the URLhaus / Safe Browsing hooks. The only networking code |

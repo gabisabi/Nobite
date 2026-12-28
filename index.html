@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nobite link and download checker</title>
+<!-- The browser enforces the promise that nothing is sent: this page may not connect anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Nobite is a free browser extension and Windows app that checks links and downloads for signs of a scam before you open them. No account, no ads, and the checks run on your own computer.">
+<meta property="og:title" content="Nobite">
+<meta property="og:description" content="Checks links and downloads for signs of a scam before you open them. Free, no account.">
+<meta property="og:image" content="https://gabisabi.github.io/Nobite/store/promo-marquee-1400x560.png">
+<meta property="og:url" content="https://gabisabi.github.io/Nobite/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff5a35">
+<link rel="icon" href="extension/icons/icon48.png">
+<link rel="preload" href="site/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script src="extension/shared/heuristics.js" defer></script>
+<script src="extension/shared/files.js" defer></script>
+<script src="extension/shared/dangers.js" defer></script>
+<script src="extension/shared/report_view.js" defer></script>
+<script src="site/site.js" defer></script>
+</head>
+<body>
+
+<!-- Loading animation. It is CSS only and lifts by itself, so it can never block the page. -->
+<div class="loader" id="loader" aria-hidden="true">
+  <svg viewBox="0 0 400 220">
+    <g class="l-hook" fill="none" stroke="#b9c9c8" stroke-width="4" stroke-linecap="round">
+      <path d="M250 -200V92"/><circle cx="250" cy="99" r="6"/><path d="M250 106v28a17 17 0 0 0 34 0v-9"/>
+    </g>
+    <g class="l-fish"><use href="#fish" transform="translate(8 120) scale(.42)"/></g>
+  </svg>
+</div>
+
+<header class="sky" id="top">
+  <nav aria-label="Main">
+    <a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="40" height="40">Nobite</a>
+    <div class="links">
+      <a href="#try">Try it</a><a href="#how">How it works</a><a href="#what">What it does</a><a href="#install">Install</a><a href="#contact">Contact</a>
+    </div>
+  </nav>
+  <div class="intro">
+    <h1>Nobite checks links and downloads before you open them</h1>
+    <p>Scams work by looking normal. Nobite is a free browser extension and Windows app that looks for the tricks they use, tells you what could go wrong, and lets you decide.</p>
+    <div class="buttons">
+      <a class="button solid" href="#extension">Get the extension</a>
+      <a class="button" href="#windows">Get the Windows app</a>
+    </div>
+    <p class="small">Free. No account, no ads. The checks run on your own computer.</p>
+  </div>
+  <svg class="boat" viewBox="0 0 640 380" aria-hidden="true">
+    <circle cx="330" cy="300" r="190" fill="#ffc08a"/>
+    <circle cx="330" cy="300" r="140" fill="#ffd6a8"/>
+    <g fill="#ffe7cc"><path d="M40 118c4-20 32-24 42-8 12-16 40-10 40 10h22a10 10 0 0 1 0 20H34a11 11 0 0 1 6-22z"/><path d="M520 60c4-16 26-18 34-6 10-12 32-8 32 8h16a8 8 0 0 1 0 16h-86a9 9 0 0 1 4-18z"/></g>
+    <g class="rock">
+      <path d="M322 236Q420 60 492 96" fill="none" stroke="#131418" stroke-width="7" stroke-linecap="round"/>
+      <path d="M214 330c-4-62 10-104 50-108 42-4 62 40 62 108z" fill="#1f222b"/>
+      <path d="M276 222c34 6 50 48 50 108h-34c4-46-2-86-16-108z" fill="#343a48"/>
+      <path d="M222 214c-4-46 16-74 46-74 32 0 50 28 44 66-4 22-20 34-42 34-24 0-44-8-48-26z" fill="#1f222b"/>
+      <path d="M256 204c-2-24 8-38 26-38 16 0 24 14 21 34-2 14-12 22-24 22s-22-6-23-18z" fill="#0b0c0f"/>
+      <circle cx="277" cy="194" r="4" fill="#ffd6a8"/><circle cx="293" cy="194" r="4" fill="#ffd6a8"/>
+      <path d="M272 268q36 2 58-32" fill="none" stroke="#1f222b" stroke-width="22" stroke-linecap="round"/>
+      <path d="M130 318h300c-10 44-40 74-78 74H208c-38 0-68-30-78-74z" fill="#7a2a1c"/>
+      <path d="M130 318h300l-6 20H136z" fill="#a83c26"/>
+      <path d="M352 392c38 0 68-30 78-74h-46c-8 34-30 60-62 74z" fill="#5a1c12"/>
+    </g>
+    <path d="M492 96V380" stroke="#131418" stroke-width="2.5"/>
+  </svg>
+  <svg class="wave back" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30q100-30 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0V60H0z" fill="#17707a"/></svg>
+  <svg class="wave" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34q50 22 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V60H0z" fill="#0e5560"/></svg>
+</header>
+
+<main>
+<section class="sea" id="try">
+  <svg class="deep" viewBox="0 0 640 640" aria-hidden="true">
+    <defs>
+      <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a35"/><stop offset="1" stop-color="#ff8147"/></linearGradient>
+      <g id="fish">
+        <path d="M26 0C-14-18-44-66-84-78c14 30 18 54 16 78 2 24-2 48-16 78C-44 66-14 18 26 0z" fill="#e04423"/>
+        <path d="M112-56c18-34 52-48 86-46-14 14-20 34-18 56z" fill="#e04423"/>
+        <path d="M0 0C62-78 212-86 300 0 212 86 62 78 0 0z" fill="url(#skin)"/>
+        <path d="M0 0C62 78 212 86 300 0 212 44 72 42 0 0z" fill="#d93f20"/>
+        <path d="M40-28C96-62 184-62 236-34" fill="none" stroke="#ffb48a" stroke-width="7" stroke-linecap="round"/>
+        <path d="M206-46c-20 28-20 64 0 90" fill="none" stroke="#a92d14" stroke-width="6" stroke-linecap="round"/>
+        <path d="M150 14c-14 22-34 34-58 36 4-20 16-36 34-44z" fill="#a92d14"/>
+        <circle cx="246" cy="-14" r="15" fill="#fff"/><circle cx="240" cy="-13" r="7.5" fill="#131418"/>
+      </g>
+    </defs>
+    <path d="M150 0h120L40 640H-160zM420 0h70l-60 640H300z" fill="url(#ray)"/>
+    <g class="sway">
+      <path d="M492-46V214" stroke="#cfe3e0" stroke-width="2.5"/>
+      <g fill="none" stroke="#cfe3e0" stroke-width="8" stroke-linecap="round"><circle cx="492" cy="224" r="9"/><path d="M492 235v62a34 34 0 0 1-68 0v-14"/></g>
+      <path d="M424 278l-14 20 26-2z" fill="#cfe3e0"/>
+      <g transform="rotate(-7 400 316)">
+        <rect x="246" y="306" width="230" height="86" rx="16" fill="#08323b"/>
+        <rect x="246" y="298" width="230" height="86" rx="16" fill="#fff"/>
+        <text x="266" y="334" font-size="22" font-weight="700" fill="#131418">You won a prize!</text>
+        <text x="266" y="363" font-size="19" fill="#1a56c4" text-decoration="underline">Click here to claim</text>
+      </g>
+    </g>
+    <g class="bob"><use href="#fish" transform="translate(300 520) rotate(-9) scale(1.08)"/></g>
+    <g class="bubbles" fill="none" stroke="#bfe6e2" stroke-width="3"><circle cx="604" cy="400" r="9"/><circle cx="586" cy="360" r="5"/><circle cx="612" cy="330" r="6"/></g>
+  </svg>
+
+  <div class="tool">
+    <h2>Try the real check here</h2>
+    <p>Paste a link, or pick an example. It runs in this page with the same code as the extension. Nothing is opened or sent.</p>
+    <form id="check">
+      <label for="link">Link to check</label>
+      <div class="field"><input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="https://paypa1.example/signin"><button type="submit" class="button solid">Check</button></div>
+    </form>
+    <div class="examples" id="examples" aria-label="Examples"></div>
+    <div class="result" id="result" aria-live="polite"><noscript>This check needs JavaScript.</noscript></div>
+    <p class="file"><button type="button" class="button" id="pick">Check a file instead</button> <span>It is read on this device and never uploaded.</span></p>
+    <input type="file" id="file" hidden>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>You point at a link, or a download finishes</h3><p>Nobite looks at it right then. You do not have to open anything or press a button.</p></li>
+    <li><h3>It looks for the tricks scams use</h3><p>Look-alike names such as paypa1, text that shows a different site than the one it opens, a program disguised as a PDF, and dozens more.</p></li>
+    <li><h3>Every sign adds to a risk score</h3><p>You see the score, what could go wrong and why, in plain words. Then you choose.</p></li>
+  </ol>
+  <div class="scale">
+    <div class="safe"><b>0 to 29</b><strong>No warning signs</strong><span>It opens as normal. That is not a promise that it is safe.</span></div>
+    <div class="caution"><b>30 to 59</b><strong>Caution</strong><span>Nobite asks before a link opens, and shows the result for a file.</span></div>
+    <div class="danger"><b>60 to 100</b><strong>Danger</strong><span>The link is stopped by a full-page warning. For a file, a window opens and offers to delete it.</span></div>
+  </div>
+</section>
+
+<section class="what" id="what">
+  <div class="shot"><img src="site/hover.png" width="960" height="520" loading="lazy" alt="An email with a bank link. Nobite shows that the link really opens 203.0.113.7 and rates it Danger 95."></div>
+  <div class="text">
+    <h2>It shows where a link really goes</h2>
+    <p>The email says northbank.example. The link opens something else. Point at any link and Nobite shows the real address and a risk score.</p>
+    <p class="small">The bank and the addresses are made up.</p>
+  </div>
+  <div class="shot tall"><img src="site/file.png" width="1200" height="1130" loading="lazy" alt="Nobite's result for invoice.pdf.exe: Danger, 80 out of 100. If it is harmful, it could steal your logins."></div>
+  <div class="text">
+    <h2>It warns you about disguised files</h2>
+    <p>Windows usually hides the last part of a file name, so a program can pass for a document. Nobite shows what the file really is and what it could do. The result opens by itself.</p>
+  </div>
+  <ul class="more">
+    <li><h3>Tracking</h3><p>Removes common tracking codes from addresses and blocks about 100 known trackers.</p></li>
+    <li><h3>Search</h3><p>Dims ads and hides sites you do not want on Google, Bing and DuckDuckGo.</p></li>
+    <li><h3>Pressure tactics</h3><p>Points out fake urgency and countdowns that start over.</p></li>
+    <li><h3>Deep Scan</h3><p>Optional. Asks VirusTotal about a link or file, with your own free key, when you ask for it.</p></li>
+  </ul>
+</section>
+
+<section class="install" id="install">
+  <h2>Install Nobite</h2>
+  <p>You can use one or both. They need a computer, not a phone.</p>
+  <div class="pair">
+    <article id="extension">
+      <h3>Browser extension</h3>
+      <p>For Edge, Chrome and Brave. Checks links, downloads, tracking and search while you browse.</p>
+      <a class="button solid" href="download/nobite.zip" download>Download nobite.zip</a>
+      <ol>
+        <li>Right-click the zip and choose <b>Extract All</b>. Keep the folder somewhere permanent.</li>
+        <li>Open <code>edge://extensions</code>, <code>chrome://extensions</code> or <code>brave://extensions</code>.</li>
+        <li>Turn on <b>Developer mode</b> and leave it on.</li>
+        <li>Click <b>Load unpacked</b> and choose the <code>nobite</code> folder.</li>
+        <li>Click <b>Agree and turn on</b>, then reload your open tabs.</li>
+      </ol>
+    </article>
+    <article id="windows">
+      <h3>Windows app <span>test version</span></h3>
+      <p>Checks links from other programs such as Discord and email, links you copy, and new downloads.</p>
+      <a class="button solid" href="https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-Setup-1.2.0.exe">Download for Windows, 108 MB</a>
+      <ol>
+        <li>Open the file. Windows may say it protected your PC, because the app is new and not signed. <b>More info</b>, then <b>Run anyway</b> continues.</li>
+        <li>Click <b>Agree and turn on</b>.</li>
+        <li>Click <b>Open Windows Settings</b> and choose Nobite for <b>HTTP</b> and <b>HTTPS</b>. Links still open in your normal browser after the check.</li>
+      </ol>
+      <p class="small">To undo it, uninstall Nobite and choose your old browser again under Default apps.</p>
+    </article>
+  </div>
+</section>
+
+<section class="questions" id="questions">
+  <h2>Good to know</h2>
+  <dl>
+    <div><dt>Is it an antivirus?</dt><dd>No. Nobite finds warning signs, not known viruses. It will miss some scams and sometimes flag an honest site, so keep Windows Security turned on.</dd></div>
+    <div><dt>Can you see what I browse?</dt><dd>No. There is no server, account or tracking. Only a Deep Scan sends anything, and it goes to VirusTotal with your own key. <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Read the privacy policy</a>.</dd></div>
+    <div><dt>What does it cost?</dt><dd>Nothing. There is no paid version.</dd></div>
+    <div><dt>Can I turn parts off?</dt><dd>Yes. Each part has its own switch, and you can pause Nobite on one site or everywhere.</dd></div>
+    <div><dt>Does it work on phones?</dt><dd>No, only on a computer. The check on this page works on a phone too.</dd></div>
+    <div><dt>Can I see the code?</dt><dd>Yes, <a href="https://github.com/gabisabi/Nobite">all of it is on GitHub</a>, with a list of <a href="https://github.com/gabisabi/Nobite/blob/main/docs/LIMITATIONS.md">what it can and cannot detect</a>.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer class="floor" id="contact">
+  <svg class="dune" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C220 0 420 20 640 62s420 50 620 6 260-40 340-18V120H0z" fill="#f3c58d"/></svg>
+  <svg class="weed" viewBox="0 0 260 300" aria-hidden="true"><g class="wave-weed" fill="none" stroke-linecap="round" stroke-width="16"><path d="M60 300c-30-60 30-90 4-150s10-70 0-110" stroke="#17707a"/><path d="M110 300c26-50-20-80 6-130s-4-50 4-80" stroke="#0e5560"/><path d="M160 300c-20-40 22-60 6-100" stroke="#17707a"/></g><path d="M176 300c0-30 22-48 46-48s38 20 38 48z" fill="#c98f58"/><path d="M222 252c24 0 38 20 38 48h-22c0-22-4-38-16-48z" fill="#a8713f"/><path d="M-10 300c40-26 90-22 140-14s110-4 170 14c-60 22-250 22-310 0z" fill="#e8b579"/></svg>
+  <div class="contact">
+    <h2>Contact</h2>
+    <p>Found a bug, a wrong warning or a scam it missed? Have an idea or a question? Open an issue on GitHub. You need a free GitHub account.</p>
+    <a class="button solid" href="https://github.com/gabisabi/Nobite/issues/new">Write a message on GitHub</a>
+    <p class="small">Issues are public, so leave out passwords, private links and personal details.</p>
+  </div>
+  <div class="end">
+    <a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="40" height="40">Nobite</a>
+    <p><a href="https://github.com/gabisabi/Nobite">GitHub</a> <a href="https://github.com/gabisabi/Nobite/releases">All versions</a> <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Privacy</a></p>
+    <p class="small">This page sets no cookies and has no analytics. GitHub hosts it and may log visits.</p>
+  </div>
+</footer>
+</body>
+</html>

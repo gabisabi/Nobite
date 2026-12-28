@@ -436,3 +436,18 @@ test('dangers: they fit the file or link, and clean results have none', async ()
   assert.deepEqual(titles(score('https://plain.example/', { block: new Set(['plain.example']) })), [], 'a personal rule is not a danger');
   assert.equal(dangersInWords(dangersOf([{ id: 'recovery-phrase' }, { id: 'urgency' }])), 'empty your crypto wallet, rush you into paying');
 });
+
+// ───────────────────────── Website ─────────────────────────
+
+test('website: its files exist, its installer link is current, and it may not connect anywhere', () => {
+  const root = new URL('../', import.meta.url);
+  const page = readFileSync(new URL('index.html', root), 'utf8');
+  const links = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
+  for (const link of links) {
+    if (link.startsWith('#')) assert.ok(page.includes(`id="${link.slice(1)}"`), link);
+    else if (!link.startsWith('https:')) assert.ok(readFileSync(new URL(link, root)).length, link);
+  }
+  const { version } = JSON.parse(readFileSync(new URL('windows/package.json', root), 'utf8'));
+  assert.ok(links.some((link) => link.endsWith(`/v${version}/Nobite-Setup-${version}.exe`)));
+  assert.match(page, /connect-src 'none'/);
+});

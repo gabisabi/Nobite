@@ -62,6 +62,10 @@ The app is separate from the extension and also reads nothing until you agree in
 
 All of this stays on your PC. The app stores your settings, the sites you trust, your chosen browser and your VirusTotal key, which Windows encrypts for your account. The last five results are kept in memory until you quit. Deep Scan works as described above, and the app blocks every other connection. Uninstalling it deletes everything it stored.
 
+## The website
+
+The page at https://gabisabi.github.io/Nobite/ has no cookies or analytics. The link and file check on it runs in your browser and sends nothing. GitHub hosts the page and may log visits, including IP addresses, under its own privacy statement.
+
 ## Sharing
 
 Your data is not sold, not used for advertising or credit decisions, and not passed to anyone except VirusTotal as described above. No person can read it, because it never reaches the developer.
