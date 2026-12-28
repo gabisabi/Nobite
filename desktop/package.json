@@ -1,0 +1,9 @@
+{
+  "name": "nobite",
+  "productName": "Nobite",
+  "version": "1.2.0",
+  "description": "Checks links from other apps, copied links and downloads for warning signs. Runs on your computer.",
+  "main": "main.js",
+  "private": true,
+  "desktopName": "nobite.desktop"
+}

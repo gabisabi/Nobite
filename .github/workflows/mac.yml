@@ -1,0 +1,48 @@
+# Builds the Mac app and tries it on a real Mac. It publishes nothing.
+name: Mac app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'extension/shared/**', 'tools/build_app.mjs', 'tests/app*', 'tests/mac.sh', '.github/workflows/mac.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_VERSION: 45.8.2
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      SHOTS: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Get Electron and the build tools
+        run: |
+          sw_vers; mkdir -p shots zips; cd zips
+          base=https://github.com/electron/electron/releases/download/v$ELECTRON_VERSION
+          for arch in arm64 x64; do curl -fsSLO --retry 3 "$base/electron-v$ELECTRON_VERSION-darwin-$arch.zip" & done; wait
+          curl -fsSL --retry 3 "$base/SHASUMS256.txt" | grep -E " \*?electron-v$ELECTRON_VERSION-darwin-(arm64|x64)\.zip$" | tr -d '*' | awk '{print $1"  "$2}' > sums
+          cat sums; shasum -a 256 -c sums
+          mkdir ../electron; ditto -xk "electron-v$ELECTRON_VERSION-darwin-arm64.zip" ../electron
+          cd ..; npm install --no-save --no-audit --no-fund @electron/asar@4 @electron/fuses@2 @electron/packager@20 resedit@3 playwright
+      - name: Unit tests
+        run: node --test tests/unit.test.mjs tests/app_units.test.mjs
+      - name: The app's own tests
+        run: ELECTRON="$PWD/electron/Electron.app/Contents/MacOS/Electron" node tests/app.mjs
+      - name: Build
+        if: always()
+        run: |
+          for arch in arm64 x64; do node tools/build_app.mjs "zips/electron-v$ELECTRON_VERSION-darwin-$arch.zip"; done
+          for app in dist/app/darwin-*/packed/*/Nobite.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+      - name: The finished app
+        if: always()
+        run: |
+          mkdir try; ditto -xk dist/Nobite-*-mac-apple-silicon.zip try
+          bash tests/mac.sh "$PWD/try/Nobite.app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: shots, retention-days: 5 }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-apps, path: dist/*.zip, retention-days: 5, compression-level: 0 }

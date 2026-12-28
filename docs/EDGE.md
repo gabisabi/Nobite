@@ -9,7 +9,7 @@ The files are in the kit you were given, or in this project: `download/nobite.zi
 1. Open [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login) and sign in with a personal Microsoft account. To use GitHub instead, choose **Sign-in options → Sign in with GitHub**. Work and school accounts are not accepted.
 2. Choose your country and **Individual**. **Neither can be changed later.**
 3. **Publisher display name** is shown to everyone, so use a nickname such as `gabisabi` if you do not want your real name there.
-4. Fill in the contact details. Microsoft uses them to reach you about the account.
+4. Fill in the contact details. Microsoft may show your address to customers, as the form says.
 5. Read the agreement, accept it and press **Finish**. It is a legal contract. If you are under 18, do this step with a parent or guardian.
 
 Wait for the confirmation email if Partner Center says the account is still being checked.

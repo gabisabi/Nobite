@@ -9,7 +9,7 @@ const SWITCHES = [
   ['links', 'Links from other programs', 'Discord, email, documents and others'],
   ['copied', 'Links you copy', 'A warning opens if one looks risky'],
   ['downloads', 'New downloads', 'Name, source and what is inside'],
-  ['startup', 'Start with Windows', 'Waits next to the clock'],
+  ['startup', globalThis.words.startup, `Waits ${globalThis.words.place}`],
 ];
 
 let turn = 0; // a slow answer must not overwrite a newer one

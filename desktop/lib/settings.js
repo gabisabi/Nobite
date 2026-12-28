@@ -17,10 +17,10 @@ const DEFAULTS = Object.freeze({
   links: true,       // links other apps hand to Nobite
   copied: true,      // links on the clipboard
   downloads: true,   // new files in the Downloads folder
-  startup: true,     // start with Windows
+  startup: true,     // start with the computer
   browser: '',       // the program that opens links after the check
   trusted: Object.freeze([]),
-  key: '',           // VirusTotal key, encrypted by Windows for this user
+  key: '',           // VirusTotal key, encrypted by the system for this user
 });
 
 function clean(input) {

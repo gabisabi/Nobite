@@ -1,8 +1,9 @@
 /**
- * windows/main.js — Nobite for Windows.
+ * desktop/main.js — Nobite for Windows, macOS and Linux. lib/system.js and lib/browsers*.js
+ * hold what differs between them.
  *
- * Runs next to the clock and checks three things with the extension's own code:
- *   links other apps open   Windows hands them over when Nobite is the default
+ * Waits in the background and checks three things with the extension's own code:
+ *   links other apps open   the system hands them over when Nobite is the default
  *                           browser. Clean ones go straight on to the real browser.
  *   links that are copied   a warning opens by itself.
  *   new downloads           name, source and contents. Every result shows by itself.
@@ -23,15 +24,15 @@ const extension = path.join(root, 'extension');
 require(path.join(extension, 'shared', 'heuristics.js'));
 require(path.join(extension, 'background', 'deep_scan.js'));
 const { heuristics: H, deepScan } = globalThis.Nobite;
-const browsers = require('./lib/browsers.js');
+const system = require('./lib/system.js');
 const checker = require('./lib/checker.js');
 const downloads = require('./lib/downloads.js');
 const { open: openSettings, DATA_PRACTICES } = require('./lib/settings.js');
 
 const REPORTS = 'https://www.virustotal.com/gui/';
-const isWindows = process.platform === 'win32';
+const { isWindows, isMac, browsers } = system;
 
-let settings, tray, home, watcher;
+let settings, tray, home, watcher, started = false;
 let recent = [];                 // the last few results, in memory only
 const reports = new Map();       // window contents id -> what that window shows
 
@@ -50,7 +51,14 @@ const launch = { items: itemsFrom(process.argv), background: process.argv.includ
 
 app.setName('Nobite');
 app.disableHardwareAcceleration(); // small, mostly still windows; saves a process
-app.setAppUserModelId('Nobite');
+if (isWindows) app.setAppUserModelId('Nobite');
+if (isMac) {
+  // macOS sends links and files as events, not on the command line, and possibly before the app is ready.
+  const arrived = (event, item) => { event.preventDefault(); if (started) receive({ items: [item] }); else launch.items.push(item); };
+  app.on('open-url', arrived);
+  app.on('open-file', arrived);
+  app.on('activate', () => { if (started) showHome(); }); // opened again from Applications
+}
 // The browser engine inside the app has habits of its own, such as fetching a spelling
 // dictionary from Google at the first start, before any code here can say no. To it, every
 // name except VirusTotal's does not exist. lockNetwork() below guards the rest.
@@ -63,7 +71,7 @@ if (!app.requestSingleInstanceLock(launch) || launch.quit) app.quit();
 else {
   // Chromium may reorder the second program's arguments, so they arrive as data instead.
   app.on('second-instance', (_event, _argv, _folder, data) => data?.quit ? app.quit() : receive({ items: Array.isArray(data?.items) ? data.items.filter((text) => typeof text === 'string') : [], background: Boolean(data?.background) }));
-  app.on('window-all-closed', () => { /* keep running next to the clock */ });
+  app.on('window-all-closed', () => { /* keep running in the background */ });
   app.on('web-contents-created', (_event, contents) => lockPage(contents));
   app.whenReady().then(ready);
 }
@@ -71,12 +79,18 @@ else {
 async function ready() {
   settings = openSettings(app.getPath('userData'));
   lockNetwork();
-  Menu.setApplicationMenu(null);
+  // Without an Edit menu, copy and paste keys do not work on a Mac.
+  Menu.setApplicationMenu(isMac ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
   ipcMain.handle('nobite', answer);
   makeTray();
   if (settings.agreed()) await rememberBrowser();
   applySettings();
   setInterval(checkClipboard, 1000);
+  if (isMac) {
+    launch.background ||= app.getLoginItemSettings().wasOpenedAtLogin;
+    await new Promise((done) => setTimeout(done, 400)); // the link that started Nobite may still be on its way
+  }
+  started = true;
   await receive(launch);
 }
 
@@ -105,7 +119,7 @@ function lockNetwork() {
   defaultSession.setSpellCheckerEnabled(false);
   defaultSession.setPermissionRequestHandler((_contents, _permission, reply) => reply(false));
   defaultSession.setPermissionCheckHandler(() => false);
-  // deep_scan.js uses fetch(). This version follows the proxy settings of Windows.
+  // deep_scan.js uses fetch(). This version follows the proxy settings of the system.
   globalThis.fetch = (url, init) => net.fetch(url, init);
 }
 
@@ -124,10 +138,8 @@ const active = (name) => settings.agreed() && !settings.get().paused && settings
 
 function applySettings() {
   watcher?.close();
-  watcher = active('downloads') ? downloads.watch(app.getPath('downloads'), (file) => checkPath(file, { automatic: true })) : null;
-  if (isWindows && app.isPackaged && settings.agreed()) {
-    app.setLoginItemSettings({ name: 'Nobite', openAtLogin: settings.get().startup, path: process.execPath, args: ['--background'] });
-  }
+  watcher = active('downloads') ? downloads.watch(system.downloadsFolder(), (file) => checkPath(file, { automatic: true })) : null;
+  if (settings.agreed()) system.setStartup(settings.get().startup);
   updateTray();
   announce();
 }
@@ -140,10 +152,9 @@ function change(values) {
 /** Before Nobite becomes the default browser, note which one it replaces. */
 async function rememberBrowser() {
   const { ours, path: program } = await browsers.current();
-  if (!ours && program && !isNobite(program) && fs.existsSync(program) && !settings.get().browser) settings.update({ browser: program });
+  if (!ours && program && !browsers.isNobite(program) && fs.existsSync(program) && !settings.get().browser) settings.update({ browser: program });
 }
 
-const isNobite = (program) => path.resolve(program).toLowerCase() === process.execPath.toLowerCase();
 const announce = () => { if (home && !home.isDestroyed()) home.webContents.send('changed'); };
 
 // ───────────────────────────── Checking ─────────────────────────────
@@ -154,8 +165,10 @@ const analyze = (href, text = '') => H.analyzeLink({ href, rawHref: href, text, 
 /** A link, or the path of a file, from the command line. */
 async function handle(item) {
   if (/^https?:/i.test(item)) return handleLink(item);
+  if (/^file:\/\/\//i.test(item) && !isWindows) { try { item = fileURLToPath(item); } catch { return; } } // how Linux file managers name a file
   if (/^[a-z][a-z\d+.-]+:/i.test(item)) return; // some other kind of address; a drive letter is a single letter
-  return checkPath(path.resolve(item));
+  // A Mac's default browser also gets saved web pages that people double-click. Clean ones go on to the real browser.
+  return checkPath(path.resolve(item), { pass: isMac && /\.x?html?$/i.test(item) });
 }
 
 /** Another app opened a link. It must never get lost, so every doubt ends in opening it or asking. */
@@ -176,12 +189,16 @@ async function handleLink(address) {
 /** Opens an http(s) address in the real browser, never in Nobite again. */
 async function openLink(address) {
   const { href, protocol } = new URL(address);
-  if (!/^https?:$/.test(protocol)) return;
-  const usable = (program) => program && !isNobite(program) && fs.existsSync(program);
+  if (/^https?:$/.test(protocol)) await startBrowser(href);
+}
+
+async function startBrowser(href) {
+  const usable = (program) => program && !browsers.isNobite(program) && fs.existsSync(program);
   let program = settings.get().browser;
   if (!usable(program)) program = (await browsers.list()).map((entry) => entry.path).find(usable);
   if (program) {
-    const child = spawn(program, [href], { detached: true, stdio: 'ignore' });
+    const { CHROME_DESKTOP, ...env } = process.env; // set by this app's own engine; it would mislabel the browser
+    const child = spawn(...browsers.command(program, href), { detached: true, stdio: 'ignore', env });
     child.on('error', () => offerCopy(href));
     child.unref();
   } else offerCopy(href);
@@ -203,9 +220,7 @@ async function checkClipboard() {
   if (!active('copied') || reading) { if (!reading) lastCopied = null; return; }
   reading = true;
   try {
-    // Password managers mark what they copy. Leave that alone.
-    const secret = await clipboard.has('electron application/osclipboard;format="ExcludeClipboardContentFromMonitorProcessing"').catch(() => false);
-    const text = secret ? '' : await clipboard.readText();
+    const text = await system.copiedSecret() ? '' : await clipboard.readText();
     const now = mark(text); // the text itself is not kept
     const first = lastCopied === null;
     if (now === lastCopied) return;
@@ -218,7 +233,7 @@ async function checkClipboard() {
   } catch { /* another program holds the clipboard; try again next time */ } finally { reading = false; }
 }
 
-async function checkPath(file, { automatic = false } = {}) {
+async function checkPath(file, { automatic = false, pass = false } = {}) {
   let result;
   try {
     result = await checker.check(file, { url: await downloads.sourceOf(file), allow: settings.get().trusted });
@@ -226,15 +241,14 @@ async function checkPath(file, { automatic = false } = {}) {
     result = { ok: false, error: 'The file could not be read. It may have been moved, or removed by your antivirus.' };
   }
   if (!result.ok) { if (!automatic) showReport({ kind: 'file', from: 'asked', file, result }); return; }
+  if (pass && result.level === 'safe') return startBrowser(file);
   if (automatic) note({ kind: 'file', name: result.name, level: result.level, label: result.label, file });
   if (!automatic || result.level !== 'safe') showReport({ kind: 'file', from: automatic ? 'download' : 'asked', file, result });
   else noteClean(result.name);
 }
 
 /** Silence would leave people guessing, so a clean download is mentioned too. */
-function noteClean(name) {
-  if (isWindows) tray.displayBalloon({ title: 'No warning signs', content: `Nobite checked ${name.slice(0, 120)}. This is not proof that it is safe.`, icon: nativeImage.createFromPath(icon(128)), noSound: true, respectQuietTime: true });
-}
+const noteClean = (name) => system.note(tray, 'No warning signs', `Nobite checked ${name.slice(0, 120)}. This is not proof that it is safe.`, icon(128));
 
 // ───────────────────────────── Windows and tray ─────────────────────────────
 
@@ -250,15 +264,15 @@ function makeWindow(page, options) {
 function showHome() {
   if (home && !home.isDestroyed()) { if (home.isMinimized()) home.restore(); home.show(); home.focus(); return; }
   home = makeWindow('home.html', { width: 560, height: 780, minWidth: 420, minHeight: 480, title: 'Nobite' });
-  home.once('ready-to-show', () => home.show());
-  home.on('focus', announce); // the default browser may have changed in Windows Settings
+  home.once('ready-to-show', () => { home.show(); if (isMac) app.focus({ steal: true }); });
+  home.on('focus', announce); // the default browser may have changed in the system's settings
 }
 
 function showReport(data) {
   // Make room for the newest, but never drop a link that is still waiting for an answer.
   const old = [...reports].filter(([, report]) => report.from !== 'app');
   if (old.length >= 5) BrowserWindow.getAllWindows().find((window) => window.webContents.id === old[0][0])?.close();
-  // On top, because Windows does not let a background program take the focus.
+  // On top, because systems do not let a background program take the focus.
   const window = makeWindow('report.html', { width: 660, height: 760, minWidth: 420, minHeight: 360, title: 'Nobite', alwaysOnTop: true, minimizable: false, maximizable: false });
   const { id } = window.webContents;
   reports.set(id, data);
@@ -267,6 +281,7 @@ function showReport(data) {
 }
 
 function makeTray() {
+  if (isMac) { tray = new Tray(path.join(__dirname, 'icons', 'menuTemplate.png')); return; } // a click opens its menu
   tray = new Tray(nativeImage.createFromPath(icon(32)));
   tray.on('click', showHome);
   tray.on('double-click', showHome);
@@ -285,7 +300,7 @@ function updateTray() {
 }
 
 async function pickFile(window) {
-  const options = { title: 'Choose a file to check', properties: ['openFile', 'dontAddToRecent'], defaultPath: app.getPath('downloads') };
+  const options = { title: 'Choose a file to check', properties: ['openFile', 'dontAddToRecent'], defaultPath: system.downloadsFolder() };
   const { filePaths } = await (window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options));
   if (filePaths[0]) await checkPath(filePaths[0]);
 }
@@ -298,10 +313,10 @@ const CALLS = {
   async 'home:state'() {
     const { trusted, browser, key, ...switches } = settings.get();
     const [installed, { ours }] = await Promise.all([browsers.list(), browsers.current()]);
-    if (browser && !installed.some((entry) => entry.path.toLowerCase() === browser.toLowerCase())) installed.unshift({ name: path.basename(browser, '.exe'), path: browser });
+    if (browser && !installed.some((entry) => entry.path.toLowerCase() === browser.toLowerCase())) installed.unshift({ name: path.basename(browser).replace(/\.(exe|app|desktop)$/i, ''), path: browser });
     return {
       agreed: settings.agreed(), switches: Object.fromEntries(SWITCHES.map((name) => [name, switches[name]])), trusted, hasKey: Boolean(key),
-      browsers: installed, browser: browser || installed[0]?.path || '', isDefault: ours, recent: recent.map(({ file, ...entry }) => entry), folder: app.getPath('downloads'), version: app.getVersion(),
+      browsers: installed, browser: browser || installed[0]?.path || '', isDefault: ours, recent: recent.map(({ file, ...entry }) => entry), folder: system.downloadsFolder(), version: app.getVersion(),
     };
   },
   async 'home:agree'(input) {
@@ -315,7 +330,7 @@ const CALLS = {
     if ((await browsers.list()).some((entry) => entry.path === input)) change({ browser: input });
   },
   'home:untrust'(domain) { change({ trusted: settings.get().trusted.filter((entry) => entry !== domain) }); },
-  async 'home:defaults'() { await rememberBrowser(); if (isWindows) await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Nobite'); },
+  async 'home:defaults'() { await rememberBrowser(); await browsers.makeDefault(); announce(); },
   'home:recent'(index) { const entry = recent[index]; if (entry?.file) return checkPath(entry.file); },
 
   'check:link'(input) {
@@ -339,7 +354,7 @@ const CALLS = {
     }
     if (action === 'folder' && report.file) shell.showItemInFolder(report.file);
     if (action === 'delete' && report.file) {
-      try { await shell.trashItem(report.file); return 'Moved to the Recycle Bin.'; } catch { return 'It could not be moved. It may be open, or already gone.'; }
+      try { await shell.trashItem(report.file); return `Moved to the ${system.WORDS.bin}.`; } catch { return 'It could not be moved. It may be open, or already gone.'; }
     }
     return '';
   },
@@ -349,14 +364,16 @@ const CALLS = {
     const key = String(input ?? '').trim();
     if (!key) { change({ key: '' }); return ''; }
     if (!/^[0-9a-f]{64}$/i.test(key)) return 'A VirusTotal key is 64 characters, using only 0–9 and a–f.';
-    if (!(await safeStorage.isAsyncEncryptionAvailable())) return 'Windows could not protect the key, so it was not saved.';
+    // Without a password store, Linux would "encrypt" with a key that everyone knows.
+    const open = safeStorage.getSelectedStorageBackend?.() === 'basic_text';
+    if (open || !(await safeStorage.isAsyncEncryptionAvailable())) return `${system.WORDS.keeper} could not protect the key, so it was not saved.`;
     change({ key: (await safeStorage.encryptStringAsync(key)).toString('base64') });
     return '';
   },
   async deepscan(input, _window, report) {
     if (!report) return { status: 'error' };
     let key = '';
-    try { if (settings.get().key) key = (await safeStorage.decryptStringAsync(Buffer.from(settings.get().key, 'base64'))).result; } catch { /* saved by another Windows user: ask again */ }
+    try { if (settings.get().key) key = (await safeStorage.decryptStringAsync(Buffer.from(settings.get().key, 'base64'))).result; } catch { /* saved by another user: ask again */ }
     if (!key) return { status: 'not_configured' };
     const { virustotal } = deepScan.providers;
     // What to send comes from this window's own report, not from the page.

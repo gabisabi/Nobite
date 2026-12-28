@@ -1,15 +1,15 @@
 /**
- * Drives the Windows app with real windows, clipboard and files.
+ * Drives the desktop app with real windows, clipboard and files, on Linux or macOS.
  *
  *   ELECTRON=path/to/electron xvfb-run -a node tests/app.mjs
  *
- * Runs on Linux too. What needs Windows itself (registry, default browser, the
- * download's source note, balloons) is covered by tests/app_units.test.mjs.
+ * What needs Windows itself (registry, default browser, the download's source note,
+ * balloons) is covered by tests/app_units.test.mjs.
  */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,19 +22,30 @@ const work = mkdtempSync(join(tmpdir(), 'nobite-app-'));
 const folder = join(work, 'Downloads');
 const profile = join(work, 'profile');
 const opened = join(work, 'opened.txt');
-const browser = join(work, 'browser.sh');
-mkdirSync(folder);
+const onLinux = process.platform === 'linux';
+const browser = join(work, onLinux ? 'browser.sh' : 'Stand In.app');
+mkdirSync(folder); // there is no setting for it on purpose: Nobite must not watch the whole home folder
 mkdirSync(join(work, '.config'));
-writeFileSync(join(work, '.config', 'user-dirs.dirs'), 'XDG_DOWNLOAD_DIR="$HOME/Downloads"\n');
 writeFileSync(join(folder, 'old.pdf.exe'), 'was here before');
-writeFileSync(browser, `#!/bin/sh\necho "$1" >> "${opened}"\n`); // stands in for the real browser
-chmodSync(browser, 0o755);
+// Stands in for the real browser. It writes down what it is asked to open.
+if (onLinux) {
+  writeFileSync(browser, `#!/bin/sh\nfor last; do :; done\necho "$last" >> "${opened}"\n`);
+  chmodSync(browser, 0o755);
+} else execFileSync('osacompile', ['-o', browser, '-e', `on open location address\ndo shell script "echo " & quoted form of address & " >> ${opened}"\nend open location`]);
 
-const env = { ...process.env, HOME: work, XDG_CONFIG_HOME: join(work, '.config') };
+const env = { ...process.env, HOME: work, CFFIXED_USER_HOME: work, XDG_CONFIG_HOME: join(work, '.config'), XDG_DATA_HOME: join(work, 'data'), XDG_DATA_DIRS: join(work, 'shared') };
+// On Linux a browser is a .desktop file. One of these is hidden, one is no browser and one is Nobite.
+const entry = (name, more = '', opens = 'text/html;x-scheme-handler/https;') => writeFileSync(join(work, 'data/applications', `${name.replace(' ', '-').toLowerCase()}.desktop`), `[Desktop Entry]\nType=Application\nName=${name}\nMimeType=${opens}\nExec=${browser} --new-window %U\n${more}`);
+mkdirSync(join(work, 'data/applications'), { recursive: true });
+entry('Test Browser');
+entry('Old Browser', 'NoDisplay=true\n');
+entry('Editor', '', 'text/plain;');
+entry('nobite');
+writeFileSync(join(work, '.config/mimeapps.list'), '[Default Applications]\nx-scheme-handler/https=test-browser.desktop\n');
 // Chromium's sandbox refuses to run as root, which containers usually are.
 const asRoot = process.getuid?.() === 0;
 const netLog = join(work, 'net.json'); // everything the browser engine tries to reach
-const args = [...(asRoot ? ['--no-sandbox'] : []), `--user-data-dir=${profile}`, process.env.APP ?? join(root, 'windows')];
+const args = [...(asRoot ? ['--no-sandbox'] : []), `--user-data-dir=${profile}`, process.env.APP ?? join(root, 'desktop')];
 const settings = () => JSON.parse(readFileSync(join(profile, 'settings.json'), 'utf8'));
 const openedLinks = () => (existsSync(opened) ? readFileSync(opened, 'utf8').trim().split('\n') : []);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -59,7 +70,7 @@ const watch = (page) => { page.on('pageerror', (error) => problems.push(String(e
 app.on('window', watch);
 app.windows().forEach(watch);
 const page = (name) => app.windows().find((window) => window.url().endsWith(`/${name}.html`));
-/** Another program hands something over, as Windows does. */
+/** Another program hands something over. */
 const hand = (...items) => new Promise((done) => spawn(program, [...args, '--', ...items], { env, stdio: 'ignore' }).on('exit', done));
 async function report(headline) {
   return until(async () => {
@@ -96,10 +107,18 @@ await test('agreeing turns the checks on', async () => {
   assert.deepEqual([agreed, copied, downloads, startup], [1, true, true, false]);
   await sleep(1500);
   assert.equal(page('report'), undefined, 'what was copied or saved before is left alone');
-  // The browser list comes from the Windows registry, so set it by hand here.
+  if (onLinux) {
+    assert.deepEqual(await home.locator('#browser option').allInnerTexts(), ['Test Browser']);
+    assert.match(await home.innerText('#default'), /Make Nobite the default/);
+    await home.click('#make-default');
+    await until(() => home.isHidden('#default'), 'Nobite as the default browser');
+    assert.match(readFileSync(join(work, '.config/mimeapps.list'), 'utf8'), /x-scheme-handler\/https=nobite\.desktop/);
+  }
+  assert.doesNotMatch(await home.innerText('body'), /Windows|this PC|undefined/);
   await app.close();
   connections.push(...connectionsIn(netLog)); // the next start overwrites the log
-  writeFileSync(join(profile, 'settings.json'), JSON.stringify({ ...settings(), browser }));
+  // Elsewhere the list comes from the system, so set the stand-in by hand.
+  writeFileSync(join(profile, 'settings.json'), JSON.stringify({ ...settings(), browser: onLinux ? '' : browser }));
   app = await start();
   app.on('window', watch);
   await until(() => page('home'), 'the main window again');
@@ -118,7 +137,7 @@ await test('links from other programs: clean ones go on, risky ones wait', async
   assert.match(text, /If it is harmful, it could\s+Steal passwords or card details/);
   await shot(window, 'app-link');
   assert.equal(openedLinks().length, 1, 'not opened');
-  await window.click('text=Do Not Open');
+  await window.click('text=Do Not Open').catch(() => {}); // the window may be gone before the click is reported
   await until(() => !page('report'), 'closing');
   assert.equal(openedLinks().length, 1);
 
@@ -166,7 +185,9 @@ await test('copied links: a warning opens by itself, everything else is ignored'
 await test('downloads: finished files are looked into, and a warning opens by itself', async () => {
   writeFileSync(join(folder, 'invoice.pdf.crdownload'), 'MZ dummy');
   await sleep(1500);
-  assert.equal(page('report'), undefined, 'unfinished files are left alone');
+  writeFileSync(join(work, 'elsewhere.pdf.exe'), 'dummy');
+  await sleep(1500);
+  assert.equal(page('report'), undefined, 'unfinished files, and files outside Downloads, are left alone');
   renameSync(join(folder, 'invoice.pdf.crdownload'), join(folder, 'invoice.pdf'));
   const window = await report('This file looks dangerous');
   const text = await window.innerText('main');
@@ -210,7 +231,7 @@ await test('Deep Scan asks for a key first; pages cannot reach the internet or l
   await window.fill('.ds-key input', 'abc');
   await window.click('.ds-key button');
   await until(async () => /64 characters/.test(await window.innerText('.ds-problem')), 'the key check');
-  assert.match(await window.innerText('.ds-output'), /on this PC, encrypted by Windows/);
+  assert.match(await window.innerText('.ds-output'), onLinux ? /on this computer, encrypted with your desktop’s password store/ : /on this Mac, encrypted with your Mac’s Keychain/);
   assert.equal(await window.evaluate(() => typeof require), 'undefined');
   assert.equal(await window.evaluate(() => { location.href = 'https://plain.example/'; return new Promise((done) => setTimeout(() => done(location.protocol), 500)); }), 'file:');
   const blocked = await app.evaluate(({ net }) => Promise.all(['https://example.com/', 'http://www.virustotal.com/api/v3/x', 'file:///etc/hostname'].map((url) => net.fetch(url).then(() => 'reached', (error) => error.message))));

@@ -1,5 +1,5 @@
 /**
- * lib/browsers.js — which browsers are installed, and which one Windows uses.
+ * lib/browsers.js — which browsers are installed on Windows, and which one it uses.
  * Reads the registry with Windows' own reg.exe. Changes nothing.
  */
 'use strict';
@@ -66,4 +66,9 @@ async function current() {
   return { ours: false, path: programIn(parse(await query(`HKCR\\${id}\\shell\\open\\command`, '/ve'))[0]?.value) };
 }
 
-module.exports = { list, current, parse, browsersIn, programIn };
+const command = (program, href) => [program, [href]];
+const isNobite = (program) => path.resolve(program).toLowerCase() === process.execPath.toLowerCase();
+// Windows lets only the user change this, in its own settings.
+const makeDefault = () => require('electron').shell.openExternal('ms-settings:defaultapps?registeredAppUser=Nobite');
+
+module.exports = { list, current, command, isNobite, makeDefault, parse, browsersIn, programIn };

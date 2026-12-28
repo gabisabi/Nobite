@@ -12,8 +12,8 @@ const LEADS = {
   app: 'Another program tried to open this link. Nothing has been opened yet.',
   copied: 'You just copied this link. Nothing has been opened.',
   download: 'This file just arrived in your Downloads folder. Do not open it until you have read this.',
-  link: 'Checked on this PC. Nothing has been opened.',
-  file: 'Checked on this PC. The file was not opened, changed or uploaded.',
+  link: `Checked on ${globalThis.words.device}. Nothing has been opened.`,
+  file: `Checked on ${globalThis.words.device}. The file was not opened, changed or uploaded.`,
 };
 
 R.applyStyles(document);

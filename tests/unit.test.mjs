@@ -449,7 +449,7 @@ test('website: its files exist, its installer link is current, and it may not co
     else if (!link.startsWith('https:')) assert.ok(readFileSync(new URL(link.split('?')[0], root)).length, link);
   }
   assert.equal(page, stamped(page), 'run node tools/stamp_site.mjs');
-  const { version } = JSON.parse(readFileSync(new URL('windows/package.json', root), 'utf8'));
+  const { version } = JSON.parse(readFileSync(new URL('desktop/package.json', root), 'utf8'));
   assert.ok(links.some((link) => link.endsWith(`/v${version}/Nobite-Setup-${version}.exe`)));
   assert.match(page, /connect-src 'none'/);
   // The scores printed next to the sea animals are the ones Nobite really gives.

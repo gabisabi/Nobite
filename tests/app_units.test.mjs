@@ -1,4 +1,4 @@
-// The Windows-only parts, fed with what Windows prints. Run: node --test tests/app_units.test.mjs
+// The parts that differ per system, fed with what each system gives. Run: node --test tests/app_units.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -9,9 +9,10 @@ import { join } from 'node:path';
 const require = createRequire(import.meta.url);
 const load = (path) => require(new URL(`../${path}`, import.meta.url).pathname);
 load('extension/shared/heuristics.js');
-const browsers = load('windows/lib/browsers.js');
-const downloads = load('windows/lib/downloads.js');
-const { open, clean, DEFAULTS, DATA_PRACTICES } = load('windows/lib/settings.js');
+const browsers = load('desktop/lib/browsers.js');
+const linux = load('desktop/lib/browsers_linux.js');
+const downloads = load('desktop/lib/downloads.js');
+const { open, clean, DEFAULTS, DATA_PRACTICES } = load('desktop/lib/settings.js');
 
 test('installed browsers are read from the registry, without Nobite and Internet Explorer', () => {
   const key = 'HKEY_LOCAL_MACHINE\\SOFTWARE\\Clients\\StartMenuInternet';
@@ -44,6 +45,25 @@ test('the source of a download is read from the note browsers attach', () => {
   assert.equal(downloads.parseZone('[ZoneTransfer]\r\nZoneId=3'), '');
   for (const name of ['a.crdownload', 'a.zip.part', '~$letter.docx', '.hidden', 'desktop.ini', 'x.TMP']) assert.ok(downloads.UNFINISHED.test(name), name);
   for (const name of ['a.zip', 'party.exe', 'temp.txt']) assert.ok(!downloads.UNFINISHED.test(name), name);
+});
+
+test('Linux: browsers are started exactly as their .desktop file says, without a shell', () => {
+  const { Exec, Name } = linux.parse('[Desktop Action x]\nExec=bad\n[Desktop Entry]\nName=My Browser\nName[de]=Anders\nExec=/usr/bin/a --new "/opt/b c/d" %U\n[Desktop Action y]\nExec=worse\n');
+  assert.equal(Name, 'My Browser');
+  const link = 'https://a.example/?q="$(x)`&b=%u';
+  assert.deepEqual(linux.argumentsOf(Exec, link), ['/usr/bin/a', '--new', '/opt/b c/d', link]);
+  assert.deepEqual(linux.argumentsOf('/usr/bin/flatpak run --file-forwarding org.x @@u %u @@ %i', link), ['/usr/bin/flatpak', 'run', '--file-forwarding', 'org.x', '@@u', link, '@@']);
+  assert.deepEqual(linux.argumentsOf('env A=100%% "x\\"y"', link), ['env', 'A=100%', 'x"y', link]);
+});
+
+test('macOS: the source of a download is read from its binary property list', () => {
+  // Written by Python: plistlib.dumps([...], fmt=plistlib.FMT_BINARY)
+  const direct = 'YnBsaXN0MDCiAQJfEBlodHRwczovL2Nkbi5leGFtcGxlL2EuZG1nXxAVaHR0cHM6Ly9zaXRlLmV4YW1wbGUvCAsnAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAD8=', long = 'YnBsaXN0MDCiAQJfEQFAaHR0cHM6Ly9jZG4uZXhhbXBsZS94eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHhfEBVodHRwczovL3NpdGUuZXhhbXBsZS8ACAALAU8AAAAAAAACAQAAAAAAAAADAAAAAAAAAAAAAAAAAAABZw==';
+  assert.equal(downloads.parseWhereFroms(Buffer.from(direct, 'base64')), 'https://cdn.example/a.dmg');
+  assert.equal(downloads.parseWhereFroms(Buffer.from(long, 'base64')), `https://cdn.example/${'x'.repeat(300)}`);
+  assert.equal(downloads.parseWhereFroms(Buffer.from('YnBsaXN0MDCiAQJQZQBHAHIA9gDfAGUICwwAAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAFw==', 'base64')), '');
+  assert.equal(downloads.parseWhereFroms(Buffer.from('not a list')), '');
+  assert.equal(downloads.parseWhereFroms(Buffer.alloc(0)), '');
 });
 
 test('settings: damaged or hostile files fall back to safe values', () => {

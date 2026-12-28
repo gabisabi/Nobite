@@ -3,7 +3,7 @@
 const ask = (name, input) => globalThis.nobite.call(name, input);
 
 globalThis.Nobite.storage = {
-  keyPlace: 'on this PC, encrypted by Windows',
+  keyPlace: `on ${globalThis.words.device}, ${globalThis.words.vault}`,
   getVirusTotalKey: () => ask('key:has'),
   async setVirusTotalKey(key) { const problem = await ask('key:set', key); if (problem) throw new Error(problem); },
 };

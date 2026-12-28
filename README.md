@@ -43,7 +43,7 @@ If something goes wrong, uninstall it like any other app and choose your old bro
 
 ## For developers
 
-Manifest V3, in plain HTML, CSS and JavaScript with no build step. The Windows app is Electron and uses the same checks.
+Manifest V3, in plain HTML, CSS and JavaScript with no build step. The desktop app is Electron and uses the same checks.
 
 ### Layout
 
@@ -69,7 +69,7 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step. The Windows a
 | `extension/shared/report_view.js`, `deep_scan_view.js` | Result and Deep Scan panels used on every surface |
 | `extension/popup/`, `extension/warning/`, `extension/welcome/` | Dashboard, full-page warning, and the page that asks for agreement |
 | `download/nobite.zip` | Ready-made copy of the extension for the install steps above. Built by `tools/package.mjs` |
-| `windows/` | The Windows app: `main.js`, `lib/`, `pages/` and `installer.nsi`. Built by `tools/build_app.mjs` |
+| `desktop/` | The desktop app: `main.js`, `pages/`, and `lib/`, where `system.js` and `browsers*.js` hold what differs between Windows, macOS and Linux. Built by `tools/build_app.mjs` |
 | `tests/`, `tools/`, `store/` | Tests and demo pages, the store packager and image generator, the store images |
 
 ### How links and files are scored
@@ -108,7 +108,7 @@ node tests/e2e.mjs
 
 The second command needs Playwright and runs the real extension in Chromium against a local stand-in for the internet.
 
-`tests/app.mjs` drives the Windows app and `tools/build_app.mjs` builds its installer. Both say what they need at the top.
+`tests/app.mjs` drives the desktop app and `tools/build_app.mjs` builds it for each system. Both say what they need at the top. `.github/workflows/mac.yml` builds the Mac app and tries it on a real Mac.
 
 After any change to `extension/`, rebuild the download (and the store upload, which cannot have comments in `manifest.json`):
 

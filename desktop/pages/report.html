@@ -10,6 +10,7 @@
   <script src="../../extension/shared/files.js" defer></script>
   <script src="../../extension/shared/dangers.js" defer></script>
   <script src="../../extension/shared/report_view.js" defer></script>
+  <script src="words.js" defer></script>
   <script src="bridge.js" defer></script>
   <script src="../../extension/shared/deep_scan_view.js" defer></script>
   <script src="report.js" defer></script>
@@ -24,7 +25,7 @@
     <p class="status" id="status" role="status"></p>
     <div id="details"></div>
     <div id="deep-scan"></div>
-    <p class="fine">These are patterns, checked on this PC. They can be wrong in both directions. Nobite is not antivirus, so keep Windows Security turned on.</p>
+    <p class="fine">These are patterns, checked on <span data-word="device">this PC</span>. They can be wrong in both directions. Nobite is not antivirus, <span data-word="guard">so keep Windows Security turned on</span>.</p>
   </main>
 </body>
 </html>
