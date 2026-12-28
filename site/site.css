@@ -77,11 +77,9 @@ nav { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-item
 .tackle { position: sticky; top: calc(47vh - var(--k) * 84px); width: 0; height: calc(var(--k) * 150px); margin-top: calc(var(--k) * 20px); --tilt: 0deg; --lag: 0px; --dark: 0; }
 .tackle svg { position: absolute; left: calc(var(--k) * -27.4px); top: 0; width: calc(var(--k) * 128px); max-width: none; overflow: visible; font-family: "Hanken Grotesk", sans-serif; }
 .hook { transform: translateY(var(--lag)); }
-.bait { transform-origin: 34px 103px; animation: sway 4s ease-in-out infinite; }
 .swim { transform-origin: 72px 60px; transform: translateY(calc(var(--lag) * -.6)) rotate(var(--tilt)); }
 .nibble { animation: nibble 6s ease-in-out infinite; }
 .lamp { position: absolute; left: calc(var(--k) * -70px); top: calc(var(--k) * -30px); width: calc(var(--k) * 220px); height: calc(var(--k) * 220px); background: radial-gradient(closest-side, #6ea6d24d, #6ea6d21a 55%, transparent); opacity: var(--dark); }
-@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 @keyframes nibble { 0%, 100% { transform: translate(6px, 0); } 30% { transform: translate(3px, -3px); } 55% { transform: translate(-1px, 3px) rotate(-3deg); } 65% { transform: translate(10px, -1px) rotate(3deg); } }
 
 /* The check */
@@ -196,7 +194,6 @@ article .button.solid { margin-top: 22px; }
   body { font-size: 16px; }
   .links { gap: 0 16px; } .links a { font-size: 15px; } .links .button { display: none; }
   .buttons .button, .pair .button { width: 100%; }
-  .bait { display: none; }
   .hook > path { stroke-width: 2.4; }
   .pair { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .end { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
