@@ -41,6 +41,12 @@ textarea.field { resize: vertical; font-family: var(--pl-font); }
 .ds-result { margin: 0 0 4px; } .ds-result b { color: var(--pl-tone); } .ds-link { color: var(--pl-accent); }
 .ds-key { display: grid; gap: 8px; justify-items: start; }
 
+.downloads button { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; font: 13px var(--pl-font); color: var(--pl-text); background: none; border: 0; cursor: pointer; text-align: left; }
+.downloads button:hover span:first-child { text-decoration: underline; }
+.downloads button:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 2px; border-radius: 3px; }
+.downloads span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--pl-mono); }
+.downloads span:last-child { flex: none; color: var(--pl-tone); } .downloads .pl-safe span:last-child { color: var(--pl-dim); }
+
 .site-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .tag { flex: none; color: var(--pl-dim); font-size: 13px; }
 .tag.trusted, .tag.allowed { color: var(--pl-safe); } .tag.caution { color: var(--pl-caution); } .tag.blocked { color: var(--pl-danger); }

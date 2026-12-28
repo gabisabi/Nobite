@@ -765,6 +765,7 @@
 
   root.heuristics = Object.freeze({
     THRESHOLDS, LEVEL_LABELS, TAG_LABELS, BRANDS, SHORTENERS, TRACKING_PARAMS, GOOGLE_SUFFIXES,
+    RISKY_EXTENSIONS, ARCHIVES, DECOY_EXTENSIONS,
     analyzeLink, parsePastedLink, inspectUrl, defang, unwrap,
     splitHost, registrableDomain, hostMatches, findDomain, normalizeDomain, isPrivateHost, officialBrand,
     decodePunycode, toUnicodeHost, skeleton, editDistance, domainInText,

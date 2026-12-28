@@ -2,7 +2,7 @@
 
 ## The short version
 
-Nobite reads addresses, link text and page wording. It finds **patterns that scams often use**. It does not know whether a site is honest, does not scan files, and does not replace the browser's own protection. Keep Safe Browsing (Chrome, Brave) or SmartScreen (Edge) turned on.
+Nobite reads addresses, link text and page wording. It finds **patterns that scams often use**. It does not know whether a site or file is honest, is not antivirus, and does not replace the protection you already have. Keep Safe Browsing (Chrome, Brave) or SmartScreen (Edge) turned on, and your antivirus too.
 
 “Safe” means a score under 30: no local red flags. It is not a verdict about the site. If you want a stricter label, change `LEVEL_LABELS` in `shared/heuristics.js` to something like “No flags”.
 
@@ -15,7 +15,7 @@ Nobite reads addresses, link text and page wording. It finds **patterns that sca
 - A scam on a new domain with an ordinary name, or on a real site that was hacked. Both can score 0.
 - Imitations of brands outside the list, such as your bank.
 - Where a short link leads. Finding out would need a request.
-- What a file contains. It only sees the file name in the address.
+- What is inside a file behind a link. Before the download it only sees the name in the address.
 
 **Clicks it does not intercept:** right-click then “Open link in new tab”, dragging a link, form buttons, scripts that navigate without a link, links inside closed shadow roots, and addresses you type or open from another program. If such a page has a risky address, the trust shield may still show a note after it loads.
 
@@ -24,6 +24,19 @@ Nobite reads addresses, link text and page wording. It finds **patterns that sca
 Domain owners are worked out with a compact suffix table instead of the full Public Suffix List, so a few unusual country endings may be split wrongly.
 
 It does not run on browser pages, the extension stores or the built-in PDF viewer.
+
+## Files
+
+**Every download** is checked by name and source as soon as it finishes. Browsers do not let an extension read downloaded files, so this cannot see what is inside. A dangerous result opens a page. Anything milder is listed in the popup.
+
+**A file you drop on “Check a file”** is also checked by its contents: whether it is what the name claims, whether an archive holds programs, whether a document has macros, and whether a web page file asks for a password.
+
+- **It is not a virus scanner.** It recognises disguises and risky types, not known malware. A harmful program that is honestly named and unsigned shows Caution, not Danger, and a carefully made harmful document can show no warning signs.
+- It says whether a Windows program carries a signature, not whether the signature is valid.
+- It lists ZIP archives by file name only. It cannot look inside RAR, 7z, disk images, password-protected files or compressed parts of a PDF.
+- Honest files are flagged too. Every program shows Caution, and so does every ZIP download until you check its contents.
+- It checks a file after it has been saved, and does not stop you from opening it.
+- A Deep Scan of a file only finds files VirusTotal has already seen.
 
 ## Privacy
 
@@ -50,4 +63,4 @@ The newsletter option skips anything that looks like a paywall, login, cookie ch
 - Settings, lists, notes, counters and the optional API key are stored in the browser profile, unencrypted. The [privacy policy](PRIVACY.md) lists everything that is read, stored and sent.
 - Pages can sometimes tell that something changed them, for example when an ad is hidden.
 - Countdown deadlines are kept in memory only, under a shortened code instead of the address, and vanish when the browser closes.
-- A Deep Scan sends the full address (without the part after `#`) to VirusTotal. “Submit for a new scan” makes it visible to VirusTotal's community. Do not scan private links such as password resets.
+- A Deep Scan of a file sends its fingerprint, never the file. A Deep Scan of a link sends the full address (without the part after `#`) to VirusTotal. “Submit for a new scan” makes it visible to VirusTotal's community. Do not scan private links such as password resets.

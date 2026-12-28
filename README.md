@@ -1,13 +1,39 @@
+<img src="extension/icons/icon128.png" alt="" width="96">
+
 # Nobite
 
-A browser extension for Chrome, Edge and Brave (Manifest V3) that shows where a link really goes before you open it, strips tracking, tidies search results and points out pressure tactics. It is plain HTML, CSS and JavaScript with no build step, account, telemetry or subscription.
+**A free browser extension that checks links and downloads for warning signs before you open them.** It also strips tracking from addresses, tidies search results and points out pressure tactics. Everything runs on your own computer, with no account, ads or tracking.
 
-- [Install on Windows and test each module](docs/TESTING.md)
+## Install it
+
+Works in Chrome, Edge and Brave on a computer.
+
+1. **[Download nobite.zip](https://github.com/gabisabi/Nobite/raw/main/download/nobite.zip)**
+2. Right-click the file and choose **Extract All**. Keep the folder somewhere permanent, such as Documents, because the browser loads Nobite from it every time it starts.
+3. Open the extensions page: type `chrome://extensions` in the address bar (`edge://extensions` in Edge, `brave://extensions` in Brave).
+4. Turn on **Developer mode**. Leave it on, or the browser switches Nobite off.
+5. Click **Load unpacked** and choose the extracted folder, the one with `manifest.json` in it.
+6. A page opens that says what Nobite reads and sends. Click **Agree and turn on**.
+7. Reload any tabs that were already open.
+
+**To update:** download the zip again, replace the files in the same folder, then press the reload arrow on Nobite's card on the extensions page. Updates are not automatic when you install it this way.
+
+**If Developer mode is greyed out,** your browser is managed by a school or company that does not allow it.
+
+Nobite spots warning signs. It cannot promise that a link or file is safe, and it does not replace antivirus.
+
+## More
+
+- [Test each part](docs/TESTING.md)
 - [What it can and cannot detect](docs/LIMITATIONS.md)
 - [Privacy policy](docs/PRIVACY.md)
 - [Publish it to the Chrome Web Store](docs/STORE.md)
 
-## Layout
+## For developers
+
+Manifest V3, in plain HTML, CSS and JavaScript with no build step.
+
+### Layout
 
 | Path | Role |
 |---|---|
@@ -15,26 +41,29 @@ A browser extension for Chrome, Edge and Brave (Manifest V3) that shows where a 
 | `extension/manifest.json` | Permissions, each with a comment saying why it is needed |
 | `extension/background/service_worker.js` | Applies settings, counts what the rules did, opens warnings, routes messages |
 | `extension/background/deep_scan.js` | VirusTotal lookup and the URLhaus / Safe Browsing hooks. The only networking code |
+| `extension/files/` | The “Check a file” page, also shown for dangerous downloads |
 | `extension/content/common.js` | Messaging, settings snapshot and isolated UI for the content scripts |
 | `extension/content/link_shield.js` | Module 1: hover badge, click interception, in-page dialog |
 | `extension/content/search_cleaner.js`, `.css` | Module 3: ads, copycat sites, block button, filter chips, trust tags |
 | `extension/content/page_hygiene.js` | Modules 4 and 5: pressure tactics, scam wording, newsletter pop-ups |
 | `extension/rules/privacy_rules.json` | Module 2: parameter stripping (ids below 1000) and tracker blocking (1000 and up) |
 | `extension/shared/heuristics.js` | Scoring engine and brand list |
+| `extension/shared/files.js` | File checks: name, source, real type and contents |
 | `extension/shared/text_signals.js` | Text patterns for Module 4 |
 | `extension/shared/search_lists.js` | Search page selectors and the copycat starter list |
 | `extension/shared/storage.js` | Settings, lists, notes, counters, backup |
 | `extension/shared/report_view.js`, `deep_scan_view.js` | Result and Deep Scan panels used on every surface |
 | `extension/popup/`, `extension/warning/`, `extension/welcome/` | Dashboard, full-page warning, and the page that asks for agreement |
+| `download/nobite.zip` | Ready-made copy of the extension for the install steps above. Built by `tools/package.mjs` |
 | `tests/`, `tools/`, `store/` | Tests and demo pages, the store packager and image generator, the store images |
 
-## How a link is scored
+### How links and files are scored
 
-Each check adds points and a reason. The total is capped at 100: under 30 is Safe, 30 to 59 is Caution, 60 and up is Danger. Your allowlist skips the checks, and your blocklist always warns.
+Each check adds points and a reason. The total is capped at 100: under 30 is Safe (for a file, “No warning signs”), 30 to 59 is Caution, 60 and up is Danger. Your allowlist skips the checks, except the one for disguised file names, and your blocklist always warns.
 
 Caution opens a dialog on the page. Danger opens a page that belongs to the extension, because a hostile page could tamper with anything drawn inside itself.
 
-## Design choices worth knowing
+### Design choices worth knowing
 
 - **Nothing runs before the user agrees.** The Web Store requires consent inside the extension, even for data that stays on the device. If you change what is read, stored or sent, update `welcome.html` and raise `DATA_PRACTICES` in `storage.js`, and everyone is asked again.
 - **Websites cannot read your data.** Storage is closed to content scripts. They receive settings, lists and ratings, never note text or the API key.
@@ -43,7 +72,7 @@ Caution opens a dialog on the page. Danger opens a page that belongs to the exte
 - **`si`, `t` and similar short names are stripped only on sites where they track** (such as YouTube, Spotify and X). Elsewhere they can be essential to the page.
 - **Site-specific strip rules repeat the general list.** Chromium applies only the highest-priority redirect rule, even when it changes nothing.
 
-## Common edits
+### Common edits
 
 | To | Edit |
 |---|---|
@@ -52,7 +81,7 @@ Caution opens a dialog on the page. Danger opens a page that belongs to the exte
 | Protect another brand | Add an entry to `BRANDS` in `heuristics.js` |
 | Fix a search engine after a redesign | Update its selectors in `search_lists.js` and `search_cleaner.css` |
 
-## Develop
+### Run the tests
 
 ```bash
 node --test tests/unit.test.mjs
@@ -64,7 +93,7 @@ node tests/e2e.mjs
 
 The second command needs Playwright and runs the real extension in Chromium against a local stand-in for the internet.
 
-To build the zip for the Chrome Web Store, which rejects comments in `manifest.json`:
+After any change to `extension/`, rebuild the download (and the store upload, which cannot have comments in `manifest.json`):
 
 ```bash
 node tools/package.mjs

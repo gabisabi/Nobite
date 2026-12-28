@@ -4,8 +4,8 @@
   "manifest_version": 3,
   "name": "Nobite: Check Links Before You Click",
   "short_name": "Nobite",
-  "version": "1.0.0",
-  "description": "See where a link really goes before you open it. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
+  "version": "1.1.0",
+  "description": "Checks links and downloads for warning signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
   "minimum_chrome_version": "116",
 
   "permissions": [
@@ -24,10 +24,15 @@
 
     // One delayed wake-up after page loads to add up those counters. Without
     // it the service worker would have to stay awake.
-    "alarms"
+    "alarms",
+
+    // Tells us when a download finishes: its name, size and address, so all three
+    // can be checked. It cannot read the file. Also behind the "Show in folder"
+    // and "Delete this file" buttons.
+    "downloads"
 
     // Deliberately NOT requested: tabs, history, webRequest, webNavigation,
-    // cookies, downloads, scripting, identity, clipboardRead.
+    // cookies, downloads.open, scripting, identity, clipboardRead.
   ],
 
   "host_permissions": [

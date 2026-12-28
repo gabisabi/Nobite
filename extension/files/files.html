@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Check a file – Nobite</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="files.css">
+  <script src="../shared/heuristics.js" defer></script>
+  <script src="../shared/files.js" defer></script>
+  <script src="../shared/report_view.js" defer></script>
+  <script src="../shared/storage.js" defer></script>
+  <script src="../shared/deep_scan_view.js" defer></script>
+  <script src="files.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="brand"><img src="../icons/icon32.png" alt="" width="24" height="24"> Nobite</p>
+    <h1 id="headline">Check a file before you open it</h1>
+    <p class="lead" id="lead">Nobite looks at the name, the real type and what is inside. The file is not opened, changed or uploaded.</p>
+
+    <section id="setup" hidden>
+      <button type="button" class="pl-button pl-primary" id="open-setup">Finish setup</button>
+    </section>
+
+    <div id="tool" hidden>
+      <section id="report" aria-live="polite" hidden></section>
+      <div class="actions" id="actions" hidden>
+        <button type="button" class="pl-button" id="show">Show in folder</button>
+        <button type="button" class="pl-button" id="delete">Delete this file</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <div id="deep-scan"></div>
+
+      <div class="drop" id="drop">
+        <p id="drop-text">Drop a file here</p>
+        <button type="button" class="pl-button pl-primary" id="choose">Choose a file</button>
+        <input type="file" id="picker" hidden>
+      </div>
+    </div>
+
+    <p class="fine">These are patterns, checked on your device. They can be wrong in both directions. Nobite is not antivirus, so keep Windows Security or your own antivirus turned on.</p>
+  </main>
+</body>
+</html>

@@ -11,6 +11,7 @@ const $ = (id) => document.getElementById(id);
 
 const SHIELDS = [
   ['links', 'Link safety', 'Checks links on hover and stops risky clicks'],
+  ['files', 'File checks', 'Checks the name and source of each download'],
   ['privacy', 'Privacy', 'Strips tracking from addresses, blocks trackers'],
   ['search', 'Search cleanup', 'Tones down ads and copycat sites in results'],
   ['trust', 'Trust signals', 'Points out pressure tactics on pages'],
@@ -18,6 +19,7 @@ const SHIELDS = [
 const COUNTER_LABELS = [
   ['linksChecked', 'Links checked locally'],
   ['threatsWarned', 'Risky links stopped'],
+  ['filesChecked', 'Files checked'],
   ['trackersBlocked', 'Tracker requests blocked'],
   ['urlsCleaned', 'Addresses cleaned of tracking'],
   ['spamHidden', 'Spam results toned down'],
@@ -64,9 +66,11 @@ async function init() {
   wire();
   await refresh();
   await refreshStats();
+  await renderDownloads();
   if (location.hash) selectTab(location.hash.slice(1));
 
   chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'session' && changes.downloads) renderDownloads();
     if (area !== 'local') return;
     if (changes.settings || changes.lists || changes.notes || changes.consent) refresh();
     if (changes.stats) refreshStats();
@@ -130,6 +134,17 @@ function scan(link) {
       web && h('button.pl-button.pl-small', { type: 'button', onclick: () => openNote(result.registrable) }, 'Rate or add a note')),
     details);
   if (web) box.append(createDeepScan(() => result.target));
+}
+
+/** Opens a page of the extension. The popup closes, because the new tab takes focus. */
+const openPage = (path) => chrome.tabs.create({ url: chrome.runtime.getURL(path) });
+
+async function renderDownloads() {
+  const { downloads = [] } = await chrome.storage.session.get('downloads');
+  $('downloads').hidden = !downloads.length;
+  $('download-list').replaceChildren(...downloads.slice(0, 3).map(({ id, result }) =>
+    h('li', {}, h(`button.pl-${result.level}`, { type: 'button', onclick: () => openPage(`files/files.html#${id}`) },
+      h('span', {}, R.visible(result.name)), h('span', {}, result.label)))));
 }
 
 function renderSite() {
@@ -260,7 +275,8 @@ async function renderKey() {
 // ───────────────────────────── Events ─────────────────────────────
 
 function wire() {
-  for (const id of ['open-setup', 'data-use']) $(id).addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') }));
+  for (const id of ['open-setup', 'data-use']) $(id).addEventListener('click', () => openPage('welcome/welcome.html'));
+  $('check-file').addEventListener('click', () => openPage('files/files.html'));
   $('master').addEventListener('change', (event) => S.updateSettings((settings) => { settings.paused = !event.target.checked; }));
 
   const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -318,7 +334,7 @@ function wire() {
   $('import').addEventListener('click', async () => {
     // A file picker takes focus, which closes the popup before the file arrives.
     if (document.body.classList.contains('full')) $('import-file').click();
-    else { await chrome.tabs.create({ url: chrome.runtime.getURL('popup/popup.html#lists') }); window.close(); }
+    else { await openPage('popup/popup.html#lists'); window.close(); }
   });
   $('import-file').addEventListener('change', async (event) => {
     const [file] = event.target.files;

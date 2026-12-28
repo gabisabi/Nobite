@@ -77,6 +77,21 @@
   /** Verdict, destination and reasons as one block. */
   const render = (result) => h('div.pl-report', {}, verdict(result), destination(result), reasons(result));
 
+  /** The same block for a file from shared/files.js. */
+  function renderFile(result, sizeText) {
+    const facts = h('dl.pl-dest');
+    const row = (name, ...value) => facts.append(h('dt', {}, name), h('dd', {}, ...value));
+    row('File', h('span.pl-address', {}, visible(result.name).slice(0, 200)));
+    if (result.type) row('Really is', result.type);
+    if (Number.isFinite(result.size) && result.size >= 0) row('Size', sizeText(result.size));
+    if (result.source) row('Came from', h('span.pl-address', {}, visible(result.source)));
+    return h('div.pl-report', {}, verdict(result), facts,
+      result.reasons.length ? reasons(result) : h('p.pl-none', {}, result.contents
+        ? 'Nothing suspicious in the name, type or contents. This is not proof that the file is safe: new malware can look clean.'
+        : 'Nothing suspicious in the name or source. The contents were not checked.'),
+      ...result.notes.map((note) => h('p.pl-none.pl-note', {}, note)));
+  }
+
   /** "Inspect Only": the address taken apart. Nothing is requested. */
   function inspect(href) {
     const table = h('dl.pl-inspect');
@@ -128,7 +143,7 @@
     .pl-reasons li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--pl-line); }
     .pl-reasons b { font-weight: 600; } .pl-reasons p { margin: 1px 0 0; color: var(--pl-dim); overflow-wrap: anywhere; }
     .pl-points { color: var(--pl-dim); font-variant-numeric: tabular-nums; }
-    .pl-none { margin: 0 0 10px; color: var(--pl-dim); }
+    .pl-none { margin: 0 0 10px; color: var(--pl-dim); } .pl-reasons + .pl-note { margin-top: 12px; }
     .pl-tag { margin-left: 8px; color: var(--pl-dim); font-size: 12px; } .pl-tag-warn { color: var(--pl-caution); }
     .pl-button {
       font: 600 14px/1.2 var(--pl-font); color: var(--pl-text); background: var(--pl-raised); border: 1px solid var(--pl-line);
@@ -161,5 +176,5 @@
     setTimeout(() => { for (const button of buttons) button.disabled = false; }, 500);
   }
 
-  root.report = Object.freeze({ h, holdBriefly, visible, address, render, verdict, inspect, applyStyles });
+  root.report = Object.freeze({ h, holdBriefly, visible, address, render, renderFile, verdict, inspect, applyStyles });
 })();

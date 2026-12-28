@@ -21,16 +21,18 @@
   const H = root.heuristics;
 
   const LIST_NAMES = ['allow', 'block', 'pausedSites'];
-  const COUNTERS = ['linksChecked', 'threatsWarned', 'trackersBlocked', 'urlsCleaned', 'spamHidden', 'popupsHidden'];
+  const COUNTERS = ['linksChecked', 'threatsWarned', 'filesChecked', 'trackersBlocked', 'urlsCleaned', 'spamHidden', 'popupsHidden'];
   const LIMITS = { listEntries: 5000, notes: 5000, noteLength: 500, importBytes: 2_000_000 };
 
   // Raise this when the extension starts to read, store or send something new, and
   // update welcome.html. Everyone is then asked again before anything runs.
-  const DATA_PRACTICES = 1;
+  //   1  links, page text, search results, Deep Scan of addresses
+  //   2  name, size and source of downloads, files the user picks, Deep Scan of fingerprints
+  const DATA_PRACTICES = 2;
 
   const DEFAULT_SETTINGS = Object.freeze({
     paused: false,
-    shields: Object.freeze({ links: true, privacy: true, search: true, trust: true }),
+    shields: Object.freeze({ links: true, files: true, privacy: true, search: true, trust: true }),
     hoverBadge: 'external',  // external | all | risky
     ads: 'dim',              // off | dim | hide
     contentFarms: 'dim',     // off | dim | hide
@@ -110,6 +112,7 @@
     return {
       settings: cleanSettings(raw.settings), lists: cleanLists(raw.lists), notes: cleanNotes(raw.notes),
       consented: raw.consent?.version === DATA_PRACTICES,
+      agreedBefore: Boolean(raw.consent),
     };
   }
 

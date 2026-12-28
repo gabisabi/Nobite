@@ -1,16 +1,16 @@
 /**
  * background/service_worker.js — coordination only: turns settings into
  * declarativeNetRequest state, keeps the badge and counters, opens the warning
- * page, and runs Deep Scans the user asks for.
+ * page, checks finished downloads, and runs Deep Scans the user asks for.
  *
  * The browser stops this worker whenever it is idle, so nothing important lives
  * in variables. Durable data is in storage.local, short-lived data in
  * storage.session (memory only, cleared when the browser closes).
  */
 'use strict';
-importScripts('../shared/heuristics.js', '../shared/storage.js', 'deep_scan.js');
+importScripts('../shared/heuristics.js', '../shared/files.js', '../shared/storage.js', 'deep_scan.js');
 
-const { heuristics: H, storage: S, deepScan } = globalThis.Nobite;
+const { heuristics: H, files: F, storage: S, deepScan } = globalThis.Nobite;
 
 const RULESET = 'privacy_rules';
 const FIRST_BLOCK_RULE = 1000;     // in privacy_rules.json: below = strip, from here = block
@@ -181,6 +181,35 @@ async function openWarning({ link, newTab }, sender) {
   return true;
 }
 
+// ───────────────────────────── Downloads ─────────────────────────────────────
+
+/**
+ * Checks the name and source of every finished download. Dangerous ones open a
+ * page that says why; the rest are listed in the popup. The browser does not let
+ * an extension read the file, so the page offers to check the contents too.
+ */
+async function checkDownload(downloadId) {
+  const state = await S.load();
+  if (!state.consented || state.settings.paused || !state.settings.shields.files) return;
+  const [item] = await chrome.downloads.search({ id: downloadId });
+  if (!item?.filename || item.byExtensionId) return;
+  // Files that a page builds itself have a blob: address, so use the page instead.
+  const url = [item.finalUrl, item.url, item.referrer].find(hostOf) ?? '';
+  if (url && H.findDomain(hostOf(url), state.lists.pausedSites)) return;
+  const { ratings } = S.contentConfig(state, '');
+  const result = F.checkDownload({ name: item.filename, size: item.fileSize, url, allow: state.lists.allow, block: state.lists.block, ratings });
+  const entry = { id: crypto.randomUUID(), downloadId, result };
+  const { downloads = [] } = await chrome.storage.session.get('downloads');
+  await chrome.storage.session.set({ downloads: [entry, ...downloads].slice(0, 5) }); // memory only
+  await S.addStats({ filesChecked: 1 });
+  if (result.level === 'danger') await chrome.tabs.create({ url: `files/files.html#${entry.id}` });
+}
+
+let checking = Promise.resolve();
+chrome.downloads.onChanged.addListener(({ id, state }) => {
+  if (state?.current === 'complete') checking = checking.then(() => checkDownload(id)).catch((error) => console.error('Nobite: could not check a download', error));
+});
+
 // ───────────────────────────── Countdown memory ──────────────────────────────
 
 /**
@@ -206,6 +235,12 @@ async function runDeepScan({ url, submit, provider = 'virustotal' }) {
   const target = new URL(url);
   target.hash = ''; // never needed by a scanner, and may hold private tokens
   return submit && service.submit ? service.submit(target.href, key) : service.lookup(target.href, key);
+}
+
+async function runFileScan({ sha256 }) {
+  if (!/^[0-9a-f]{64}$/.test(sha256)) return { status: 'error' };
+  const key = await S.getVirusTotalKey();
+  return key ? deepScan.providers.virustotal.lookupFile(sha256, key) : { status: 'not_configured' };
 }
 
 // ───────────────────────────── Messages ──────────────────────────────────────
@@ -234,12 +269,13 @@ const PAGE_MESSAGES = {
   async 'list:remove'({ list, domain }) { return list === 'block' ? Boolean(await S.removeFromList('block', domain)) : null; },
 };
 
-/** Only the popup and warning page may use these. */
+/** Only the extension's own pages may use these. */
 const EXTENSION_MESSAGES = {
   /** Resolves once the latest settings are in force, e.g. before reloading a tab. */
   'state:apply': () => scheduleApply(),
   'privacy:site': ({ tabId }) => siteSummary(tabId),
   'deepscan:run': runDeepScan,
+  'deepscan:file': runFileScan,
 };
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {

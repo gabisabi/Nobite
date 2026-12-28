@@ -16,11 +16,32 @@
     error: 'The lookup failed.',
   };
 
-  /** @returns {HTMLElement & { run: (submit?: boolean) => Promise<void> }} */
-  function createDeepScan(getUrl) {
+  // A file is looked up by its fingerprint and is never uploaded, so there is no
+  // "submit for a new scan" for files.
+  const SUBJECTS = {
+    link: {
+      sends: 'Sends the full address to VirusTotal. Everything else stays on this device.', flags: ' scanners flag this address.',
+      clean: 'New scam pages often start with zero flags.', request: (url, submit) => ({ type: 'deepscan:run', url, submit }),
+    },
+    file: {
+      sends: 'Sends only the file’s fingerprint (SHA-256) to VirusTotal, not the file or its name.', flags: ' scanners flag this file.',
+      clean: 'New malware often starts with zero flags.', request: (sha256) => ({ type: 'deepscan:file', sha256 }),
+      messages: {
+        not_found: 'VirusTotal has never seen this exact file. That is normal for personal files, and a reason to be careful with a program.',
+        queued: 'VirusTotal knows this file but has no result yet.',
+      },
+    },
+  };
+
+  /**
+   * @param {() => string} getTarget the address, or the SHA-256 for a file
+   * @returns {HTMLElement & { run: (submit?: boolean) => Promise<void> }}
+   */
+  function createDeepScan(getTarget, kind = 'link') {
+    const subject = SUBJECTS[kind];
     const output = h('div.ds-output', { role: 'status' });
     const start = h('button.pl-button', { type: 'button', onclick: () => run(false) }, 'Deep Scan with VirusTotal');
-    const panel = h('section.ds', {}, h('div.ds-controls', {}, start), h('p.pl-none', {}, 'Sends the full address to VirusTotal. Everything else stays on this device.'), output);
+    const panel = h('section.ds', {}, h('div.ds-controls', {}, start), h('p.pl-none', {}, subject.sends), output);
 
     async function run(submit = false) {
       if (!(await S.getVirusTotalKey())) return askForKey();
@@ -28,7 +49,7 @@
       output.replaceChildren(h('p.pl-none', {}, submit ? 'Sending to VirusTotal…' : 'Asking VirusTotal…'));
       let result = null;
       try {
-        const reply = await chrome.runtime.sendMessage({ type: 'deepscan:run', url: getUrl(), submit });
+        const reply = await chrome.runtime.sendMessage(subject.request(getTarget(), submit));
         result = reply?.ok ? reply.value : null;
       } catch { /* worker restarted; reported below */ }
       start.disabled = false;
@@ -41,15 +62,15 @@
         const flagged = result.malicious + result.suspicious;
         const tone = result.malicious >= 2 ? 'danger' : flagged ? 'caution' : 'safe';
         output.replaceChildren(
-          h(`p.ds-result.pl-${tone}`, {}, h('b', {}, `${flagged} of ${result.total}`), ' scanners flag this address.'),
+          h(`p.ds-result.pl-${tone}`, {}, h('b', {}, `${flagged} of ${result.total}`), subject.flags),
           h('p.pl-none', {},
             (result.checked ? `Last checked ${new Date(result.checked).toLocaleDateString()}. ` : '') +
-            (flagged ? 'One or two flags can be mistakes; several rarely are.' : 'New scam pages often start with zero flags.')),
+            (flagged ? 'One or two flags can be mistakes; several rarely are.' : subject.clean)),
           h('a.ds-link', { href: result.link, target: '_blank', rel: 'noreferrer' }, 'Open the full report'));
         return;
       }
-      output.replaceChildren(h('p.pl-none', {}, result.message ?? MESSAGES[result.status] ?? MESSAGES.error));
-      if (result.status === 'not_found') {
+      output.replaceChildren(h('p.pl-none', {}, result.message ?? subject.messages?.[result.status] ?? MESSAGES[result.status] ?? MESSAGES.error));
+      if (result.status === 'not_found' && kind === 'link') {
         output.append(
           h('p.pl-none', {}, 'You can ask for a new scan. VirusTotal shares submitted addresses with its community, so do not submit links that are private to you, such as password resets, invitations or shared documents.'),
           h('button.pl-button.pl-small', { type: 'button', onclick: () => run(true) }, 'Submit for a new scan'));

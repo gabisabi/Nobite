@@ -22,7 +22,8 @@ $('decline').addEventListener('click', () => {
 });
 
 async function show() {
-  const { consented } = await S.load();
+  const { consented, agreedBefore } = await S.load();
   $('choice').hidden = consented;
-  if (consented) $('lead').textContent = 'Nobite has to read links and pages to check them. You agreed to this, and you can pause or remove it at any time.';
+  if (!consented && agreedBefore) $('lead').textContent = 'Nobite now checks files too, so it needs your agreement again. It stays off until then.';
+  if (consented) $('lead').textContent = 'Nobite has to read links, pages and download names to check them. You agreed to this, and you can pause or remove it at any time.';
 }

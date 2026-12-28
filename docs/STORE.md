@@ -6,7 +6,7 @@ Everything to paste or upload is on this page. Requirements were checked against
 
 1. **Try it in real Chrome** with [TESTING.md](TESTING.md). The automated tests use Chromium on Linux.
 2. **Rename this repository and make it public.** On GitHub, open Settings → General, set the repository name to `nobite`, then scroll to Danger Zone → Change visibility. The links below only work after both. Open the privacy policy link in a private window to check.
-3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.0.0.zip` you were given.
+3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.1.0.zip` you were given.
 
 ## 1. Create the developer account
 
@@ -19,7 +19,7 @@ Open <https://chrome.google.com/webstore/devconsole>, accept the agreement and p
 
 ## 2. Upload
 
-**Add new item** → choose `nobite-1.0.0.zip`.
+**Add new item** → choose `nobite-1.1.0.zip`.
 
 ## 3. Store Listing tab
 
@@ -37,7 +37,7 @@ Open <https://chrome.google.com/webstore/devconsole>, accept the agreement and p
 
 The name and the summary come from the package. The summary is:
 
-> See where a link really goes before you open it. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.
+> Checks links and downloads for warning signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.
 
 **Description**
 
@@ -48,6 +48,7 @@ Point at a link and it shows the real destination. If an address uses a trick th
 
 WHAT IT DOES
 • Links: a quick check when you point at one, and a clear warning before a risky one opens
+• Files: checks the name and source of each download, and looks inside a file when you drop it on the “Check a file” page
 • Tracking: removes common tracking codes from addresses and blocks about 100 known trackers
 • Search: dims or hides ads and sites you do not want in results from Google, Bing and DuckDuckGo
 • Pages: points out fake urgency and countdowns that start over, always marked as a heuristic signal
@@ -55,12 +56,12 @@ WHAT IT DOES
 You can switch off each part, pause Nobite on one site, and keep your own lists and notes.
 
 YOUR DATA
-Free, with no account, ads or analytics. Nobite reads links and page text to check them, in your browser, after you agree to it. It keeps no history of what you visit.
+Free, with no account, ads or analytics. Nobite reads links and page text to check them, in your browser, after you agree to it. It keeps no history of what you visit. Files you check are never uploaded.
 
-The optional Deep Scan uses your own VirusTotal key. It sends the address being scanned to VirusTotal only when you ask, or on warning pages if you turn that on.
+The optional Deep Scan uses your own VirusTotal key. It sends the address, or the fingerprint of a file, to VirusTotal only when you ask, or on link warning pages if you turn that on.
 
 WHAT IT CANNOT DO
-Nobite spots warning signs. It cannot confirm that a site is safe, will miss some scams and will sometimes flag honest sites. It works alongside your browser's built-in protection and does not replace antivirus software.
+Nobite spots warning signs. It cannot confirm that a site or file is safe, will miss some scams and will sometimes flag honest sites. It works alongside your browser's built-in protection and does not replace antivirus software.
 ```
 
 **Do not add:** “blocks all phishing”, “guarantees safety”, “antivirus”, “verified safe”, “real-time threat protection”, “detects AI content”, “blocks all trackers”, or “never sends data” without mentioning Deep Scan. Google also rejects lists of brand names and words repeated more than five times without need.
@@ -70,7 +71,7 @@ Nobite spots warning signs. It cannot confirm that a site is safe, will miss som
 **Single purpose**
 
 ```text
-Nobite helps people avoid being misled into clicking. It shows where a link really goes, warns before a risky one opens, removes tracking from addresses, and marks the ads, copycat sites and pressure tactics that push people towards a click.
+Nobite helps people avoid being misled into clicking. It shows where a link really goes, warns about risky links and the disguised files they download, removes tracking from addresses, and marks the ads, copycat sites and pressure tactics that push people towards a click.
 ```
 
 **Permission justifications**
@@ -81,6 +82,7 @@ Nobite helps people avoid being misled into clicking. It shows where a link real
 | `storage` | `Saves the user's settings, allow and block lists, notes, counters and consent on the device.` |
 | `declarativeNetRequestWithHostAccess` | `Blocks known trackers and removes tracking parameters with a rule file bundled in the package. The extension does not see the requests.` |
 | `declarativeNetRequestFeedback` | `Counts how often the extension's own rules fired, to show the user what was blocked on the current page. Chrome returns rule and tab numbers, not addresses.` |
+| `downloads` | `When a download finishes, checks its name and web address for signs of a disguised or risky file, and lets the user show or delete that file. The extension does not start downloads or open files.` |
 | `alarms` | `Wakes the service worker once after a page loads to update those counters, so it does not have to stay awake.` |
 
 **Remote code:** No, I am not using remote code.
@@ -90,8 +92,8 @@ Nobite helps people avoid being misled into clicking. It shows where a link real
 | Tick | Because |
 |---|---|
 | Authentication information | The user's own VirusTotal key is stored in the browser and sent to VirusTotal |
-| Web history | A Deep Scan sends the address being scanned to VirusTotal |
-| Website content | Links and page text are read, on the device only |
+| Web history | A Deep Scan sends the address being scanned to VirusTotal. The addresses of finished downloads are checked on the device |
+| Website content | Links, page text and files the user picks are read, on the device only. A Deep Scan of a file sends its fingerprint to VirusTotal |
 
 Leave the others empty. From January 2027 the form gets an “I do not collect any user data” box. **Do not tick it**, because Deep Scan sends data.
 

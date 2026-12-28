@@ -2,7 +2,7 @@
 
 ## 1. Get the files
 
-Download the repository as a ZIP from GitHub (**Code → Download ZIP**), right-click it and choose **Extract All**. Put it somewhere permanent: the browser loads the extension from that folder every time it starts.
+To run the demo pages below you need the whole repository: on GitHub choose **Code → Download ZIP**, then right-click it and choose **Extract All**. Put it somewhere permanent, because the browser loads the extension from that folder every time it starts. If you only want to use Nobite, follow the shorter steps in the [README](../README.md).
 
 ## 2. Load the extension
 
@@ -86,6 +86,8 @@ Then open `http://localhost:8099`.
 | Support-scam wording | Reads like a fake support alert |
 
 In the popup, choose **Rate or add a note** and give a site 1 or 2. Links to it from other sites now show Caution.
+
+**File checks.** Nothing here can run or do harm. Open Notepad, type a few words and save the file as `invoice.pdf.exe` (with **Save as type** set to **All files**). Then click the Nobite icon, press **Check a file** and drop it in. Expected: Danger, “Disguised as a .pdf file”. Delete the file afterwards. An ordinary photo or PDF should show “No warning signs”. Then download any small ZIP: it appears under **Latest downloads** in the popup with Caution.
 
 **Module 5: dashboard.** Turn on **Hide newsletter pop-ups** in Settings. The newsletter demo should lose its pop-up and offer **Show it**, while the paywall, login and cookie demos keep theirs. Switch each shield and the main switch off and on. In Lists & notes, export a backup, remove an entry and import the file again (importing opens a full tab, because a file window closes the popup).
 

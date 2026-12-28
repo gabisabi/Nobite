@@ -14,14 +14,14 @@ import assert from 'node:assert/strict';
 import { createServer as createHttp } from 'node:http';
 import { createServer as createHttps } from 'node:https';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { handler as demo } from './serve.mjs';
 
-const SECTIONS = ['setup', 'links', 'demo links', 'privacy', 'search', 'pages', 'overlays', 'popup'];
+const SECTIONS = ['setup', 'links', 'demo links', 'files', 'privacy', 'search', 'pages', 'overlays', 'popup'];
 if (!process.env.SECTION && !process.env.ONLY) {
   const runs = await Promise.all(SECTIONS.map((section) => new Promise((done) => {
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, SECTION: section }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -72,6 +72,10 @@ function internet(request, response) {
       reply({ not_found: 404, bad_key: 401, rate_limited: 429 }[vt.mode], {});
     });
     return;
+  }
+  if (url.pathname.startsWith('/get/')) { // a download called whatever follows /get/
+    response.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${url.pathname.slice(5)}"` });
+    return response.end('dummy, cannot run');
   }
   if (SEARCH[host]) return html(SEARCH[host](url.searchParams.get('q')));
   if (host === 'csp.example') return html('<a id="l" href="https://bit.ly/x">x</a>', { 'content-security-policy': "default-src 'none'; style-src 'none'" });
@@ -225,8 +229,11 @@ await test('agreeing turns everything on, once', async () => {
   const shop = await open('https://shop.example/?utm_source=dummy');
   assert.equal(shop.url(), 'https://shop.example/');
   // Changed data practices ask again: an older agreement no longer counts.
-  await worker.evaluate(async () => { await chrome.storage.local.set({ consent: { version: 0, date: '2026-01-01' } }); await scheduleApply(); });
+  await worker.evaluate(async () => { await chrome.storage.local.set({ consent: { version: 1, date: '2026-01-01' } }); await scheduleApply(); });
   assert.equal(await rulesOn(), false);
+  await page.reload();
+  await page.waitForSelector('#agree:visible');
+  assert.match(await page.innerText('#lead'), /now checks files too/);
 });
 
 // Every other test starts after setup.
@@ -365,6 +372,117 @@ await test('page scripts cannot read storage, press the buttons or reach the ext
 });
 
 // ───────────────────────── Module 2 ─────────────────────────
+section = 'files';
+
+/** Saves downloads under their own name. Playwright replaces it with a random one. */
+async function keepNames() {
+  const folder = mkdtempSync(join(work, 'downloads-'));
+  const cdp = await context.newCDPSession(context.pages()[0]);
+  await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: folder });
+  return folder;
+}
+const recent = () => worker.evaluate(async () => ((await chrome.storage.session.get('downloads')).downloads ?? []).map(({ result }) => [result.name, result.level]));
+const filePage = () => context.pages().find((page) => page.url().includes('/files/files.html#'));
+async function fetchFile(address) {
+  const page = await open('https://plain.example/');
+  await page.evaluate((href) => { location.href = href; }, address);
+  await sleep(300);
+}
+
+await test('every download is checked by name and source; dangerous ones open a page', async () => {
+  const folder = await keepNames();
+  seen.length = 0;
+  await fetchFile('https://plain.example/get/notes.txt');
+  await until(async () => (await recent()).length === 1, 'first check');
+  await fetchFile('https://plain.example/get/tool.zip');
+  await until(async () => (await recent()).length === 2, 'second check');
+  assert.deepEqual(await recent(), [['tool.zip', 'caution'], ['notes.txt', 'safe']]);
+  assert.equal(filePage(), undefined, 'only dangerous files interrupt');
+
+  const dash = await popup('');
+  assert.match(await dash.innerText('#download-list'), /tool\.zip\s+Caution\s+notes\.txt\s+No warning signs/);
+  await shot(dash, 'popup-downloads');
+  await fetchFile('https://paypa1.example/get/notes2.txt');
+  const page = await until(filePage, 'file page');
+  await page.waitForSelector('.pl-reasons');
+  assert.equal(await page.innerText('h1'), 'This file looks dangerous');
+  assert.match(await page.innerText('#report'), /paypa1\.example[\s\S]*Came from a suspicious address/);
+  assert.match(await page.innerText('#lead'), /has not looked inside/);
+  await shot(page, 'file-download', { fullPage: true });
+  assert.ok(existsSync(join(folder, 'notes2.txt')));
+  await page.click('#delete');
+  await until(async () => /Deleted/.test(await page.innerText('#status')), 'deletion');
+  assert.ok(!existsSync(join(folder, 'notes2.txt')) && existsSync(join(folder, 'notes.txt')), 'only that file is gone');
+  assert.equal((await storage('stats')).total.filesChecked, 3);
+  // Chromium itself asks Google for signed-in accounts now and then.
+  assert.deepEqual(seen.filter((address) => !/^(plain|paypa1)\.example|^accounts\.google\.com\/ListAccounts/.test(address)), [], 'checking sends nothing');
+});
+
+await test('a disguised download is caught, then its contents are checked when dropped', async () => {
+  await keepNames();
+  await fetchFile('https://plain.example/get/photo.jpg.scr');
+  const page = await until(filePage, 'file page');
+  await page.waitForSelector('.pl-reasons');
+  assert.match(await page.innerText('#report'), /Disguised as a \.jpg file/);
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['dummy, cannot run'], 'photo.jpg.scr'));
+    document.body.dispatchEvent(new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }));
+  });
+  await until(async () => /Checked on your device/.test(await page.innerText('#lead')), 'full check');
+  assert.match(await page.innerText('#report'), /plain\.example/, 'the source is still known');
+  assert.ok(await page.isVisible('#delete'));
+});
+
+await test('switching file checks off, pausing, or allowing a site is respected', async () => {
+  await keepNames();
+  const before = await recent();
+  await setSettings({ shields: { files: false } });
+  await fetchFile('https://plain.example/get/a.pdf.exe');
+  await setSettings({ shields: { files: true }, paused: true });
+  await fetchFile('https://plain.example/get/b.pdf.exe');
+  await setSettings({ paused: false });
+  await worker.evaluate(() => Nobite.storage.addToList('pausedSites', 'plain.example'));
+  await fetchFile('https://plain.example/get/c.pdf.exe');
+  await sleep(500);
+  assert.deepEqual(await recent(), before);
+  assert.equal(filePage(), undefined);
+  await worker.evaluate(() => Nobite.storage.removeFromList('pausedSites', 'plain.example'));
+});
+
+await test('Check a file: verdicts, hidden characters, and Deep Scan by fingerprint only', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${id}/files/files.html`);
+  const pick = async (name, content) => {
+    await page.setInputFiles('#picker', { name, mimeType: '', buffer: Buffer.from(content) });
+    await until(async () => (await page.title()).includes(name.replace(/[\u202a-\u202e]/g, '\ufffd')), `verdict for ${name}`);
+    return page.innerText('#report');
+  };
+  await shot(page, 'file-page');
+  seen.length = 0;
+  vt.calls.length = 0;
+  assert.match(await pick('letter.pdf', '%PDF-1.7'), /^No warning signs[\s\S]*not proof that the file is safe/);
+  assert.match(await pick('invoice.pdf', 'MZ dummy'), /^Danger[\s\S]*A program pretending to be a \.pdf file/);
+  await shot(page, 'file-danger', { fullPage: true });
+  assert.match(await pick('photo\u202egpj.exe', 'MZ dummy'), /photo\ufffdgpj\.exe[\s\S]*text-direction trick/);
+  assert.match(await pick('<img src=x>.txt', 'x'), /<img src=x>\.txt/);
+  assert.equal(await page.isVisible('#actions'), false, 'nothing to delete for a picked file');
+  assert.deepEqual(seen.filter((address) => !address.startsWith('accounts.google.com/ListAccounts')), [], 'nothing is sent');
+
+  await page.waitForSelector('.ds-controls button:enabled');
+  await page.click('.ds-controls button');
+  await page.fill('.ds-key input', 'ab'.repeat(32));
+  await page.click('.ds-key button');
+  await until(async () => /8 of 90 scanners flag this file/.test(await page.innerText('.ds-output')), 'result');
+  assert.deepEqual(vt.calls.map(({ method, path, body }) => [method, path, body]), [['GET', '/api/v3/files/2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881', '']], 'only the SHA-256 of “x”');
+  vt.mode = 'not_found';
+  await page.click('.ds-controls button');
+  await until(async () => /never seen this exact file/.test(await page.innerText('.ds-output')), 'unknown file');
+  assert.equal(await page.locator('text=Submit for a new scan').count(), 0, 'files are never submitted');
+  vt.mode = 'found';
+  await worker.evaluate(() => Nobite.storage.setVirusTotalKey(''));
+});
+
 section = 'privacy';
 
 await test('tracking parameters are stripped before the request; others are kept', async () => {

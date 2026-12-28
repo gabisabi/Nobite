@@ -9,7 +9,7 @@
  *   1. replace its placeholder below with lookup(url, key) -> result
  *   2. add its host to connect-src in manifest.json (the CSP blocks it until then)
  *   3. store its key in shared/storage.js next to virusTotalKey
- *   4. update the privacy text in docs/LIMITATIONS.md and the store listing
+ *   4. update welcome.html, docs/PRIVACY.md and the store listing
  *
  * Result: { status, ... } where status is one of
  *   found | not_found | queued | bad_key | rate_limited | error | not_configured
@@ -44,6 +44,18 @@
     try { return { body: await response.json() }; } catch { return { problem: { status: 'error', message: 'VirusTotal sent an unreadable answer.' } }; }
   }
 
+  function summarize(body, link) {
+    const attributes = body?.data?.attributes ?? {};
+    const stats = attributes.last_analysis_stats ?? {};
+    const number = (name) => Number(stats[name]) || 0;
+    const total = ['malicious', 'suspicious', 'harmless', 'undetected'].reduce((sum, name) => sum + number(name), 0);
+    if (!total) return { status: 'queued' };
+    return {
+      status: 'found', malicious: number('malicious'), suspicious: number('suspicious'), total,
+      checked: Number(attributes.last_analysis_date) * 1000 || null, link,
+    };
+  }
+
   const virustotal = {
     name: 'VirusTotal',
 
@@ -52,16 +64,14 @@
       const id = urlId(url);
       const { body, problem } = await request(`/urls/${id}`, key);
       if (problem) return problem;
-      const attributes = body?.data?.attributes ?? {};
-      const stats = attributes.last_analysis_stats ?? {};
-      const number = (name) => Number(stats[name]) || 0;
-      const total = ['malicious', 'suspicious', 'harmless', 'undetected'].reduce((sum, name) => sum + number(name), 0);
-      if (!total) return { status: 'queued' };
-      return {
-        status: 'found', malicious: number('malicious'), suspicious: number('suspicious'), total,
-        checked: Number(attributes.last_analysis_date) * 1000 || null,
-        link: `https://www.virustotal.com/gui/url/${id}`,
-      };
+      return summarize(body, `https://www.virustotal.com/gui/url/${id}`);
+    },
+
+    /** Reads the report on a file by its SHA-256. The file itself is never sent. */
+    async lookupFile(sha256, key) {
+      const { body, problem } = await request(`/files/${sha256}`, key);
+      if (problem) return problem;
+      return summarize(body, `https://www.virustotal.com/gui/file/${sha256}`);
     },
 
     /** Asks for a new scan. VirusTotal shares submitted addresses with its community. */

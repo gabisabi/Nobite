@@ -2,9 +2,10 @@
  * Builds the Web Store upload: strips the // comments that the store rejects
  * from manifest.json and zips the extension. No dependencies.
  *
- *   node tools/package.mjs   ->   dist/nobite-<version>.zip
+ *   node tools/package.mjs   ->   dist/nobite-<version>.zip   for the store
+ *                                 download/nobite.zip         the same file, linked from the README
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,4 +51,6 @@ const central = Buffer.concat(directory);
 const end = Buffer.concat([u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(central.length), u32(offset), u16(0)]);
 const target = join(dist, `nobite-${manifest.version}.zip`);
 writeFileSync(target, Buffer.concat([...parts, central, end]));
+mkdirSync(join(root, 'download'), { recursive: true });
+copyFileSync(target, join(root, 'download', 'nobite.zip'));
 console.log(`${target}\n${files.length} files, ${((offset + central.length) / 1024).toFixed(0)} KB`);

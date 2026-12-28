@@ -2,7 +2,7 @@
 
 Last updated: 28 December 2026
 
-**Nobite has no servers, accounts, analytics or ads. Its developer receives no data about you. Everything runs in your browser, except an optional Deep Scan, which sends an address to VirusTotal with your own key.**
+**Nobite has no servers, accounts, analytics or ads. Its developer receives no data about you. Everything runs in your browser, except an optional Deep Scan, which sends an address or a file's fingerprint to VirusTotal with your own key.**
 
 Nobite reads nothing until you agree on the page that opens after installation.
 
@@ -15,9 +15,11 @@ To do its job, the extension reads the following on pages you visit. All of it i
 | Links: their address and visible text | To check them for warning signs and show where they lead |
 | Page text, countdowns and pop-ups | To point out pressure tactics and, if you turn it on, hide newsletter pop-ups |
 | Results on Google, Bing and DuckDuckGo | To dim ads, tag results and hide domains you blocked |
+| Downloads: name, size and web address, when one finishes | To warn you about disguised or risky files |
+| A file you choose or drop on the “Check a file” page: its contents | To see what it really is and look for warning signs |
 | Which of its own tracker rules fired, in which tab and when | To show counters. The browser does not tell the extension which address was involved |
 
-Nobite does not keep a history of the pages you visit or the links you check.
+Nobite does not look inside downloads by itself, and never uploads a file. It does not keep a history of the pages you visit or the links you check.
 
 ## What is stored on your device
 
@@ -29,7 +31,7 @@ In the browser's extension storage, unencrypted:
 - your VirusTotal API key, if you add one
 - the date you agreed to the data use described here
 
-The address of a link you are being warned about, and short codes used to notice countdowns that start over, are held in memory only and disappear when the browser closes.
+The address of a link you are being warned about, the results for your last five downloads, and short codes used to notice countdowns that start over are held in memory only and disappear when the browser closes.
 
 An exported backup is a file you save yourself. It contains your settings, lists and notes, and never your API key.
 
@@ -37,10 +39,12 @@ An exported backup is a file you save yourself. It contains your settings, lists
 
 If you add your own VirusTotal API key and run a Deep Scan, Nobite sends **the full address being scanned**, without the part after `#`, **and your API key** to `www.virustotal.com` over an encrypted connection. As with any web request, VirusTotal also sees your IP address.
 
+For a file, it sends **the file's SHA-256 fingerprint and your API key**. The fingerprint is a code worked out from the contents. It lets VirusTotal recognise a file it already knows, but the file cannot be rebuilt from it. The file and its name are never sent.
+
 This happens only when:
 
 - you press **Deep Scan** or **Submit for a new scan**, or
-- a full-page warning opens and you have turned on **Look up automatically on warning pages**, which is off by default.
+- a full-page link warning opens and you have turned on **Look up automatically on warning pages**, which is off by default.
 
 VirusTotal shares submitted addresses with its community, so do not scan links that are private to you, such as password resets, invitations or shared documents. VirusTotal handles what it receives under its own privacy policy, published on virustotal.com.
 
