@@ -75,6 +75,7 @@
   const tackle = $('tackle').style;
   let marks = [];      // [position on the page, depth in metres], top to bottom
   let waiting = false;
+  let audio = null, volume, muffle, timer, deep = 0; // sound, see the end; deep is 0 at the surface and 1 at the bottom
 
   function measure() {
     marks = [...document.querySelectorAll('[data-depth]')].map((node) => {
@@ -95,6 +96,7 @@
   function frame() {
     const eye = scrollY + innerHeight * 0.5;
     const depth = depthAt(eye);
+    tune(Math.max(depth, 0));
     // Not in the sky, and not over the install steps on the sea floor.
     $('depth').hidden = depth < 0 || scrollY < innerHeight * 0.3 || eye > marks.at(-1)[0] + 220;
     $('meters').textContent = `${Math.round(Math.max(depth, 0)).toLocaleString('en')} m`;
@@ -113,4 +115,71 @@
     for (const { isIntersecting, target } of entries) if (isIntersecting) { target.classList.add('in'); watcher.unobserve(target); }
   }, { rootMargin: '0px 0px -22% 0px' });
   for (const animal of document.querySelectorAll('.creature')) watcher.observe(animal);
+
+  // ───────────── Sound ─────────────
+  // Bubbles and water, made by the browser itself, so there is no file to load.
+  // Silent until the button is pressed: browsers and visitors both prefer that.
+
+  function tune(depth) {
+    deep = Math.min(Math.log10(1 + depth) / 4, 1);
+    muffle?.frequency.setTargetAtTime(5000 - 3900 * deep, audio.currentTime, 0.4);
+  }
+
+  /** One bubble: a short, soft tone that slides up. Big ones are lower and longer. */
+  function bubble(at, size, loudness) {
+    const tone = audio.createOscillator(), level = audio.createGain(), side = audio.createStereoPanner();
+    const pitch = 1150 - 880 * size, length = 0.06 + 0.13 * size;
+    tone.frequency.setValueAtTime(pitch, at);
+    tone.frequency.exponentialRampToValueAtTime(pitch * (1.5 + Math.random() * 0.7), at + length);
+    level.gain.setValueAtTime(0.0001, at);
+    level.gain.exponentialRampToValueAtTime(loudness, at + 0.012);
+    level.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    side.pan.value = Math.random() * 1.4 - 0.7;
+    tone.connect(level).connect(side).connect(muffle);
+    tone.start(at);
+    tone.stop(at + length + 0.02);
+  }
+
+  /** A few bubbles together, then a pause that grows with the depth. */
+  function drift() {
+    const now = audio.currentTime + 0.05;
+    for (let i = 0, count = 1 + Math.floor(Math.random() * 4); i < count; i++) bubble(now + i * (0.07 + Math.random() * 0.09), Math.min(Math.random() * 0.6 + deep * 0.5, 1), 0.05 + Math.random() * 0.07);
+    timer = setTimeout(drift, 700 + Math.random() * 1600 + deep * 1500);
+  }
+
+  function prepare() {
+    audio = new AudioContext();
+    volume = new GainNode(audio, { gain: 0 });
+    muffle = new BiquadFilterNode(audio, { type: 'lowpass', frequency: 5000, Q: 0.4 });
+    muffle.connect(volume).connect(audio.destination);
+    // The water itself: quiet, low noise that repeats without a gap you would notice.
+    const water = new AudioBuffer({ length: audio.sampleRate * 6, sampleRate: audio.sampleRate });
+    const samples = water.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * Math.min(i, samples.length - i, 4000) / 4000;
+    const flow = new AudioBufferSourceNode(audio, { buffer: water, loop: true });
+    flow.connect(new BiquadFilterNode(audio, { type: 'lowpass', frequency: 260 })).connect(new GainNode(audio, { gain: 0.09 })).connect(muffle);
+    flow.start();
+    wake(); // sets the depth
+  }
+
+  async function sound(on) {
+    $('sound').setAttribute('aria-pressed', String(on));
+    clearTimeout(timer);
+    if (on && !audio) prepare();
+    if (on) await audio.resume();
+    volume.gain.setTargetAtTime(on ? 2.2 : 0, audio.currentTime, on ? 0.15 : 0.12);
+    if (!on) { timer = setTimeout(() => audio.suspend(), 700); return; }
+    // The splash: many bubbles at once, fewer and smaller as they rise away.
+    const now = audio.currentTime + 0.05;
+    for (let i = 0; i < 26; i++) bubble(now + 2.2 * (i / 26) ** 1.5 + Math.random() * 0.05, Math.max(0.95 - i / 30, 0.05) * (0.6 + Math.random() * 0.4), 0.16 - i * 0.004);
+    timer = setTimeout(drift, 2800);
+  }
+
+  $('sound').hidden = !globalThis.AudioContext;
+  $('sound').addEventListener('click', () => sound($('sound').getAttribute('aria-pressed') !== 'true'));
+  document.addEventListener('visibilitychange', () => { // quiet in the background
+    if ($('sound').getAttribute('aria-pressed') !== 'true') return;
+    clearTimeout(timer);
+    if (document.hidden) audio.suspend(); else audio.resume().then(drift);
+  });
 })();
