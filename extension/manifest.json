@@ -93,7 +93,7 @@
     {
       // Checks each email that is opened in Gmail or Outlook on the web. Only there.
       "matches": ["https://mail.google.com/*", "https://outlook.live.com/*", "https://outlook.office.com/*", "https://outlook.office365.com/*", "https://outlook.cloud.microsoft/*"],
-      "js": ["shared/files.js", "shared/text_signals.js", "shared/email.js", "shared/email_view.js", "content/mail_watch.js"],
+      "js": ["shared/files.js", "shared/text_signals.js", "shared/wording_table.js", "shared/wording.js", "shared/email.js", "shared/email_view.js", "content/mail_watch.js"],
       "run_at": "document_idle"
     },
     {

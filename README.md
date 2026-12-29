@@ -96,6 +96,7 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step. The desktop a
 | `extension/shared/heuristics.js` | Scoring engine and brand list |
 | `extension/shared/files.js` | File checks: name, source, real type and contents |
 | `extension/shared/email.js`, `email_view.js` | Email checks: sender, wording, links and files, and how the result looks |
+| `extension/shared/wording.js`, `wording_table.js` | Whether a message reads like known scams. [How it was made and measured](docs/WORDING.md) |
 | `extension/shared/dangers.js` | What could go wrong, in plain words, for every sign the checks can report |
 | `extension/shared/text_signals.js` | Text patterns for Module 4 |
 | `extension/shared/search_lists.js` | Search page selectors and the copycat starter list |
@@ -127,7 +128,7 @@ Caution opens a dialog on the page. Danger opens a page that belongs to the exte
 |---|---|
 | Block another tracker | Copy a line at the end of `privacy_rules.json`, with a new id |
 | Strip another parameter | Add it to **every** strip rule in `privacy_rules.json` and to `TRACKING_PARAMS` in `heuristics.js` (a test checks they match) |
-| Protect another brand | Add an entry to `BRANDS` in `heuristics.js` |
+| Protect another brand | Add an entry to `COMPANIES` in `heuristics.js`, or to `BRANDS` for the full set of look-alike checks |
 | Fix the email check after Gmail or Outlook changes | Update the lists at the top of `mail_watch.js` |
 | Fix a search engine after a redesign | Update its selectors in `search_lists.js` and `search_cleaner.css` |
 

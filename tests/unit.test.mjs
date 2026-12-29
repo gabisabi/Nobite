@@ -19,7 +19,7 @@ globalThis.chrome = {
     async remove(key) { delete store[key]; },
   } },
 };
-for (const name of ['heuristics', 'files', 'dangers', 'storage', 'search_lists', 'text_signals', 'email']) require(file(`shared/${name}.js`).pathname);
+for (const name of ['heuristics', 'files', 'dangers', 'storage', 'search_lists', 'text_signals', 'wording_table', 'wording', 'email']) require(file(`shared/${name}.js`).pathname);
 const { heuristics: H, files: F, storage: S, textSignals: T, searchLists, email: E } = globalThis.Nobite;
 
 const score = (href, extra = {}) => H.analyzeLink({ href, rawHref: href, ...extra });
@@ -77,7 +77,8 @@ test('link text that names a file or library is not treated as an address', () =
 test('a brand cannot vouch for content that strangers publish on its hosts', () => {
   assert.equal(score('https://sites.google.com/view/x').tag, 'unknown');
   assert.equal(score('https://cdn.discordapp.com/attachments/1/2/x.exe').level, 'caution');
-  assert.equal(score('https://login.github.io/').tag, 'unknown');
+  assert.equal(score('https://ann.github.io/').tag, 'unknown');
+  assert.equal(score('https://login.github.io/').level, 'caution', 'anyone can take such a name');
   assert.equal(score('https://google.xyz/').level, 'danger', 'only listed Google suffixes are official');
 });
 
@@ -371,6 +372,8 @@ test('files: programs, signatures and scripts', async () => {
 
 test('files: documents', async () => {
   await expect('form.docm', zip({ ...OFFICE, 'word/vbaProject.bin': 'x' }), 'caution', 'macros');
+  assert.equal(F.checkDownload({ name: 'form.docm' }).level, 'caution');
+  assert.equal(F.checkDownload({ name: 'form.docx' }).level, 'safe');
   await expect('sheet.xls', Buffer.concat([OLE, utf16('_VBA_PROJECT')]), 'caution', 'macros');
   await expect('locked.docx', Buffer.concat([OLE, utf16('EncryptedPackage')]), 'safe', 'locked');
   await expect('cv.docx', zip({ ...OFFICE, 'word/_rels/settings.xml.rels': '<Relationship Type="http://x/attachedTemplate" Target="https://x.example/t.dotm" TargetMode="External"/>' }), 'danger', 'remote-template');
@@ -447,12 +450,12 @@ test('emails: common scams are recognised', async () => {
   await mailIs('blackmail', paste('I hacked your device and recorded you through your webcam. Send $900 in Bitcoin within 48 hours or I will send the video to all your contacts.'), 'danger', 'mail-blackmail');
   await mailIs('gift cards', paste('I am in a meeting and need you to buy 5 gift cards. Scratch the back and send me the codes.', 'Anna Smith <office@outlook.com>'), 'danger', 'mail-gift-cards');
   await mailIs('wallet', paste('To keep your wallet active, please enter your 12-word recovery phrase on the page below: https://wallet-sync.example/'), 'danger', 'mail-wallet');
-  await mailIs('fortune', paste('I am barrister John. My late client left an inheritance of $10.5 million. Reply with your full name so we can transfer the money.'), 'caution', 'mail-fortune');
+  await mailIs('fortune', paste('I am barrister John. My late client left an inheritance of $10.5 million. Reply with your full name so we can transfer the money.'), 'danger', 'mail-fortune', 'mail-reads');
   await mailIs('bank change', paste('Please note that our bank details have changed. Please pay the invoice into the new account below. Kind regards', 'Accounts <accounts@supplier.example>'), 'caution', 'mail-bank-change');
   await mailIs('fake bill', paste('Your subscription renewed for $399.99. If you did not authorize this payment, call us at +1 (800) 555-0199 to cancel.', 'PayPal <service@paypal.com>'), 'caution', 'mail-callback');
   await mailIs('mailbox full', paste('Your mailbox is full and 14 messages are held. Click below to keep the same password: https://upgrade.example/'), 'caution', 'mail-mailbox');
   await mailIs('parcel fee', paste('Your parcel is waiting. An outstanding customs fee of 1.99 must be paid to schedule redelivery: https://dhl-track.top/pay', 'DHL Express <noreply@dhl-track.top>'), 'danger', 'mail-parcel', 'sender-brand');
-  await mailIs('no sender given', paste('We noticed suspicious activity on your Netflix account. Please update your details here: https://members-billing.example/start'), 'caution', 'mail-brand');
+  await mailIs('no sender given', paste('We noticed suspicious activity on your Netflix account. Please update your details here: https://members-billing.example/start'), 'danger', 'mail-brand');
 });
 
 test('emails: honest ones stay quiet, including real security alerts', async () => {
@@ -469,6 +472,49 @@ test('emails: honest ones stay quiet, including real security alerts', async () 
   await mailIs('interview', paste('Congratulations! You have been selected for an interview. Please confirm the time that suits you.', 'HR <jobs@company.example>'), 'safe');
   await mailIs('country address', paste('Your parcel will arrive tomorrow between 10 and 12. You do not have to do anything.', 'DHL <info@dhl.pl>'), 'safe', 'sender-brand');
   await mailIs('contact form', saved(eml({ From: 'Website <form@smallshop.example>', 'Reply-To': 'Ann <ann@gmail.com>', Subject: 'New message' }, 'Hello, do you have this in blue? Have a nice day.')), 'safe', 'mail-reply');
+});
+
+test('links: tricks that need no brand look-alike', () => {
+  const has = (href, id, level = 'caution') => { const result = score(href); assert.ok(result.reasons.some((reason) => reason.id === id), `${href}: ${ids(result)}`); assert.equal(result.level, level, `${href}: ${result.score} ${ids(result)}`); };
+  has('https://www.dummy-shop.com.session.example/', 'early-ending');
+  has('https://_nobite-dummy.duckdns.org/', 'home-server');
+  has('https://dummy.example/wp-includes/css/index.php', 'system-folder');
+  has('https://dummy.example/www.paypal.com/signin', 'brand-in-path');
+  has('https://netflix-billing.example/', 'brand-combo', 'danger');
+  has('https://secure-login-verify.example/', 'bait-words');
+  // Honest addresses that look a little like the ones above.
+  for (const href of ['https://shop.example/images/spring.jpg', 'https://www.npr.org/templates/story/story.php?storyId=1', 'https://help.dummy.example/account/login', 'https://chase-the-sun.example/', 'https://www.gov.uk/pay-fine', 'https://ann.dummy.eu.org/',
+    'https://news.example/paypal-raises-fees', 'https://www.dhl.de/', 'https://www.irs.gov/refunds', 'https://openal.org/', 'https://www.square-enix.com/', 'https://shop.example/account?email=ann%40mail.example', 'https://d111111abcdef8.cloudfront.net/a.js']) assert.equal(score(href).level, 'safe', `${href}: ${score(href).score} ${ids(score(href))}`);
+});
+
+test('emails: wording is compared with known scams, and the result can be followed', async () => {
+  const { wording: W } = globalThis.Nobite;
+  const scam = 'Dear beneficiary, your fund of ten million dollars has been approved. Kindly reply with your full name, address and telephone number so that the bank can release the payment to you.';
+  const honest = 'Hi Tom, the meeting moved to Thursday at three. I put the notes from last week in the shared folder. Let me know if you want to add something before then.';
+  assert.ok(W.rate(scam).score > 2.5 && W.rate(scam).because.length);
+  assert.ok(W.rate(honest).score < 0);
+  assert.equal(W.rate('Thanks, see you!').score, 0, 'too short to say anything');
+  assert.deepEqual(W.features('Your account. Account closed').found, new Set(['your', 'account', 'your account', 'closed', 'account closed']), 'a full stop ends a pair');
+  // Who wrote it or where they come from must not count.
+  const known = Object.values(globalThis.Nobite.wordingTable.weights).join('|').split('|');
+  for (const word of ['nigerian', 'indian', 'ahmed', 'muslim', 'christian', 'kindly', 'africa', 'chinese', 'russian']) assert.ok(!known.some((entry) => entry.split(' ').includes(word)), word);
+  // Alone, wording is a reason to look twice and never "Danger".
+  const alone = await paste(scam.replace('fund of ten million dollars', 'request'));
+  assert.ok(alone.reasons.filter(({ id }) => id === 'mail-reads').every(({ points }) => points <= 50));
+  await mailIs('new number', paste('Hi Mum, my phone broke and this is my new number. Can you send me money for the rent today? I will pay you back tomorrow.'), 'danger', 'mail-family');
+  await mailIs('address without https', paste('Your parcel is held because of an unpaid fee. Pay it today at royalmail-fee.info/pay to get it tomorrow.'), 'danger', 'mail-link');
+  await mailIs('mailing list name', paste('The new release is out. It fixes the two bugs that you found last week, thank you for that.', '"ann@friend.example via Help Desk" <list@tracker.example>'), 'safe');
+  for (const text of ['Hi, can you please send me the money for the pizza? It was 8 each.', 'Please confirm your appointment on Monday at 9:30 with Dr. Lee. Reply YES to confirm.', 'See notes.md and main.py, I changed Node.js to version 22 for this. Tell me if it works for you.',
+    'Dear parents, please confirm by Friday if your child can join the school trip. The fee is 12 euros.', 'Your verification code is 482913. It expires in 10 minutes. Do not share the code with anyone.']) assert.equal((await paste(text, 'Anna <anna@company.example>')).level, 'safe', text);
+});
+
+test('emails: every page that checks them loads all the parts, in order', () => {
+  const root = new URL('../', import.meta.url);
+  for (const file of ['index.html', 'extension/manifest.json', 'extension/email/email.html', 'extension/files/files.html', 'desktop/pages/home.html', 'desktop/pages/report.html', 'desktop/lib/file_worker.js']) {
+    const text = readFileSync(new URL(file, root), 'utf8');
+    const places = ['heuristics', 'files', 'wording_table', 'wording', 'email'].map((name) => text.search(new RegExp(`\\b${name}(?:\\.js|')`)));
+    assert.ok(places.every((place, i) => place >= 0 && (!i || place > places[i - 1])), `${file}: ${places}`);
+  }
 });
 
 test('emails: attachments are opened and checked like files', async () => {
@@ -513,7 +559,7 @@ test('emails: raw source and forwarded copies can be pasted', async () => {
   const forwarded = await mailIs('forwarded', paste('---------- Forwarded message ---------\nFrom: PayPal <x@gmail.com>\nSubject: Your receipt\n\nThank you for the payment.'), 'danger', 'sender-brand');
   assert.match(forwarded.notes.join(), /read from the text you pasted/);
   const claimed = await paste('PayPal <service@paypal.com>\n\nSuspicious activity on your PayPal account. Please verify it here: https://verify-now.example/');
-  assert.equal(claimed.level, 'caution', 'a sender written in the text is not believed');
+  assert.notEqual(claimed.level, 'safe', 'a sender written in the text is not believed');
 });
 
 test('emails: nothing to check is never called clean, and limits are stated', async () => {

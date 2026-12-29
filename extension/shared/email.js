@@ -14,7 +14,7 @@
   'use strict';
   const root = (globalThis.Nobite ??= {});
   if (root.email) return;
-  const { heuristics: H, files: F, textSignals: T } = root;
+  const { heuristics: H, files: F, textSignals: T, wording: W } = root;
 
   const LIMITS = Object.freeze({ size: 64 * 1024 * 1024, links: 300, parts: 200, depth: 8, text: 200_000 });
   const INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
@@ -196,11 +196,20 @@
     return { text, links, password };
   }
 
+  const BARE = /(?<![\w/.@:=-])(?:[a-z0-9][a-z0-9-]*\.)+([a-z]{2,8})(\/[^\s<>"'`]*)?(?![\w@-])/g;
+  const BARE_ENDINGS = new Set('com org info biz top shop xyz click site online store live link club vip icu cyou buzz help support cash finance bond sbs cfd app page web website space fun world center today life'.split(' '));
+  const NOT_ENDINGS = new Set('md py js ts sh pl cc rs so ps cs rb go kt vb exe zip mov pdf doc docx xls xlsx jpg jpeg png gif txt html htm php mp3 mp4 csv json xml yml yaml log cfg ini conf dll sys bat jar apk iso dmg eml net'.split(' '));
+
   function linksInText(text) {
     const found = [];
     for (const [written] of text.matchAll(/\bhttps?:\/\/[^\s<>"'`]+|(?<![\w/.@-])www\.[^\s<>"'`]+/gi)) {
       const clean = written.replace(/[.,;:!?)\]}*_…]+$/, '');
       found.push({ href: /^www\./i.test(clean) ? 'https://' + clean : clean, text: '' });
+    }
+    // "netflix-promo.info": phones turn these into links too. "notes.md" and "Node.js" are no addresses.
+    for (const [written, ending, path] of text.matchAll(BARE)) {
+      if (written.startsWith('www.') || !(BARE_ENDINGS.has(ending) || /[a-z]-[a-z]|\.(?:co|com)\.[a-z]{2}(?:\/|$)/.test(written) || path?.length > 1) || NOT_ENDINGS.has(ending) || H.domainInText(written.split('/')[0]) === null && !BARE_ENDINGS.has(ending) && !path && !written.includes('-')) continue;
+      found.push({ href: 'https://' + written.replace(/[.,;:!?)\]}*_…]+$/, ''), text: '' });
     }
     return found;
   }
@@ -217,23 +226,19 @@
     return FREE_MAIL.has(registrable) || FREE_MAIL_NAMES.has(label);
   }
 
-  // Companies scammers like to write as, on top of the brands in heuristics.js. The lists of
-  // addresses are not complete, so these weigh less. `word`: also an ordinary word or first name.
-  const COMPANIES = [
-    ['Netflix', 'netflix.com'], ['DHL', 'dhl.com dhl.de'], ['FedEx', 'fedex.com'], ['UPS', 'ups.com'], ['USPS', 'usps.com usps.gov'], ['Royal Mail', 'royalmail.com'], ['Evri', 'evri.com'], ['DPD', 'dpd.com dpdgroup.com dpdlocal.co.uk'],
-    ['DocuSign', 'docusign.com docusign.net'], ['Dropbox', 'dropbox.com dropboxmail.com'], ['Adobe', 'adobe.com adobesign.com'], ['Zoom', 'zoom.us zoom.com', 'word'], ['Spotify', 'spotify.com'], ['eBay', 'ebay.com'], ['TikTok', 'tiktok.com'],
-    ['Snapchat', 'snapchat.com'], ['Telegram', 'telegram.org'], ['Twitter', 'twitter.com x.com'], ['LinkedIn', 'linkedin.com'], ['Airbnb', 'airbnb.com'], ['Booking.com', 'booking.com'], ['Walmart', 'walmart.com'],
-    ['Coinbase', 'coinbase.com'], ['Binance', 'binance.com'], ['MetaMask', 'metamask.io'], ['Trust Wallet', 'trustwallet.com'], ['Ledger', 'ledger.com', 'word'], ['Revolut', 'revolut.com'], ['Klarna', 'klarna.com'], ['Wise', 'wise.com', 'word'], ['Stripe', 'stripe.com', 'word'],
-    ['Norton', 'norton.com nortonlifelock.com gendigital.com', 'word'], ['McAfee', 'mcafee.com'], ['Geek Squad', 'geeksquad.com bestbuy.com'], ['Best Buy', 'bestbuy.com'], ['Minecraft', 'minecraft.net mojang.com microsoft.com'],
-    ['Bank of America', 'bankofamerica.com bofa.com'], ['Chase', 'chase.com jpmorgan.com', 'word'], ['Wells Fargo', 'wellsfargo.com'], ['American Express', 'americanexpress.com aexp.com'], ['HSBC', 'hsbc.com'], ['Barclays', 'barclays.com barclays.co.uk'],
-    ['Santander', 'santander.com santander.co.uk'], ['Lloyds Bank', 'lloydsbank.com lloydsbank.co.uk'], ['NatWest', 'natwest.com'], ['HMRC', 'gov.uk'], ['IRS', 'irs.gov'],
-  ].map(([name, domains, word]) => ({ name, domains: domains.split(' '), word: Boolean(word), phrases: [name] }));
+  // Whom scammers like to write as: the brands and companies in heuristics.js, by name or by the
+  // way they appear in addresses. `word`: also an ordinary word or first name.
+  const COMPANIES = H.COMPANIES.map(({ name, domains, keys, ambiguous }) => ({ name, domains, word: ambiguous, phrases: [...new Set([name, ...keys.filter((key) => key.length >= 6)])] }));
   const CLAIMS = [...H.BRANDS.map(({ id, name, domains, keys }) => ({ id, name, domains, word: false, phrases: [...new Set([name, ...keys])] })), ...COMPANIES];
+
+  /** "cnnmoney" and "cnn": one name starts with the other. */
+  const related = (a, b) => Boolean(a && b) && Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a));
 
   // "PayPal Support Team" speaks for PayPal. "PayPal tips by Ann" does not.
   const OFFICE_WORDS = new Set(('support help helpdesk helpline desk service services customer customers client care team security secure account accounts billing payment payments invoice invoices alert alerts notification notifications notice update updates ' +
     'verification verify admin administrator center centre department dept online official info information no reply noreply donotreply do not mail email message messages delivery deliveries shipping shipment parcel package packages express tracking order orders store shop ' +
     'bank banking card cards refund refunds reward rewards prize gift fraud protection prevention recovery id login sign in the of for and your via from inc ltd llc corp gmbh com net group global international uk us usa eu 365 office cloud pay wallet pro business ' +
+    'credit union financial savings checking federal plc mobile server webmail postmaster system webmaster provider quota storage desktop client ' +
     'review reviews safety trust activity confirmation confirm important urgent new subscription subscriptions renewal member membership limited technical tech').split(' '));
 
   const words = (text) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -277,11 +282,6 @@
     if (claim.id) return H.officialBrand(host)?.id === claim.id;
     return claim.domains.some((domain) => H.hostMatches(host, domain));
   }
-  /** "paypal.pl": the name alone with a country ending. Possibly real, only not on the list. */
-  function countryForm(claim, host) {
-    const { label, suffix } = H.splitHost(host);
-    return claim.phrases.some((phrase) => words(phrase).join('') === label) && /^(?:(?:co|com)\.)?[a-z]{2}$/.test(suffix) && !['tk', 'ml', 'ga', 'cf', 'gq', 'cc', 'ws', 'pw', 'su'].includes(suffix);
-  }
 
   function senderReasons({ name, address, host }, lists) {
     const reasons = [];
@@ -297,7 +297,14 @@
 
     const inName = name.match(ADDRESS)?.[0];
     if (inName && H.registrableDomain(hostOf(inName) || inName) !== H.registrableDomain(host)) {
-      add('sender-decoy', 60, 'The name shows a different address', `It is written to look like ${inName}, but it was sent from ${address}.`);
+      // "ann@example.com via Help Desk" is how mailing lists and ticket systems write it.
+      add('sender-decoy', /\bvia\b/i.test(name) ? 15 : 60, 'The name shows a different address', `It is written to look like ${inName}, but it was sent from ${address}.`);
+    }
+    // "example.com Mail Server", sent from somewhere else
+    const site = inName ? null : name.toLowerCase().match(/(?:^|\s)((?:[a-z0-9-]+\.)+(?:com|net|org|edu|gov|[a-z]{2}))(?=$|[\s:,|-])/)?.[1];
+    const role = site ? words(name.toLowerCase().replace(site, ' ')) : [];
+    if (role.length && role.every((word) => OFFICE_WORDS.has(word)) && H.registrableDomain(site) !== H.registrableDomain(host) && !related(H.splitHost(site).label, H.splitHost(host).label)) {
+      add('sender-decoy', 45, `Says it is ${site}, but the address is not`, `It was sent from ${shown}. The mail service of ${site} would write from its own address.`);
     }
 
     const found = claimIn(inName ? name.replace(inName, ' ') : name) ?? claimIn(address.split('@')[0].replace(INVISIBLE, ''));
@@ -305,9 +312,9 @@
       const { claim, faked } = found;
       const free = isFreeMail(host);
       if (faked) add('sender-letters', 70, `Imitates the name ${claim.name}`, 'The name uses look-alike letters. Honest senders have no reason to do that.');
-      else if (countryForm(claim, host)) { if (!points) add('sender-brand', 15, `Says it is ${claim.name}, from an address Nobite does not know`, `${shown} may be real. Nobite only knows the main addresses of ${claim.name}.`); }
+      else if (H.countryForm(claim.phrases.map((phrase) => words(phrase).join('')), host)) { if (!points) add('sender-brand', 15, `Says it is ${claim.name}, from an address Nobite does not know`, `${shown} may be real. Nobite only knows the main addresses of ${claim.name}.`); }
       else if (free) add('sender-brand', 65, `Says it is ${claim.name}, but uses a free mailbox`, `Anyone can open an address at ${shown}. ${claim.name} does not write to customers from one.`);
-      else add('sender-brand', claim.id ? 60 : 35, `Says it is ${claim.name}, but the address is not`, `It was sent from ${shown}. The real one is ${claim.domains[0]}.`);
+      else add('sender-brand', claim.id ? 60 : 40, `Says it is ${claim.name}, but the address is not`, `It was sent from ${shown}. The real one is ${claim.domains[0]}.`);
     }
     return reasons;
   }
@@ -335,13 +342,17 @@
     { id: 'mail-fortune', points: 45, title: 'Reads like a “fortune is waiting for you” scam', detail: 'First comes a promise of money, then a request for a fee or your bank details. The money does not exist.',
       all: [/\b(?:next of kin|inheritance|beneficiary|barrister|late (?:client|husband|father)|unclaimed|deceased|compensation fund|united nations|diplomat\w*|consignment|atm (?:visa )?card|lottery|foreign (?:partner|investor))\b/i, /(?:[$€£]|\b(?:usd?|eur|gbp)\b)\s?\$?\d|\bmillions?\b/i, /\b(?:transfer|claim|release[ds]?|percent|reply|contact (?:me|him|her|us)|get back to me|your (?:full )?names?)\b/i] },
     { id: 'mail-secrets', points: 45, title: 'Asks you to send secret details', detail: 'Passwords, codes and card numbers never belong in an email, whoever is asking.',
-      all: [new RegExp(NEVER + String.raw`\b(?:reply with|respond with|send (?:me|us)|provide|give (?:me|us)|forward (?:me|us)|submit|fill in|tell (?:me|us))\b[^.!?]{0,60}\b(?:password|passcode|pin (?:code|number)|cvv|card (?:number|details)|bank(?:ing)? details|social security|ssn|one[- ]time (?:code|password)|verification code|security code|(?:copy|photo|scan) of your (?:id|passport|driver\S* licen[sc]e))\b`, 'i')] },
+      all: [new RegExp(NEVER + String.raw`(?:(?<!\b(?:we|we['’]ll|we will|to|will) )\b(?:send|text|txt|tell|give|read|forward|share)\s+(?:(?:it|that|them|back|to|me|us|out|aloud)\s+){0,3}(?:the|your|that|a)?\s*(?:otp|(?:\d[- ]digit |verification |security |confirmation |reversal |sms |login )?(?:code|pin) (?:you|we|back|from|that|to me|aloud|sent)|\d[- ]digit (?:code|pin))\b)|` + NEVER + String.raw`\b(?:reply with|respond with|send (?:me|us)|provide|give (?:me|us)|forward (?:me|us)|submit|fill in|tell (?:me|us))\b[^.!?]{0,60}\b(?:password|passcode|pin (?:code|number)|cvv|card (?:number|details)|bank(?:ing)? details|social security|ssn|one[- ]time (?:code|password)|verification code|security code|(?:copy|photo|scan) of your (?:id|passport|driver\S* licen[sc]e))\b`, 'i')] },
+    { id: 'mail-family', points: 45, title: 'Says it is family with a new number', detail: 'A very common trick. Call the number you already had for them before you answer or send money.',
+      all: [/\b(?:(?:hi|hey|hello|hiya) (?:mum|mom|mummy|mommy|mam|dad|daddy|grandma|grandpa|nan)\b|(?:it['’]?s|this is) (?:me|your (?:son|daughter|child))\b)/i, /\bnew (?:temporary )?(?:number|phone|sim)\b|\b(?:phone|mobile|cell)\b[^.!?]{0,25}\b(?:broke(?:n)?|smashed|cracked|lost|stolen|damaged|not working|water)\b|\b(?:lost|broke|dropped|smashed) my (?:phone|mobile)\b|\bfriend['’]?s (?:phone|number)\b/i] },
+    { id: 'mail-police', points: 35, title: 'Threatens you with the police or a court', detail: 'Police, courts and tax offices do not settle cases by message, and never for a quick payment.',
+      all: [/\b(?:arrest(?:ed)?(?: warrant)?|warrant|police (?:case|complaint|report)|criminal (?:case|charges)|legal action|lawsuit|court (?:case|action|summons)|jail|prosecut\w+)\b/i, /\b(?:pay|settle|transfer|send|call|contact)\b[^.!?]{0,60}\b(?:now|immediately|today|fines?|fees?|money|us|me|this number|officers?|(?:the|your|this) case|[$€£₹]\s?\d)/i, /\b(?:you|your)\b/i] },
     { id: 'mail-bank-change', points: 45, title: 'Says to pay into a different bank account', detail: 'Criminals break into mailboxes and change the account on real invoices. Call the company on a number you already have before you pay.',
-      all: [/\b(?:our|my)\b[^.!?]{0,40}\b(?:bank(?:ing)?(?: (?:account|details|information))?|iban|account (?:details|number)|payment details|direct deposit)\b/i, /\b(?:chang(?:ed?|ing)|new|updated?|different|switched|no longer (?:use|valid|active))\b/i, /\b(?:invoices?|payments?|transfers?|remit\w*|wire|payroll|salary|deposit|pay)\b/i] },
+      all: [/\b(?:our|my)\b[^.!?]{0,40}\b(?:bank(?:ing)? (?:account|details|information)|(?:new|different|another) bank|bank (?:has|was) changed|iban|account (?:details|number)|payment details|direct deposit)\b/i, /\b(?:chang(?:ed?|ing)|new|updated?|different|switched|no longer (?:use|valid|active))\b/i, /\b(?:invoices?|payments?|transfers?|remit\w*|wire|payroll|salary|deposit|pay)\b/i] },
     { id: 'mail-prize', points: 40, title: 'Says you won something', detail: 'You cannot win a contest you did not enter. The “prize” is a way to get a fee or your card number.',
       all: [/\byou(?:['’]ve| have| are)?\s+(?:just )?(?:won\b|(?:the|our|a) (?:lucky )?winner)|\bcongratulations\b[^.!?]{0,20}[.!]?[^.!?]{0,60}\b(?:winner|won|prize)\b|\b(?:been|were|are) (?:selected|chosen)\b[^.!?]{0,60}\b(?:win|prize|rewards?|gift|receive a|iphone|voucher)\b|\bclaim your (?:prize|reward|winnings|free gift)\b/i, /\b(?:claim|click|confirm|verify|fees?|survey|reply|contact|details|address)\b/i] },
     { id: 'mail-easy-money', points: 35, title: 'Promises easy money', detail: 'Nobody can guarantee a profit. High pay for little work is how fake jobs and investments start.',
-      all: [/\b(?:guaranteed (?:returns?|profits?|income)|double your (?:money|investment|bitcoin)|risk[- ]free (?:investment|profits?)|(?:earn|make|making) (?:up to )?[$€£]\s?\d[\d.,]*k? (?:an?|per|every) (?:day|week|hour)|\d+\s?% (?:daily|weekly) (?:returns?|profits?))\b/i] },
+      all: [/\b(?:guaranteed (?:returns?|profits?|income)|double your (?:money|investment|bitcoin)|risk[- ]free (?:investment|profits?)|(?:earn(?:ing)?|make|making|paid|pays?|paying|salary|income)\b[^.!?]{0,30}?(?:[$€£₹]|\b(?:usd|eur|gbp|rs\.?|inr)\b)\s?\d[\d.,]*k?(?:\s?(?:-|–|to)\s?[$€£₹]?\d[\d.,]*k?)? ?(?:an?|per|every|\/) ?(?:day|week)|daily (?:pay|salary|income|earnings?|profits?) (?:is|of|up to)|\d+\s?% (?:daily|weekly) (?:returns?|profits?))\b/i] },
     { id: 'mail-callback', points: 35, title: 'Wants you to phone about a payment', detail: 'Fake bills give a number that leads to the scammer, even inside real PayPal or DocuSign emails. Look the number up yourself, on the company’s website or your card.',
       all: [/\b(?:renew(?:ed|al)?|subscription|order|invoice|charged?|payment|purchase|transaction|debited)\b/i, /\b(?:call|phone|dial|contact|reach|toll[- ]?free|helpline|hotline|number)\b[^.!?]{0,60}\+?\(?\d[\d\s().-]{8,16}\d/i, /\b(?:(?:did(?:n['’]?t| not)|have not|haven['’]?t) (?:authori[sz]ed?|made?|placed?|recogni[sz]ed?|ordered?|request(?:ed)?)|not authori[sz]ed|unauthori[sz]ed|to (?:cancel|dispute|stop)|(?:cancel|refund|dispute) (?:this|the|your|it))\b/i] },
     { id: 'mail-mailbox', points: 30, title: 'Says your mailbox or password needs attention', detail: 'A common way to steal email passwords. Go to your email provider yourself instead of using the link.', soft: true,
@@ -355,10 +366,18 @@
     { id: 'mail-refund', points: 25, title: 'Offers money from the government', detail: 'Tax offices do not send refunds through an email link.', soft: true,
       all: [/\b(?:tax|government|hmrc|irs|council|stimulus)\b[^.!?]{0,50}\b(?:refund|rebate|relief|grant|repayment)\b/i, ASKS] },
     { id: 'mail-deadline', points: 15, title: 'Puts you under time pressure', detail: 'Hurry is a common trick. An honest matter can wait until you have checked it.', soft: true,
-      all: [/\b(?:within (?:the next )?(?:\d{1,2}|twenty[- ]four|forty[- ]eight) ?(?:hours?|hrs?)|immediate(?:ly)? (?:action|attention)|act (?:now|immediately|fast)|final (?:notice|warning|reminder)|last (?:warning|reminder|chance)|urgent(?:ly)?|before it['’]?s too late|expires? (?:today|tonight|in \d+ hours?))\b/i] },
+      all: [/\b(?:within (?:the next )?(?:\d{1,2}|twenty[- ]four|forty[- ]eight) ?(?:hours?|hrs?)|immediate(?:ly)? (?:action|attention)|act (?:now|immediately|fast)|final (?:notice|warning|reminder)|last (?:warning|reminder|chance)|(?:urgent|immediate) (?:action|attention|response|reply|notice|security)|(?:reply|respond|act|contact \w+|pay|call) urgently|before it['’]?s too late|expires? (?:today|tonight|in \d+ hours?))\b/i] },
+    { id: 'mail-urgent', points: 5, title: 'Says it is urgent', detail: 'Plenty of honest emails do too. Take your time anyway.', soft: true, all: [/\burgent(?:ly)?\b/i] },
+    { id: 'mail-pills', points: 30, title: 'Reads like a spam advert', detail: 'Pills, replicas and casinos advertised by email are fakes at best. Ordering gives a stranger your card number.',
+      all: [/\b(?:viagra|cialis|levitra|penis|erections?|male enhancement|(?:replica|fake) (?:watch(?:es)?|rolex\w*|handbags?|bags)|rolex replicas?|online (?:pharmacy|casino)|casino bonus|weight ?loss (?:pills?|miracle))\b/i, /\b(?:buy|order|cheap\w*|discounts?|prices?|shop|click|visit|save|no prescription|lowest|deposit|free)\b/i] },
     { id: 'mail-greeting', points: 5, title: 'Does not use your name', detail: 'A company you have an account with usually knows it.', soft: true,
       all: [/\b(?:dear|hello|hi|attention)\s+(?:valued |esteemed |our )?(?:customers?|users?|clients?|members?|account (?:holder|owner|user)|sir(?:\s*\/\s*|\s+or\s+|\s+)madam|beneficiary|friend|winner|e-?mail (?:user|owner)|subscriber)\b/i] },
   ];
+  // From the score of the word table to points; see docs/WORDING.md for how often each step is wrong.
+  const CONTACT = /<[a-z_ ]+>|\S@\S|(?:\d[\s().-]{0,2}){7,}|\b(?:whatsapp|telegram|signal)\b/i; // a link, address or number, or where one was taken out
+  const LEARNED = [[4.5, 50], [3.5, 40], [2.5, 30], [2, 20], [1.5, 10]];
+  // What honest news and newsletters touch on too; counts half when the rest reads honest.
+  const TOPICS = new Set(['mail-fortune', 'mail-prize', 'mail-easy-money', 'mail-callback', 'mail-bank-change', 'mail-secrets', 'mail-police', 'mail-pills', 'mail-gift-cards', 'mail-threat', 'mail-mailbox']);
   const PAGE_SCAMS = { 'tech-support': 45, 'crypto-doubling': 60, 'gift-card-payment': 35 }; // from text_signals.js
 
   function wordingReasons(text) {
@@ -499,10 +518,22 @@
     const leadsHome = Boolean(company) && pages.length > 0 && links.length > 0 && links.every((link) => link.tag === 'trusted' ? speaksFor(company, link.host) : !company.id && speaksFor(company, link.host));
     const trusted = !reasons.length && (leadsHome || (proven && Boolean(company ?? H.findDomain(sender.host, lists.allow))));
     const wording = wordingReasons(text).filter((reason) => !(reason.soft && trusted));
+    const english = looksEnglish(text);
+    const reads = english === false ? { score: 0, because: [] } : W.rate(text);
+    if (reads.score < -1) for (const reason of wording) if (TOPICS.has(reason.id)) reason.points = Math.round(reason.points / 2);
+    // The word table and the "soft" rules look at the same words, so together they stay below Danger.
+    const soft = wording.reduce((sum, reason) => sum + (reason.soft ? reason.points : 0), 0);
+    // "Please send me the money for the pizza": with nothing to click, call or open and no other sign, it takes more to warn.
+    const least = wording.length || links.length || opened.length || CONTACT.test(text) ? 0 : 3.5;
+    const points = LEARNED.find(([above]) => reads.score > above)?.[1] ?? 0;
+    const learned = Math.min(reads.score > least ? points : Math.min(points, 20), 55 - soft);
+    if (learned >= 10 && !trusted) {
+      wording.push({ id: 'mail-reads', points: learned, title: 'Reads like known scam messages', detail: `Compared with thousands of real ones, on your device. What counted most: ${reads.because.map((phrase) => `“${phrase}”`).join(', ')}.` });
+    }
     reasons.push(...wording);
 
     // For pasted emails without a sender: it talks as a company, but nothing in it leads there.
-    if (!reasons.some((reason) => reason.id.startsWith('sender-')) && wording.some((reason) => ['mail-threat', 'mail-mailbox', 'mail-parcel', 'mail-refund'].includes(reason.id)) && links.length) {
+    if (!reasons.some((reason) => reason.id.startsWith('sender-')) && wording.some((reason) => ['mail-threat', 'mail-mailbox', 'mail-parcel', 'mail-refund'].includes(reason.id) || (reason.id === 'mail-reads' && reason.points >= 30)) && links.length) {
       const about = CLAIMS.find((claim) => !claim.word && claim.phrases.some((phrase) => phrase.length >= 5 && new RegExp(`\\b${phrase.replace(/\W/g, '\\W')}\\b`, 'i').test(text)));
       const leads = about && links.some((link) => speaksFor(about, link.host));
       if (about && !leads && !(sender.host && mail.given && speaksFor(about, sender.host))) {
@@ -511,7 +542,6 @@
     }
 
     // What was left out. A clean result must not hide that.
-    const english = looksEnglish(text);
     if (english === false) notes.push('The text does not look English, so its wording was not checked. Links, files and the sender were.');
     if (mail.names?.length) notes.push('The files were checked by name only. Drop one on “Check a file” to look inside.');
     if (!sender.host) notes.push('Nobite did not see who sent it. Add the sender’s address for a better check.');
