@@ -8,7 +8,7 @@
 
 ## Install it
 
-Works in Edge, Chrome and Brave on a computer.
+Works in Edge, Chrome and Brave on a computer. The same steps are in a plain text file: [README.txt](download/README.txt).
 
 ### Edge
 

@@ -3,9 +3,10 @@
  * from manifest.json and zips the extension. No dependencies.
  *
  *   node tools/package.mjs   ->   dist/nobite-<version>.zip   for the store
- *                                 download/nobite.zip         the same file, linked from the README
+ *                                 download/nobite.zip         the same with download/README.txt (how to set it up),
+ *                                                             linked from the README and the website
  */
-import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,20 +38,23 @@ for (const [name, data] of contents) {
 // The fixed 1980-01-01 timestamp makes identical sources give identical files.
 const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16LE(n); return b; };
 const u32 = (n) => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
-const parts = [], directory = [];
-let offset = 0;
-for (const [name, data] of contents) {
-  const packed = deflateRawSync(data, { level: 9 });
-  const common = Buffer.concat([u16(20), u16(0x800), u16(8), u16(0), u16(0x21), u32(crc32(data)), u32(packed.length), u32(data.length), u16(Buffer.byteLength(name)), u16(0)]);
-  const local = Buffer.concat([u32(0x04034b50), common, Buffer.from(name), packed]);
-  directory.push(Buffer.concat([u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(offset), Buffer.from(name)]));
-  parts.push(local);
-  offset += local.length;
+function zip(contents) {
+  const parts = [], directory = [];
+  let offset = 0;
+  for (const [name, data] of contents) {
+    const packed = deflateRawSync(data, { level: 9 });
+    const common = Buffer.concat([u16(20), u16(0x800), u16(8), u16(0), u16(0x21), u32(crc32(data)), u32(packed.length), u32(data.length), u16(Buffer.byteLength(name)), u16(0)]);
+    const local = Buffer.concat([u32(0x04034b50), common, Buffer.from(name), packed]);
+    directory.push(Buffer.concat([u32(0x02014b50), u16(20), common, u16(0), u16(0), u16(0), u32(0), u32(offset), Buffer.from(name)]));
+    parts.push(local);
+    offset += local.length;
+  }
+  const central = Buffer.concat(directory);
+  const end = Buffer.concat([u32(0x06054b50), u16(0), u16(0), u16(contents.length), u16(contents.length), u32(central.length), u32(offset), u16(0)]);
+  return Buffer.concat([...parts, central, end]);
 }
-const central = Buffer.concat(directory);
-const end = Buffer.concat([u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(central.length), u32(offset), u16(0)]);
+const store = zip(contents);
 const target = join(dist, `nobite-${manifest.version}.zip`);
-writeFileSync(target, Buffer.concat([...parts, central, end]));
-mkdirSync(join(root, 'download'), { recursive: true });
-copyFileSync(target, join(root, 'download', 'nobite.zip'));
-console.log(`${target}\n${files.length} files, ${((offset + central.length) / 1024).toFixed(0)} KB`);
+writeFileSync(target, store);
+writeFileSync(join(root, 'download/nobite.zip'), zip([['README.txt', readFileSync(join(root, 'download/README.txt'))], ...contents]));
+console.log(`${target}\n${files.length} files, ${(store.length / 1024).toFixed(0)} KB`);

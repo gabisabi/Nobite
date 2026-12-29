@@ -7,8 +7,7 @@ Everything to paste or upload is on this page. Requirements were checked against
 ## Before you start
 
 1. **Try it in real Chrome** with [TESTING.md](TESTING.md). The automated tests use Chromium on Linux.
-2. **Rename this repository and make it public.** On GitHub, open Settings → General, set the repository name to `nobite`, then scroll to Danger Zone → Change visibility. The links below only work after both. Open the privacy policy link in a private window to check.
-3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.3.0.zip` you were given.
+2. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.3.0.zip` you were given.
 
 ## 1. Create the developer account
 
@@ -33,8 +32,8 @@ Open <https://chrome.google.com/webstore/devconsole>, accept the agreement and p
 | Screenshots, in this order | the five `store/screenshot-….png` files |
 | Small promo tile | `store/promo-small-440x280.png` |
 | Marquee promo tile | `store/promo-marquee-1400x560.png` |
-| Homepage URL | `https://github.com/gabisabi/nobite` |
-| Support URL | `https://github.com/gabisabi/nobite/issues` |
+| Homepage URL | `https://gabisabi.github.io/Nobite/` |
+| Support URL | `https://github.com/gabisabi/Nobite/issues` |
 | Mature content | No |
 
 The name and the summary come from the package. The summary is:
@@ -103,10 +102,10 @@ Leave the others empty. From January 2027 the form gets an “I do not collect a
 
 Tick all three certifications. They are true: nothing is sold, used for an unrelated purpose, or used for credit decisions.
 
-**Privacy policy URL.** First add this sentence to the Sharing section of `docs/PRIVACY.md`, because Google requires it: “Nobite's use of information received through browser permissions follows the Chrome Web Store User Data Policy, including the Limited Use requirements.” Microsoft's store does not allow a mention of other browsers, so it is left out until you publish here.
+**Privacy policy URL.** This copy of the policy has one more sentence, which Google requires. A test keeps the two the same.
 
 ```text
-https://github.com/gabisabi/nobite/blob/main/docs/PRIVACY.md
+https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY-CHROME.md
 ```
 
 ## 5. Distribution tab
