@@ -188,10 +188,6 @@ article .button.solid { margin-top: 22px; }
 .depth b { font-size: 21px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; min-width: 4.4em; } .depth span { min-width: 7em; font-size: 15px; color: var(--dim); }
 .depth a { padding: 10px 16px; border-radius: 9px; background: var(--foam); color: var(--navy); font-size: 15px; font-weight: 600; text-decoration: none; }
 
-.sound { position: fixed; z-index: 5; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px 0 12px; border: 0; border-radius: 13px; background: #0a1828f5; color: #fff; box-shadow: 0 0 0 1px #ffffff29; font: 600 15px "Hanken Grotesk", "Segoe UI", system-ui, sans-serif; cursor: pointer; }
-.sound[hidden] { display: none; }
-.sound:hover { background: #1b3652; }
-.sound[aria-pressed=false] .on, .sound[aria-pressed=true] .off { display: none; }
 
 @media (max-width: 1000px) {
   :root { --k: 1.8; --line: 172px; --lane: 246px; --boat: min(62vw, 480px); }
@@ -216,7 +212,6 @@ article .button.solid { margin-top: 22px; }
   .result { padding-inline: 16px; }
   .install .m { max-width: none; }
   .dune { height: 60px; } .rocks { bottom: calc(100% - 12px); right: 10px; width: 150px; }
-  .sound { right: 12px; bottom: 78px; padding: 0 12px; } .sound span { position: absolute; clip-path: inset(50%); }
   .depth { gap: 10px; padding-left: 14px; } .depth b { font-size: 20px; min-width: 4.4em; } .depth span { min-width: 0; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
