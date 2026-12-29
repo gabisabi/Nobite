@@ -54,10 +54,10 @@ Needs macOS 13 or newer. Open the Apple menu and choose **About This Mac** to se
 
 For Ubuntu, Debian and Mint on a 64-bit Intel or AMD computer.
 
-1. **[Download Nobite-1.2.0-linux.deb](https://github.com/gabisabi/Nobite/releases/download/v1.2.0/Nobite-1.2.0-linux.deb)** and run this in the same folder:
+1. **[Download Nobite-1.3.0-linux.deb](https://github.com/gabisabi/Nobite/releases/download/v1.3.0/Nobite-1.3.0-linux.deb)** and run this in the same folder:
 
    ```bash
-   sudo apt install ./Nobite-1.2.0-linux.deb
+   sudo apt install ./Nobite-1.3.0-linux.deb
    ```
 2. Open Nobite from your list of programs. Press **Agree and turn on**, then **Make Nobite the default**.
 
