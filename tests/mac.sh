@@ -16,7 +16,8 @@ do shell script \"echo \" & quoted form of (POSIX path of one) & \" >> $opened\"
 end repeat
 end open"
 mkdir -p "$settings"
-echo "{\"agreed\":1,\"startup\":true,\"browser\":\"$work/Stand In.app\"}" > "$settings/settings.json"
+agreed=$(sed -n 's/^const DATA_PRACTICES = \([0-9]*\);.*/\1/p' "$(dirname "$0")/../desktop/lib/settings.js")
+echo "{\"agreed\":$agreed,\"startup\":true,\"browser\":\"$work/Stand In.app\"}" > "$settings/settings.json"
 
 cat > "$work/windows.swift" <<'SWIFT'
 import CoreGraphics

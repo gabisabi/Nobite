@@ -100,7 +100,11 @@ async function receive({ items, background }) {
   if (!settings) return void setTimeout(() => receive({ items, background }), 50);
   if (!items.length && (!background || !settings.agreed())) return showHome();
   for (const item of items) await handle(item);
+  // After an update that reads something new, nothing is checked until the user agrees again.
+  // Links still open, so without this window nobody would notice that they are unchecked.
+  if (!settings.agreed() && settings.get().agreed > 0 && !askedAgain) { askedAgain = true; showHome(); }
 }
+let askedAgain = false;
 
 // ───────────────────────────── Safety rails ─────────────────────────────
 
