@@ -97,7 +97,7 @@ await test('nothing is checked before the user agrees', async () => {
   await app.evaluate(({ clipboard }) => clipboard.writeText('https://paypa1.example/copied'));
   writeFileSync(join(folder, 'early.pdf.exe'), 'dummy');
   await sleep(2500);
-  assert.equal(page('report'), undefined);
+  assert.ok(!page('report'));
   assert.equal(existsSync(join(profile, 'settings.json')), false);
 });
 
@@ -106,9 +106,9 @@ await test('agreeing turns the checks on', async () => {
   await home.click('#agree');
   await home.waitForSelector('#tool:visible');
   const { agreed, copied, downloads, startup } = settings();
-  assert.deepEqual([agreed, copied, downloads, startup], [1, true, true, false]);
+  assert.deepEqual([agreed, copied, downloads, startup], [2, true, true, false]);
   await sleep(1500);
-  assert.equal(page('report'), undefined, 'what was copied or saved before is left alone');
+  assert.ok(!page('report'), 'what was copied or saved before is left alone');
   if (onLinux) {
     assert.deepEqual(await home.locator('#browser option').allInnerTexts(), ['Test Browser']);
     assert.match(await home.innerText('#default'), /Make Nobite the default/);
@@ -130,7 +130,7 @@ await test('links from other programs: clean ones go on, risky ones wait', async
   await hand('https://plain.example/a?b=1&c=2');
   await until(() => openedLinks().length === 1, 'the browser');
   assert.deepEqual(openedLinks(), ['https://plain.example/a?b=1&c=2']);
-  assert.equal(page('report'), undefined);
+  assert.ok(!page('report'));
 
   await hand('https://paypa1.example/signin');
   const window = await report('This link looks dangerous');
@@ -174,14 +174,30 @@ await test('trusting a site is remembered and can be undone', async () => {
 
 await test('copied links: a warning opens by itself, everything else is ignored', async () => {
   const copy = (text) => app.evaluate(({ clipboard }, value) => clipboard.writeText(value), text);
-  await copy('my secret https://paypa1.example/ inside a sentence');
+  await copy('my secret https://plain.example/ inside a sentence');
   await sleep(1500);
   await copy('https://plain.example/fine');
   await sleep(1500);
-  assert.equal(page('report'), undefined);
+  assert.ok(!page('report'));
   await copy('https://bit.ly/abc');
   const window = await report('Take a second look at this link');
   assert.match(await window.innerText('main'), /You just copied this link[\s\S]*Take you somewhere you did not choose/);
+});
+
+await test('copied messages: a warning opens by itself for a scam, and for nothing else', async () => {
+  const copy = (text, html = '') => app.evaluate(({ clipboard, ClipboardItem }, data) => clipboard.write([new ClipboardItem(data)]), { 'text/plain': text, ...(html && { 'text/html': html }) });
+  for (const ordinary of ['Hello, are we still on for lunch tomorrow at noon? Let me know if that works.', 'Dear customer, please check https://bit.ly/abc when you have a moment, thank you.', 'const total = items.reduce((sum, item) => sum + item.price, 0);\nconsole.log(total);']) {
+    await copy(ordinary);
+    await sleep(1400);
+    assert.ok(!page('report'), ordinary);
+  }
+  // Only the HTML shows where the link really goes.
+  await copy('Your parcel is waiting. Track it here: https://www.paypal.com/', '<p>Your parcel is waiting. Track it here: <a href="https://paypa1.example/x">https://www.paypal.com/</a></p>');
+  const window = await report('This email looks dangerous');
+  const text = await window.innerText('main');
+  assert.match(text, /You just copied this email or message[\s\S]*What to do[\s\S]*paypa1\.example/);
+  assert.doesNotMatch(text, /Delete this file|Show in folder|VirusTotal/);
+  await shot(window, 'app-copied-mail');
 });
 
 await test('downloads: finished files are looked into, and a warning opens by itself', async () => {
@@ -189,7 +205,7 @@ await test('downloads: finished files are looked into, and a warning opens by it
   await sleep(1500);
   writeFileSync(join(work, 'elsewhere.pdf.exe'), 'dummy');
   await sleep(1500);
-  assert.equal(page('report'), undefined, 'unfinished files, and files outside Downloads, are left alone');
+  assert.ok(!page('report'), 'unfinished files, and files outside Downloads, are left alone');
   renameSync(join(folder, 'invoice.pdf.crdownload'), join(folder, 'invoice.pdf'));
   const window = await report('This file looks dangerous');
   const text = await window.innerText('main');
@@ -203,7 +219,7 @@ await test('downloads: finished files are looked into, and a warning opens by it
 
   writeFileSync(join(folder, 'notes.txt'), 'hello');
   await until(async () => /notes\.txt\s+No warning signs/.test(await page('home').innerText('#recent')), 'the clean result');
-  assert.equal(page('report'), undefined);
+  assert.ok(!page('report'));
   await shot(page('home'), 'app-home');
 });
 
@@ -224,6 +240,30 @@ await test('checking by hand: links, files and nonsense', async () => {
   await closeReports();
   await hand(join(folder, 'missing.txt'));
   await report('Nobite could not read that');
+});
+
+await test('emails: a saved one opens a report, and one can be pasted in the main window', async () => {
+  const mail = 'From: "PayPal Support" <desk88@gmail.com>\nSubject: Your account has been limited\n\nDear customer, verify your account within 24 hours: https://plain.example/go\n';
+  writeFileSync(join(folder, 'mail.eml'), mail);
+  await hand(join(folder, 'mail.eml'));
+  const window = await report('This email looks dangerous');
+  assert.match(await window.innerText('#report'), /What to do[\s\S]*uses a free mailbox[\s\S]*Threatens your account/);
+  assert.equal(await window.locator('#deep-scan *').count(), 0, 'an email is never offered to VirusTotal');
+  await shot(window, 'app-email');
+  await closeReports();
+  const main = page('home');
+  await main.click('#mail > summary');
+  await main.fill('#mail-from', 'asdf');
+  await main.click('#mail-form button[type=submit]');
+  await until(async () => /name@example\.com/.test(await main.innerText('#mail-problem')), 'an explanation');
+  await main.fill('#mail-text', 'Hello, are you free for lunch tomorrow? Let me know if that works for you.');
+  await main.fill('#mail-from', 'PayPal <desk88@gmail.com>');
+  await main.click('#mail-form button[type=submit]');
+  await until(async () => /This email looks dangerous[\s\S]*uses a free mailbox/.test(await main.innerText('#mail-result')), 'the result');
+  await shot(main, 'app-email-paste');
+  await main.fill('#mail-text', '');
+  await main.fill('#mail-from', '');
+  await main.click('#mail > summary');
 });
 
 await test('Deep Scan asks for a key first; pages cannot reach the internet or leave the app', async () => {
@@ -251,7 +291,7 @@ await test('pausing stops the checks, and links still open', async () => {
   await until(() => openedLinks().length === before + 1, 'the browser');
   writeFileSync(join(folder, 'later.pdf.exe'), 'dummy');
   await sleep(2000);
-  assert.equal(page('report'), undefined);
+  assert.ok(!page('report'));
 });
 
 await test('the browser engine connected to nobody', async () => {

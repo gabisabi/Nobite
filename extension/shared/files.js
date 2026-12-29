@@ -359,5 +359,5 @@
     return `${value < 10 ? value.toFixed(1).replace(/\.0$/, '') : Math.round(value)} ${units[unit]}`;
   }
 
-  root.files = Object.freeze({ checkDownload, checkFile, addReason, fingerprint, sizeText, baseName, LIMITS });
+  root.files = Object.freeze({ checkDownload, checkFile, addReason, fingerprint, sizeText, baseName, LIMITS, LABELS });
 })();

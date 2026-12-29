@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Check an email – Nobite</title>
+  <link rel="icon" href="../icons/icon32.png">
+  <link rel="stylesheet" href="../files/files.css">
+  <script src="../shared/heuristics.js" defer></script>
+  <script src="../shared/files.js" defer></script>
+  <script src="../shared/dangers.js" defer></script>
+  <script src="../shared/text_signals.js" defer></script>
+  <script src="../shared/email.js" defer></script>
+  <script src="../shared/report_view.js" defer></script>
+  <script src="../shared/email_view.js" defer></script>
+  <script src="../shared/storage.js" defer></script>
+  <script src="email.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="brand"><img src="../icons/icon32.png" alt="" width="24" height="24"> Nobite</p>
+    <h1 id="headline">Is this email a scam?</h1>
+    <p class="lead" id="lead">Nobite looks at who sent it, where its links go, what is attached and what it asks for. The email stays on this device: it is not saved or sent anywhere.</p>
+
+    <section id="setup" hidden>
+      <button type="button" class="pl-button pl-primary" id="open-setup">Finish setup</button>
+    </section>
+
+    <div id="tool" hidden>
+      <section id="report" aria-live="polite" hidden></section>
+      <div id="form"></div>
+    </div>
+
+    <p class="fine">These are patterns, and the wording check only knows English. They can be wrong in both directions, so a clean result does not prove that an email is honest.</p>
+  </main>
+</body>
+</html>

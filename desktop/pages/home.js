@@ -1,13 +1,13 @@
 /** pages/home.js — setup and the main window. All state lives in main.js. */
 'use strict';
-const { heuristics: H, report: R } = globalThis.Nobite;
+const { heuristics: H, report: R, emailView: V } = globalThis.Nobite;
 const { h } = R;
 const $ = (id) => document.getElementById(id);
 const ask = (name, input) => globalThis.nobite.call(name, input);
 
 const SWITCHES = [
   ['links', 'Links from other programs', 'Discord, email, documents and others'],
-  ['copied', 'Links you copy', 'A warning opens if one looks risky'],
+  ['copied', 'Links and messages you copy', 'A warning opens if one looks risky'],
   ['downloads', 'New downloads', 'Name, source and what is inside'],
   ['startup', globalThis.words.startup, `Waits ${globalThis.words.place}`],
 ];
@@ -15,6 +15,7 @@ const SWITCHES = [
 let turn = 0; // a slow answer must not overwrite a newer one
 
 R.applyStyles(document);
+V.applyStyles();
 $('switches').append(...SWITCHES.map(([name, title, detail]) =>
   h('label.row', {}, h('span', {}, h('b', {}, title), h('small', {}, detail)),
     h('input', { type: 'checkbox', role: 'switch', id: `switch-${name}`, onchange: (event) => ask('home:switch', { name, on: event.target.checked }) }))));
@@ -29,7 +30,15 @@ async function refresh() {
   const { agreed, switches } = state;
   $('setup').hidden = agreed;
   $('tool').hidden = $('master-box').hidden = !agreed;
-  if (!agreed) return;
+  if (!agreed) {
+    // Asked again after an update: say why, and keep the earlier choices.
+    if (state.agreedBefore && !$('setup').dataset.filled) {
+      $('setup').dataset.filled = 'yes';
+      $('setup-lead').textContent = 'Nobite can now check emails and messages you copy too, so it needs your agreement again. It stays off until then.';
+      for (const name of ['copied', 'downloads', 'startup']) $(`setup-${name}`).checked = switches[name];
+    }
+    return;
+  }
 
   $('master').checked = !switches.paused;
   $('master-label').textContent = switches.paused ? 'Paused' : 'On';
@@ -54,6 +63,15 @@ async function refresh() {
 }
 
 function wire() {
+  const mail = V.createEmailCheck({
+    lists: async () => ({ allow: (await ask('home:state')).trusted }), main: '.pl-button.pl-primary.pl-small', other: '.pl-button.pl-small',
+    show(result) {
+      $('mail-problem').textContent = result && !result.ok ? result.error : '';
+      $('mail-result').replaceChildren(...(result?.ok ? [h('h2', {}, V.HEADLINES[result.level]), V.renderEmail(result)] : []));
+      if (result?.ok) $('mail-result').scrollIntoView({ block: 'start' });
+    },
+  });
+  $('mail-form').append(mail.form);
   $('agree').addEventListener('click', () => ask('home:agree', { copied: $('setup-copied').checked, downloads: $('setup-downloads').checked, startup: $('setup-startup').checked }));
   $('master').addEventListener('change', () => ask('home:switch', { name: 'paused', on: !$('master').checked }));
   $('make-default').addEventListener('click', () => ask('home:defaults'));

@@ -5,7 +5,7 @@
  */
 (() => {
   'use strict';
-  const { heuristics: H, files: F, report: R } = globalThis.Nobite;
+  const { heuristics: H, files: F, email: E, report: R, emailView: V } = globalThis.Nobite;
   const $ = (id) => document.getElementById(id);
   const NONE = { allow: [], block: [], ratings: {} };
   const EXAMPLES = [
@@ -14,9 +14,16 @@
     ['Disguised file', 'https://files.example/invoice.pdf.exe'],
     ['Normal link', 'https://en.wikipedia.org/wiki/Fishing'],
   ];
+  // Made up. The addresses end in .example, which nobody can register.
+  const EMAILS = [
+    ['Fake account warning', 'PayPal Support <secure.desk88@gmail.com>', 'Dear customer,\n\nWe noticed unusual activity and your account has been limited. Verify your account within 24 hours or it will be closed:\nhttps://accounts-check.example/login\n\nPayPal Security Team'],
+    ['Boss needs gift cards', 'Anna Smith <ceo.office@outlook.com>', 'Hi, are you available? I am in a meeting and can not talk.\n\nI need you to buy 5 gift cards for a client today. Scratch the back and send me the codes. I will reimburse you.'],
+    ['Normal email', 'Tom Baker <tom@bakery.example>', 'Hey, are we still on for lunch tomorrow? I can pick you up at noon.\n\nThe menu is here: https://bakery.example/menu'],
+  ];
   let turn = 0; // a slow file check must not replace a newer result
 
   R.applyStyles(document);
+  V.applyStyles();
 
   const show = (...nodes) => $('result').replaceChildren(...nodes);
   const problem = (text) => show(R.h('p.pl-none', {}, text));
@@ -45,9 +52,48 @@
     button.dataset.link = link;
     return button;
   }));
+  // ───────────── Link, email or file ─────────────
+
+  const mail = V.createEmailCheck({
+    lists: () => NONE, main: '.button.solid', other: '.button',
+    show(result) { turn++; if (!result) problem('Checking…'); else if (!result.ok) problem(result.error); else { show(V.renderEmail(result)); $('result').scrollIntoView({ block: 'start' }); } },
+  });
+  $('panel-email').append(mail.form);
+  $('mail-examples').append(...EMAILS.map(([label, from, text]) => R.h('button', { type: 'button', onclick: () => mail.example(text, from) }, label)));
+
+  const tabs = [...document.querySelectorAll('.modes [role=tab]')];
+  function choose(tab) {
+    for (const other of tabs) {
+      other.setAttribute('aria-selected', String(other === tab));
+      other.tabIndex = other === tab ? 0 : -1;
+      $(other.getAttribute('aria-controls')).hidden = other !== tab;
+    }
+  }
+  function openTab(tab) {
+    if (tab.getAttribute('aria-selected') === 'true') return;
+    choose(tab);
+    if (tab.id === 'tab-link') checkLink();
+    else { turn++; problem(tab.id === 'tab-email' ? 'Paste an email, or pick an example above.' : 'Choose a file to see what it really is.'); }
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => openTab(tab));
+    tab.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      openTab(next);
+      next.focus();
+    });
+  });
+  function take(file) {
+    const isMail = E.isEmailFile(file.name);
+    choose($(isMail ? 'tab-email' : 'tab-file'));
+    if (isMail) mail.check(file); else checkFile(file);
+  }
+
   $('check').addEventListener('submit', (event) => { event.preventDefault(); checkLink(); });
   $('pick').addEventListener('click', () => $('file').click());
-  $('file').addEventListener('change', () => { const [file] = $('file').files; if (file) checkFile(file); $('file').value = ''; });
+  $('file').addEventListener('change', () => { const [file] = $('file').files; if (file) take(file); $('file').value = ''; });
 
   // Accept a dropped file anywhere: the browser would open it otherwise.
   const tool = document.querySelector('.tool');
@@ -58,7 +104,7 @@
     if (!hasFile(event)) return;
     event.preventDefault();
     tool.classList.remove('over');
-    if (event.dataTransfer.files[0]) checkFile(event.dataTransfer.files[0]);
+    if (event.dataTransfer.files[0]) take(event.dataTransfer.files[0]);
   });
 
   checkLink();

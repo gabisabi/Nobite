@@ -6,7 +6,7 @@
  * the name and source are known until the user drops the file here.
  */
 'use strict';
-const { files: F, report: R, storage: S, createDeepScan } = globalThis.Nobite;
+const { files: F, email: E, emailView: V, report: R, storage: S, createDeepScan } = globalThis.Nobite;
 const { h } = R;
 const $ = (id) => document.getElementById(id);
 
@@ -16,6 +16,7 @@ let download = null; // the entry this page was opened for
 let turn = 0;        // a slow check must not overwrite a newer one
 
 R.applyStyles(document);
+V.applyStyles();
 start();
 
 async function start() {
@@ -60,8 +61,9 @@ function listOthers(downloads) {
 
 function show(result) {
   document.title = `${result.label}: ${R.visible(result.name)} – Nobite`;
-  $('headline').textContent = HEADLINES[result.level];
-  $('report').replaceChildren(R.renderFile(result, F.sizeText));
+  const mail = result.kind === 'email';
+  $('headline').textContent = (mail ? V.HEADLINES : HEADLINES)[result.level];
+  $('report').replaceChildren(mail ? V.renderEmail(result) : R.renderFile(result, F.sizeText));
   $('report').hidden = false;
   $('deep-scan').replaceChildren();
   $('status').textContent = '';
@@ -78,11 +80,12 @@ async function check(file) {
   const { ratings } = S.contentConfig(state, '');
   // The address is only known for the download this page was opened for.
   const same = download && F.baseName(file.name) === download.result.name && file.size === download.result.size;
-  const result = await F.checkFile(file, { allow: state.lists.allow, block: state.lists.block, ratings });
+  const lists = { allow: state.lists.allow, block: state.lists.block, ratings };
+  const result = E.isEmailFile(file.name) ? await E.checkEmailFile(file, lists) : await F.checkFile(file, lists);
   if (mine !== turn) return;
   if (!result.ok) { $('headline').textContent = 'Nobite could not read that'; $('lead').textContent = result.error; return; }
   S.addStats({ filesChecked: 1 });
-  if (same) {
+  if (same && result.kind !== 'email') {
     result.source = download.result.source;
     const origin = download.result.reasons.find((reason) => reason.id === 'source');
     if (origin) F.addReason(result, origin);

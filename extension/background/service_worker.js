@@ -282,8 +282,8 @@ const PAGE_MESSAGES = {
   },
   async 'stats:add'({ delta }) {
     // Rule counters come from harvest() only.
-    const { linksChecked, threatsWarned, spamHidden, popupsHidden } = delta ?? {};
-    await S.addStats({ linksChecked, threatsWarned, spamHidden, popupsHidden });
+    const { linksChecked, mailsChecked, threatsWarned, spamHidden, popupsHidden } = delta ?? {};
+    await S.addStats({ linksChecked, mailsChecked, threatsWarned, spamHidden, popupsHidden });
     return true;
   },
   'warning:open': openWarning,

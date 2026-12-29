@@ -22,7 +22,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { handler as demo } from './serve.mjs';
 
-const SECTIONS = ['setup', 'links', 'demo links', 'files', 'privacy', 'search', 'pages', 'overlays', 'popup'];
+const SECTIONS = ['setup', 'links', 'demo links', 'files', 'mail', 'privacy', 'search', 'pages', 'overlays', 'popup'];
 if (!process.env.SECTION && !process.env.ONLY) {
   const runs = await Promise.all(SECTIONS.map((section) => new Promise((done) => {
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, SECTION: section }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -86,8 +86,22 @@ function internet(request, response) {
   if (host === 'frame.example') return html('<a id="l" href="https://paypa1.example/">in a frame</a>');
   if (host === 'app.example') return html(`<iframe src="https://frame.example/" width="400" height="200"></iframe>
       <script src="https://www.google-analytics.com/a.js"></script><script src="https://www.googletagmanager.com/b.js"></script><script src="https://cdn.app.example/ok.js"></script>`);
+  if (host === 'mail.google.com') return html(GMAIL);
+  if (host === 'outlook.live.com') return html(OUTLOOK);
   html(`<h1>${host}</h1>`);
 }
+
+// Page code as two maintained libraries describe it: gmail.js and InboxSDK (2026 layout).
+const GMAIL = `<div id="list">Inbox</div><div role="main" id="view"></div><script>
+  document.title = 'Inbox (2) - me@gmail.com - Gmail';
+  const message = ({ name, address, body, file }) => '<div class="adn ads" data-message-id="#msg-f:' + Math.random().toString().slice(2) + '"><table><tr class="acZ"><td class="gF"><h3 class="iw"><span class="qu"><span class="gD" email="' + address + '" name="' + name + '">' + name + '</span></span></h3></td></tr><tr><td><div class="hb">to <span email="me@gmail.com" name="me">me</span></div></td></tr></table><div class="ii gt"><div class="a3s aiL">' + body + '</div></div>'
+    + (file ? '<div class="hq gt"><div class="aQH"><span class="aZo" download_url="application/octet-stream:' + encodeURIComponent(file) + ':https://mail.google.com/x"><span class="aV3">' + file + '</span></span></div></div>' : '') + '</div>';
+  window.show = (subject, ...messages) => { document.getElementById('view').innerHTML = subject ? '<div class="ha"><h2 class="hP">' + subject + '</h2></div>' + messages.map(message).join('') : ''; };
+</script>`;
+// Outlook's page code could not be confirmed as well; this follows its accessible labels.
+const OUTLOOK = `<div role="main" id="view"></div><script>
+  window.show = (subject, name, address, body) => { document.getElementById('view').innerHTML = '<div role="heading" aria-level="2" title="' + subject + '">' + subject + '</div><div><div><span aria-label="From: ' + name + '"><span>' + name + '&lt;' + address + '&gt;</span></span><div aria-label="To: me">me&lt;me@outlook.com&gt;</div></div><div role="document" aria-label="Message body" id="UniqueMessageBody">' + body + '</div></div>'; };
+</script>`;
 
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=test', '-keyout', join(work, 'k'), '-out', join(work, 'c')], { stdio: 'ignore' });
 const plain = createHttp(internet).listen(0, '127.0.0.1');
@@ -238,7 +252,7 @@ await test('agreeing turns everything on, once', async () => {
   assert.equal(await rulesOn(), false);
   await page.reload();
   await page.waitForSelector('#agree:visible');
-  assert.match(await page.innerText('#lead'), /now checks files too/);
+  assert.match(await page.innerText('#lead'), /now checks the emails you open too/);
 });
 
 // Every other test starts after setup.
@@ -250,7 +264,7 @@ section = 'links';
 
 await test('hover badge shows verdict and real domain, only after pointing', async () => {
   const page = await open(base);
-  assert.equal((await shadow(page)).count, 0, 'nothing is added to an idle page');
+  assert.doesNotMatch(await shadowText(page), /Danger \d/, 'no badge before pointing');
   await page.hover('a[href="https://paypa1.example/signin"]');
   await until(async () => /Danger 75\s+paypa1\.example/.test(await shadowText(page)), 'danger badge');
   await shot(page, 'badge-danger', { clip: { x: 0, y: 180, width: 900, height: 260 } });
@@ -284,6 +298,31 @@ await test('every demo link: safe ones navigate, risky ones never reach the netw
 });
 
 section = 'links';
+await test('dangerous links on a page are pointed out by themselves', async () => {
+  const page = await open(base);
+  await until(async () => /Danger:\s+\d+ links on this page look dangerous/.test(await shadowText(page)), 'the note');
+  const marked = () => page.evaluate(() => [...document.links].filter((link) => link.style.outlineStyle === 'dashed').map((link) => link.href));
+  const links = await marked();
+  assert.ok(links.includes('https://paypa1.example/signin') && !links.includes('https://support.google.com/') && !links.includes('https://bit.ly/__nobite__dummy__'), links.join());
+  await page.mouse.click(120, 800 - 32); // unfold the note
+  await until(async () => (await shadow(page)).has('Show'), 'the list');
+  await shot(page, 'page-links');
+  await page.evaluate(() => { document.body.style.marginTop = '4000px'; });
+  await press(page, 'Show');
+  await until(() => page.evaluate(() => scrollY > 1000), 'scrolling to the link');
+  await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<a href="https://arnazon-login.example/">late</a>'); scrollBy(0, 200); });
+  await until(async () => (await marked()).includes('https://arnazon-login.example/'), 'a link added later');
+  // Allowing the site, or switching links off, takes the marks away.
+  await setSettings({ shields: { links: false } });
+  await until(async () => !(await marked()).length, 'no marks');
+  await until(async () => !/on this page look/.test(await shadowText(page)), 'no note');
+  await setSettings({ shields: { links: true } });
+  await until(async () => (await marked()).length >= links.length, 'marks again');
+  const plain = await open('https://plain.example/');
+  await sleep(900);
+  assert.equal((await shadow(plain)).count, 0, 'nothing is added to a page without them');
+});
+
 await test('caution dialog: Go Back, Inspect and Open Anyway', async () => {
   const page = await open(base);
   const link = 'a[href="https://bit.ly/__nobite__dummy__"]';
@@ -495,6 +534,140 @@ await test('Check a file: verdicts, hidden characters, and Deep Scan by fingerpr
   await worker.evaluate(() => Nobite.storage.setVirusTotalKey(''));
 });
 
+await test('Check an email: pasted with its hidden links, saved with its files, and nothing leaves', async () => {
+  const dash = await popup('');
+  const [page] = await Promise.all([context.waitForEvent('page'), dash.click('#check-email')]);
+  await page.waitForSelector('#mail-text');
+  assert.match(page.url(), /\/email\/email\.html$/);
+  await shot(page, 'email-page', { fullPage: true });
+  seen.length = 0;
+  vt.calls.length = 0;
+  const title = (wanted) => until(async () => (await page.innerText('#headline')) === wanted, wanted);
+
+  // Pasting is enough. The visible text is harmless; only the HTML shows where the link goes.
+  await page.evaluate(() => {
+    const box = document.getElementById('mail-text'), data = new DataTransfer();
+    data.setData('text/plain', 'Hello, your statement is ready. View it here: https://www.paypal.com/');
+    data.setData('text/html', '<p>Hello, your statement is ready. View it here: <a href="https://paypa1.example/x">https://www.paypal.com/</a></p><img src="https://plain.example/pixel.gif">');
+    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    box.value = data.getData('text/plain');
+  });
+  await title('This email looks dangerous');
+  assert.match(await page.innerText('#report'), /Danger[\s\S]*What to do\nDo not click its links[\s\S]*A link in it looks dangerous[\s\S]*Links in it \(1\)\nDanger\nhttps:\/\/paypa1\.example\/x/);
+
+  await page.fill('#mail-text', 'Are we still on for lunch tomorrow? Let me know if that works for you!');
+  await page.fill('#mail-from', 'PayPal <desk88@gmail.com>');
+  await page.press('#mail-from', 'Enter');
+  await until(async () => /uses a free mailbox/.test(await page.innerText('#report')), 'the sender');
+  await page.fill('#mail-from', 'Tom <tom@bakery.example>');
+  await page.press('#mail-from', 'Enter');
+  await title('No warning signs in this email');
+  assert.match(await page.innerText('#report'), /not proof that the email is honest/);
+
+  const file = (name, content) => page.setInputFiles('#mail-file', { name, mimeType: '', buffer: Buffer.from(content) });
+  await file('saved.eml', 'From: "PayPal Support" <desk88@gmail.com>\r\nReply-To: refunds <x@mailer.example>\r\nSubject: <img src=x onerror=alert(1)> Your account has been limited\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=b\r\n\r\n--b\r\nContent-Type: text/html\r\n\r\n<p>Dear customer, verify your account within 24 hours.</p><img src="https://plain.example/pixel.gif"><script src="https://plain.example/x.js"></script><a href="https://plain.example/go">Verify</a>\r\n--b\r\nContent-Type: application/pdf; name="Invoice.pdf.exe"\r\nContent-Disposition: attachment\r\n\r\nMZ dummy\r\n--b--\r\n');
+  await title('This email looks dangerous');
+  const report = await page.innerText('#report');
+  assert.match(report, /<img src=x onerror=alert\(1\)> Your account/);
+  assert.match(report, /Answers go to\s+refunds x@mailer\.example/);
+  assert.match(report, /Links in it \(1\)\nNothing odd by itself\nhttps:\/\/plain\.example\/go\nShown as “Verify”/);
+  assert.match(report, /Files in it \(1\)\nDanger\nInvoice\.pdf\.exe/);
+  await shot(page, 'email-danger', { fullPage: true });
+  await file('note.eml', 'just text');
+  await title('Nobite could not check that');
+  assert.equal(await page.isVisible('#report'), false);
+
+  // The same saved email dropped on “Check a file”.
+  const files = await context.newPage();
+  await files.goto(`chrome-extension://${id}/files/files.html`);
+  await files.setInputFiles('#picker', { name: 'saved.eml', mimeType: '', buffer: Buffer.from('From: "PayPal" <x@gmail.com>\nSubject: Hi\n\nHello') });
+  await until(async () => (await files.innerText('#headline')) === 'This email looks dangerous', 'the email report');
+  assert.deepEqual(seen.filter((address) => !BROWSER_OWN.test(address)), [], 'no pictures are loaded and nothing is sent');
+  assert.deepEqual(vt.calls, []);
+});
+
+section = 'privacy';
+
+section = 'mail';
+
+const PHISH = { name: 'PayPal Support', address: 'desk88@gmail.com', body: '<p>Dear customer, your account has been limited. Verify it within 24 hours.</p><a href="https://paypa1.example/x">https://www.paypal.com/</a>', file: 'Statement.pdf.exe' };
+const LUNCH = { name: 'Tom', address: 'tom@bakery.example', body: '<p>Hello, are we still on for lunch tomorrow at noon?</p>' };
+
+await test('Gmail: an opened email is checked by itself, and a risky one opens a card', async () => {
+  await setSettings({ mailResults: 'all', shields: { mail: true } });
+  const page = await open('https://mail.google.com/mail/u/0/');
+  seen.length = 0;
+  await sleep(900);
+  assert.equal((await shadow(page)).count, 0, 'quiet on the list of emails');
+
+  await page.evaluate((mail) => show('Your account has been limited', mail), PHISH);
+  await until(async () => /This email looks dangerous/.test(await shadowText(page)), 'the card');
+  const card = await shadowText(page);
+  assert.match(card, /From\s+PayPal Support\s+desk88@\s*gmail\.com/);
+  assert.match(card, /What to do[\s\S]*free mailbox[\s\S]*Links in it \(1\)\s+Danger\s+[\s\S]*paypa1\.example[\s\S]*Files in it \(1\)\s+Danger\s+Statement\.pdf\.exe/);
+  assert.doesNotMatch(card, /on this page look/, 'one message about it, not two');
+  await until(() => page.evaluate(() => document.querySelector('.a3s a').style.outlineStyle === 'dashed'), 'the marked link');
+  await shot(page, 'gmail-danger');
+
+  await press(page, 'Less');
+  await until(async () => !/What to do/.test(await shadowText(page)), 'the small card');
+  await press(page, 'Close');
+  await until(async () => !/looks dangerous/.test(await shadowText(page)), 'closing');
+  await page.evaluate((mail) => show('Your account has been limited', mail), PHISH);
+  await sleep(1300);
+  assert.doesNotMatch(await shadowText(page), /This email looks dangerous/, 'closed stays closed');
+
+  await page.evaluate((mail) => show('Lunch', mail), LUNCH);
+  await until(async () => /No warning signs\s+in this email/.test(await shadowText(page)), 'the note for a clean email');
+  await shot(page, 'gmail-clean');
+  // A conversation: your own reply is left out, and the worst message keeps the card.
+  await page.evaluate(([a, b, c]) => show('Re: Refund', a, b, c), [LUNCH, { ...PHISH, name: 'Tax Office', file: '' }, { name: 'me', address: 'me@gmail.com', body: PHISH.body }]);
+  await until(async () => /This email looks dangerous[\s\S]*Tax Office/.test(await shadowText(page)), 'the card for the conversation');
+  await page.evaluate(() => show(''));
+  await until(async () => !/looks dangerous/.test(await shadowText(page)), 'nothing left once the email is closed');
+  await page.evaluate((mail) => show('Mine', mail), { name: 'me', address: 'me@gmail.com', body: PHISH.body });
+  await sleep(1300);
+  assert.doesNotMatch(await shadowText(page), /This email looks/);
+  assert.deepEqual(seen.filter((entry) => !BROWSER_OWN.test(entry)), [], 'nothing was requested');
+  await until(async () => (await storage('stats'))?.total.mailsChecked >= 3, 'the counter');
+});
+
+await test('Outlook on the web, and the switches for emails', async () => {
+  const page = await open('https://outlook.live.com/mail/0/');
+  const phish = () => page.evaluate((mail) => show('Your account has been limited', mail.name, mail.address, mail.body), PHISH);
+  await phish();
+  await until(async () => /This email looks dangerous[\s\S]*desk88@\s*gmail\.com[\s\S]*free mailbox/.test(await shadowText(page)), 'the card');
+  assert.match(await shadowText(page), /Subject\s+Your account has been limited/);
+
+  await setSettings({ shields: { mail: false } });
+  await until(async () => !/This email looks/.test(await shadowText(page)), 'switched off');
+  await until(async () => /link on this page looks dangerous/.test(await shadowText(page)), 'the link itself is still pointed out');
+  await setSettings({ mailResults: 'danger', shields: { mail: true } });
+  await page.evaluate((mail) => show('Lunch', mail.name, mail.address, mail.body), LUNCH);
+  await sleep(1300);
+  assert.doesNotMatch(await shadowText(page), /No warning signs/);
+  await setSettings({ mailResults: 'all' });
+});
+
+await test('emails are left alone until the user agrees to it', async () => {
+  await worker.evaluate(async () => { await chrome.storage.local.set({ consent: { version: 2, date: '2026-01-01' } }); await scheduleApply(); });
+  const page = await open('https://mail.google.com/mail/u/0/');
+  await page.evaluate((mail) => show('Your account has been limited', mail), PHISH);
+  await sleep(1300);
+  assert.equal((await shadow(page)).count, 0);
+  const welcome = await context.newPage();
+  await welcome.goto(`chrome-extension://${id}/welcome/welcome.html`);
+  await welcome.waitForSelector('#agree:visible');
+  assert.match(await welcome.innerText('#lead'), /now checks the emails you open too/);
+  await shot(welcome, 'welcome-again');
+  await welcome.uncheck('#mail');
+  await welcome.click('#agree');
+  await until(async () => /link on this page looks dangerous/.test(await shadowText(page)), 'links are checked');
+  assert.doesNotMatch(await shadowText(page), /This email looks/, 'agreed, but without emails');
+  await welcome.check('#mail');
+  await until(async () => /This email looks dangerous/.test(await shadowText(page)), 'emails as well');
+});
+
 section = 'privacy';
 
 await test('tracking parameters are stripped before the request; others are kept', async () => {
@@ -625,13 +798,14 @@ await test('Bing redirects and DuckDuckGo late results are matched to the real d
 });
 
 await test('search cleanup switches off live and leaves the page as it was', async () => {
+  await setSettings({ shields: { links: false } }); // its note about a dangerous result would stay
   const page = await open('https://www.google.com/search?q=test');
   await until(async () => (await shadow(page)).count === 6, 'rows');
   await setSettings({ shields: { search: false } });
   await until(async () => (await shadow(page)).count === 0, 'rows removed');
   assert.equal(await page.locator('[data-nobite-result]').count(), 0);
   assert.equal(await page.locator('#tads').evaluate((e) => getComputedStyle(e).opacity), '1');
-  await setSettings({ shields: { search: true } });
+  await setSettings({ shields: { search: true, links: true } });
 });
 
 // ───────────────────────── Modules 4 and 5 ─────────────────────────

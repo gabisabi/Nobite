@@ -1,6 +1,6 @@
 # Nobite privacy policy
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 **Nobite has no servers, accounts, analytics or ads. Its developer receives no data about you. Everything runs on your own device, except an optional Deep Scan, which sends an address or a file's fingerprint to VirusTotal with your own key.**
 
@@ -13,13 +13,15 @@ This part is about the browser extension. The desktop app has its own section be
 | What | Why |
 |---|---|
 | Links: their address and visible text | To check them for warning signs and show where they lead |
+| The email you open in Gmail or Outlook on the web, unless you switch this off: sender, subject, text, links and the names of attached files | To warn you about scams and fake senders |
+| An email you paste or choose on the “Check an email” page | The same |
 | Page text, countdowns and pop-ups | To point out pressure tactics and, if you turn it on, hide newsletter pop-ups |
 | Results on Google, Bing and DuckDuckGo | To dim ads, tag results and hide domains you blocked |
 | Downloads: name, size and web address, when one finishes | To warn you about disguised or risky files |
 | A file you choose or drop on the “Check a file” page: its contents | To see what it really is and look for warning signs |
 | Which of its own tracker rules fired, in which tab and when | To show counters. The browser does not tell the extension which address was involved |
 
-Nobite does not look inside downloads by itself, and never uploads a file. It does not keep a history of the pages you visit or the links you check.
+Nobite does not look inside downloads by itself, and never uploads a file. It reads only the email on your screen, not your inbox, and does not open or download its files. It does not keep a history of the pages you visit, or of the links and emails you check.
 
 ## What is stored on your device
 
@@ -55,16 +57,16 @@ The app is separate from the extension and also reads nothing until you agree in
 | What | Why |
 |---|---|
 | Links that other programs open, if you make Nobite your default browser | To check them before passing them to your real browser |
-| Copied text, once a second, if you leave this on | To check it when it is one single link. Other text is ignored, and no copy of it is kept |
+| Copied text, once a second, if you leave this on | To check it when it is a single link, or long enough to be an email or message. No copy is kept, and text that a password manager marks as secret is skipped. Version 1.2.0 checks single links only |
 | New files in your Downloads folder, if you leave this on: name, contents and the web address your browser noted for them | To warn you about disguised or risky files |
-| Files you choose, drop on Nobite or, on Windows, right-click | The same |
+| Files you choose, drop on Nobite or, on Windows, right-click, and emails you paste | The same |
 | The list of installed browsers | To know where to open links |
 
 All of this stays on your computer. The app stores your settings, the sites you trust, your chosen browser and your VirusTotal key, which Windows, the Mac’s Keychain or your Linux desktop’s password store encrypts for your account. Without a password store, the app does not save the key. The last five results are kept in memory until you quit. Deep Scan works as described above, and the app blocks every other connection. On Windows, uninstalling it deletes everything it stored. On a Mac, also delete the folder `~/Library/Application Support/Nobite`. On Linux, also delete `~/.config/Nobite` and `~/.config/autostart/nobite.desktop`.
 
 ## The website
 
-The page at https://gabisabi.github.io/Nobite/ has no cookies or analytics. The link and file check on it runs in your browser and sends nothing. GitHub hosts the page and may log visits, including IP addresses, under its own privacy statement.
+The page at https://gabisabi.github.io/Nobite/ has no cookies or analytics. The link, email and file check on it runs in your browser and sends nothing. GitHub hosts the page and may log visits, including IP addresses, under its own privacy statement.
 
 ## Sharing
 

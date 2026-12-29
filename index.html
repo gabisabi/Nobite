@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nobite link and download checker</title>
+<title>Nobite link, email and download checker</title>
 <!-- The browser enforces the promise that nothing is sent: this page may not connect anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<meta name="description" content="Nobite is a free browser extension and desktop app that checks links and downloads for signs of a scam before you open them. No account, no ads, and the checks run on your own computer.">
+<meta name="description" content="Nobite is a free browser extension and desktop app that checks links, emails and downloads for signs of a scam before you open them. No account, no ads, and the checks run on your own computer.">
 <meta property="og:title" content="Nobite">
-<meta property="og:description" content="Checks links and downloads for signs of a scam before you open them. Free, no account.">
+<meta property="og:description" content="Checks links, emails and downloads for signs of a scam before you trust them. Free, no account.">
 <meta property="og:image" content="https://gabisabi.github.io/Nobite/store/promo-marquee-1400x560.png">
 <meta property="og:url" content="https://gabisabi.github.io/Nobite/">
 <meta property="og:type" content="website">
@@ -16,12 +16,15 @@
 <meta name="theme-color" content="#f5f4f0">
 <link rel="icon" href="extension/icons/icon48.png">
 <link rel="preload" href="site/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/site.css?v=b02ceb28ea">
-<script src="extension/shared/heuristics.js?v=f9cea4c9e6" defer></script>
-<script src="extension/shared/files.js?v=d83a77b754" defer></script>
-<script src="extension/shared/dangers.js?v=11b8d057df" defer></script>
-<script src="extension/shared/report_view.js?v=44138eb9f8" defer></script>
-<script src="site/site.js?v=7102afb3f9" defer></script>
+<link rel="stylesheet" href="site/site.css?v=3b06a3084a">
+<script src="extension/shared/heuristics.js?v=44ecbded0b" defer></script>
+<script src="extension/shared/files.js?v=7b19537bb1" defer></script>
+<script src="extension/shared/dangers.js?v=ec49d72e11" defer></script>
+<script src="extension/shared/text_signals.js?v=7850c26f3e" defer></script>
+<script src="extension/shared/email.js?v=f632472181" defer></script>
+<script src="extension/shared/report_view.js?v=8efaf21f95" defer></script>
+<script src="extension/shared/email_view.js?v=04d5137a49" defer></script>
+<script src="site/site.js?v=11af679abf" defer></script>
 </head>
 <body>
 
@@ -50,7 +53,7 @@
     </div>
   </nav>
   <div class="intro">
-    <h1>Nobite checks links and downloads before you open them</h1>
+    <h1>Nobite checks links, emails and downloads before you trust them</h1>
     <p>Scams work by looking normal. Nobite is a free browser extension and desktop app that looks for the tricks they use, tells you what could go wrong, and lets you decide.</p>
     <div class="buttons">
       <a class="button solid" href="#install">Get Nobite free</a>
@@ -101,15 +104,25 @@
   <svg class="rays" viewBox="0 0 900 800" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M260 0h130L190 800H-80zM560 0h80L560 800H380zM780 0h60l40 800H720z" fill="url(#ray)"/></svg>
   <div class="tool">
     <h2>Try the real check here</h2>
-    <p>Paste a link, or pick an example. It runs in this page with the same code as the extension. Nothing is opened or sent.</p>
-    <form id="check">
-      <label for="link">Link to check</label>
-      <div class="field"><input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="https://paypa1.example/signin"><button type="submit" class="button solid">Check</button></div>
-    </form>
-    <div class="examples" id="examples" aria-label="Examples"></div>
+    <p>It runs in this page with the same code as the extension. Nothing is opened, saved or sent.</p>
+    <div class="modes" role="tablist" aria-label="What to check">
+      <button type="button" role="tab" id="tab-link" aria-controls="panel-link" aria-selected="true">Link</button><button type="button" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" tabindex="-1">Email</button><button type="button" role="tab" id="tab-file" aria-controls="panel-file" aria-selected="false" tabindex="-1">File</button>
+    </div>
+    <div role="tabpanel" id="panel-link" aria-labelledby="tab-link">
+      <form id="check">
+        <label for="link">Paste a link, or pick an example</label>
+        <div class="field"><input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="https://paypa1.example/signin"><button type="submit" class="button solid">Check</button></div>
+      </form>
+      <div class="examples" id="examples" aria-label="Example links"></div>
+    </div>
+    <div role="tabpanel" id="panel-email" aria-labelledby="tab-email" hidden>
+      <div class="examples" id="mail-examples" aria-label="Example emails"></div>
+    </div>
+    <div role="tabpanel" id="panel-file" aria-labelledby="tab-file" hidden>
+      <p class="file"><button type="button" class="button solid" id="pick">Choose a file</button> <span>Or drop one anywhere on this page. It is read on this device and never uploaded.</span></p>
+      <input type="file" id="file" hidden>
+    </div>
     <div class="result" id="result" aria-live="polite"><noscript>This check needs JavaScript.</noscript></div>
-    <p class="file"><button type="button" class="button" id="pick">Check a file instead</button> <span>It is read on this device and never uploaded.</span></p>
-    <input type="file" id="file" hidden>
   </div>
   </section>
 
@@ -129,14 +142,14 @@
   <section id="how" data-depth="220">
     <h2>How it works</h2>
     <ol class="steps">
-    <li><h3>You point at a link, or a download finishes</h3><p>Nobite looks at it right then. You do not have to open anything or press a button.</p></li>
-    <li><h3>It looks for the tricks scams use</h3><p>Look-alike names such as paypa1, text that shows a different site than the one it opens, a program disguised as a PDF, and dozens more.</p></li>
+    <li><h3>You open a page or an email, or a download finishes</h3><p>Nobite looks at it right then. You do not have to paste anything or press a button.</p></li>
+    <li><h3>It looks for the tricks scams use</h3><p>Look-alike names such as paypa1, text that shows a different site than the one it opens, a fake sender, a program disguised as a PDF, and dozens more.</p></li>
     <li><h3>Every sign adds to a risk score</h3><p>You see the score, what could go wrong and why, in plain words. Then you choose.</p></li>
   </ol>
     <div class="scale">
     <div class="safe"><b>0 to 29</b><strong>No warning signs</strong><span>It opens as normal. That is not a promise that it is safe.</span></div>
-    <div class="caution"><b>30 to 59</b><strong>Caution</strong><span>Nobite asks before a link opens, and shows the result for a file.</span></div>
-    <div class="danger"><b>60 to 100</b><strong>Danger</strong><span>The link is stopped by a full-page warning. For a file, a window opens and offers to delete it.</span></div>
+    <div class="caution"><b>30 to 59</b><strong>Caution</strong><span>Nobite asks before a link opens, and shows the result for an email or file.</span></div>
+    <div class="danger"><b>60 to 100</b><strong>Danger</strong><span>The link is marked on the page and stopped by a full-page warning. For an email, a card says what to do. For a file, a window opens and offers to delete it.</span></div>
   </div>
   </section>
   <article class="creature" data-depth="400">
@@ -178,6 +191,7 @@
     <h2>Good to know</h2>
     <dl>
     <div><dt>Is it an antivirus?</dt><dd>No. Nobite finds warning signs, not known viruses. It will miss some scams and sometimes flag an honest site, so keep your usual protection turned on.</dd></div>
+    <div><dt>Does it check my emails?</dt><dd>Yes. From version 1.3.0 the extension checks each email you open in Gmail or Outlook on the web, by itself, and tells you if it looks like a scam. It reads only the email on your screen, on your own computer, and you can switch it off. For any other mail program, paste the email above.</dd></div>
     <div><dt>Can you see what I browse?</dt><dd>No. There is no server, account or tracking. Only a Deep Scan sends anything, and it goes to VirusTotal with your own key. <a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Read the privacy policy</a>.</dd></div>
     <div><dt>What does it cost?</dt><dd>Nothing. There is no paid version.</dd></div>
     <div><dt>Can I turn parts off?</dt><dd>Yes. Each part has its own switch, and you can pause Nobite on one site or everywhere.</dd></div>
@@ -198,7 +212,7 @@
     <div class="pair">
     <article id="extension">
       <h3>Browser extension</h3>
-      <p>For Edge, Chrome and Brave. Checks links, downloads, tracking and search while you browse.</p>
+      <p>For Edge, Chrome and Brave. Checks links, emails, downloads, tracking and search while you browse.</p>
       <details id="edge" open>
         <summary>Edge</summary>
         <a class="button solid" href="https://microsoftedge.microsoft.com/addons/detail/maldpfliikhfbnedgagleihcjeffbbmi">Get it from Microsoft’s store</a>
@@ -262,7 +276,7 @@
     <p class="small">Issues are public, so leave out passwords, private links and personal details.</p>
   </div></section>
   <div class="end">
-    <div class="who"><a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="36" height="36">Nobite</a><p>Checks links and downloads for warning signs. Free and open to read.</p></div>
+    <div class="who"><a class="brand" href="#top"><img src="extension/icons/icon.svg" alt="" width="36" height="36">Nobite</a><p>Checks links, emails and downloads for warning signs. Free and open to read.</p></div>
     <div><h3>Download</h3><a href="#extension">Browser extension</a><a href="#app">Windows, Mac and Linux app</a><a href="https://github.com/gabisabi/Nobite/releases">All versions</a></div>
     <div><h3>Learn more</h3><a href="https://github.com/gabisabi/Nobite/blob/main/docs/PRIVACY.md">Privacy policy</a><a href="https://github.com/gabisabi/Nobite/blob/main/docs/LIMITATIONS.md">What it can detect</a><a href="https://github.com/gabisabi/Nobite">Source code</a></div>
     <div><h3>Contact</h3><a href="https://github.com/gabisabi/Nobite/issues/new">Report a problem</a><a href="https://github.com/gabisabi/Nobite/issues">See all reports</a></div>

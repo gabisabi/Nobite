@@ -111,7 +111,7 @@ async function buildLinux() {
   put('usr/share/applications/nobite.desktop', `[Desktop Entry]
 Type=Application
 Name=Nobite
-Comment=Checks links and downloads for warning signs
+Comment=Checks links, emails and downloads for warning signs
 Exec=/opt/Nobite/nobite --ozone-platform=x11 -- %U
 Icon=nobite
 StartupWMClass=Nobite
@@ -132,7 +132,7 @@ Recommends: libayatana-appindicator3-1
 Section: utils
 Priority: optional
 Homepage: https://gabisabi.github.io/Nobite/
-Description: Checks links and downloads for warning signs
+Description: Checks links, emails and downloads for warning signs
  Checks links that other programs open, links you copy and new downloads for
  the tricks that scams use. Everything is checked on your own computer.
 `);

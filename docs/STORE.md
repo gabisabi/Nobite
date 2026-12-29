@@ -8,7 +8,7 @@ Everything to paste or upload is on this page. Requirements were checked against
 
 1. **Try it in real Chrome** with [TESTING.md](TESTING.md). The automated tests use Chromium on Linux.
 2. **Rename this repository and make it public.** On GitHub, open Settings → General, set the repository name to `nobite`, then scroll to Danger Zone → Change visibility. The links below only work after both. Open the privacy policy link in a private window to check.
-3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.2.1.zip` you were given.
+3. **Build the upload** with `node tools/package.mjs`, or use the `nobite-1.3.0.zip` you were given.
 
 ## 1. Create the developer account
 
@@ -21,7 +21,7 @@ Open <https://chrome.google.com/webstore/devconsole>, accept the agreement and p
 
 ## 2. Upload
 
-**Add new item** → choose `nobite-1.2.1.zip`.
+**Add new item** → choose `nobite-1.3.0.zip`.
 
 ## 3. Store Listing tab
 
@@ -39,17 +39,18 @@ Open <https://chrome.google.com/webstore/devconsole>, accept the agreement and p
 
 The name and the summary come from the package. The summary is:
 
-> Checks links and downloads for warning signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.
+> Checks links, emails and downloads for scam signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.
 
 **Description**
 
 ```text
 Nobite helps you decide whether to trust a link before you click it.
 
-Point at a link and it shows the real destination. If an address uses a trick that is common in scams, such as a look-alike name, a hidden real domain or a disguised download, Nobite pauses the click and explains why.
+It works by itself: dangerous links on a page are marked, and an email you open in Gmail or Outlook on the web is checked for signs of a scam. If an address uses a trick that is common in scams, such as a look-alike name, a hidden real domain or a disguised download, Nobite pauses the click and explains why.
 
 WHAT IT DOES
-• Links: a quick check when you point at one, and a clear warning before a risky one opens
+• Links: marks dangerous ones on the page, shows the real destination when you point at one, and warns you before a risky one opens
+• Emails: checks the sender, wording, links and file names of the email you open, and says what to do. You can also paste or drop in an email from any mail program
 • Files: checks the name and source of each download, tells you the result by itself, and looks inside a file when you drop it on the “Check a file” page
 • Tracking: removes common tracking codes from addresses and blocks about 100 known trackers
 • Search: dims or hides ads and sites you do not want in results from Google, Bing and DuckDuckGo
@@ -58,12 +59,12 @@ WHAT IT DOES
 You can switch off each part, pause Nobite on one site, and keep your own lists and notes.
 
 YOUR DATA
-Free, with no account, ads or analytics. Nobite reads links and page text to check them, in your browser, after you agree to it. It keeps no history of what you visit. Files you check are never uploaded.
+Free, with no account, ads or analytics. Nobite reads links, page text and the email on your screen to check them, in your browser, after you agree to it. It keeps no history of what you visit. Emails and files you check are never uploaded. You can switch the email check off.
 
 The optional Deep Scan uses your own VirusTotal key. It sends the address, or the fingerprint of a file, to VirusTotal only when you ask, or on link warning pages if you turn that on.
 
 WHAT IT CANNOT DO
-Nobite spots warning signs. It cannot confirm that a site or file is safe, will miss some scams and will sometimes flag honest sites. It works alongside your browser's built-in protection and does not replace antivirus software.
+Nobite spots warning signs. It cannot confirm that a site, email or file is safe, will miss some scams and will sometimes flag honest ones. Scam wording is checked in English only. It works alongside your browser's built-in protection and does not replace antivirus software.
 ```
 
 **Do not add:** “blocks all phishing”, “guarantees safety”, “antivirus”, “verified safe”, “real-time threat protection”, “detects AI content”, “blocks all trackers”, or “never sends data” without mentioning Deep Scan. Google also rejects lists of brand names and words repeated more than five times without need.
@@ -73,14 +74,14 @@ Nobite spots warning signs. It cannot confirm that a site or file is safe, will 
 **Single purpose**
 
 ```text
-Nobite helps people avoid being misled into clicking. It shows where a link really goes, warns about risky links and the disguised files they download, removes tracking from addresses, and marks the ads, copycat sites and pressure tactics that push people towards a click.
+Nobite helps people avoid being misled into clicking. It shows where a link really goes, warns about risky links, the emails that carry them and the disguised files they download, removes tracking from addresses, and marks the ads, copycat sites and pressure tactics that push people towards a click.
 ```
 
 **Permission justifications**
 
 | Permission | Text |
 |---|---|
-| Host permission | `Links can appear on any page and have to be checked where they appear, before they are opened. Chrome also applies address-cleaning rules only on sites the extension has access to. Page content is processed on the device and is not sent anywhere.` |
+| Host permission | `Links can appear on any page and have to be checked where they appear, before they are opened. In Gmail and Outlook on the web, the open email is checked for signs of a scam. Chrome also applies address-cleaning rules only on sites the extension has access to. Page content is processed on the device and is not sent anywhere.` |
 | `storage` | `Saves the user's settings, allow and block lists, notes, counters and consent on the device.` |
 | `declarativeNetRequestWithHostAccess` | `Blocks known trackers and removes tracking parameters with a rule file bundled in the package. The extension does not see the requests.` |
 | `declarativeNetRequestFeedback` | `Counts how often the extension's own rules fired, to show the user what was blocked on the current page. Chrome returns rule and tab numbers, not addresses.` |
@@ -89,10 +90,11 @@ Nobite helps people avoid being misled into clicking. It shows where a link real
 
 **Remote code:** No, I am not using remote code.
 
-**Data usage.** Tick these three. Google counts data that never leaves the device, and wording in the form may differ slightly.
+**Data usage.** Tick these four. Google counts data that never leaves the device, and wording in the form may differ slightly.
 
 | Tick | Because |
 |---|---|
+| Personal communications | The email you open in Gmail or Outlook, or paste, is read, on the device only |
 | Authentication information | The user's own VirusTotal key is stored in the browser and sent to VirusTotal |
 | Web history | A Deep Scan sends the address being scanned to VirusTotal. The addresses of finished downloads are checked on the device |
 | Website content | Links, page text and files the user picks are read, on the device only. A Deep Scan of a file sends its fingerprint to VirusTotal |
@@ -120,9 +122,14 @@ No account or login is needed.
 2. Click the toolbar icon and paste this into "Paste a link to scan", then click Scan:
    [https://www.northbank.example/login](http://203.0.113.7/northbank/login)
    Expected: Danger, because the text shows a different site and the link opens a raw IP address. Nothing is opened. These addresses are reserved for documentation.
-3. Open https://example.com/?utm_source=test&page=2
+3. Click the Nobite icon, then "Check an email". Write this as the sender:
+   PayPal Support <help-desk@example.com>
+   and this as the email, then click "Check this email":
+   Dear customer, your account has been limited. Verify it within 24 hours at http://203.0.113.7/verify
+   Expected: Danger, with the reasons and what to do. The same check runs by itself when an email is opened in Gmail or Outlook on the web.
+4. Open https://example.com/?utm_source=test&page=2
    Expected: the address becomes https://example.com/?page=2
-4. Search for anything on Google, Bing or DuckDuckGo.
+5. Search for anything on Google, Bing or DuckDuckGo.
    Expected: ads are dimmed, and filter buttons and small trust tags appear.
 
 Deep Scan is optional and needs a free VirusTotal API key. Without one it sends nothing.

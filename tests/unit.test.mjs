@@ -19,8 +19,8 @@ globalThis.chrome = {
     async remove(key) { delete store[key]; },
   } },
 };
-for (const name of ['heuristics', 'files', 'dangers', 'storage', 'search_lists', 'text_signals']) require(file(`shared/${name}.js`).pathname);
-const { heuristics: H, files: F, storage: S, textSignals: T, searchLists } = globalThis.Nobite;
+for (const name of ['heuristics', 'files', 'dangers', 'storage', 'search_lists', 'text_signals', 'email']) require(file(`shared/${name}.js`).pathname);
+const { heuristics: H, files: F, storage: S, textSignals: T, searchLists, email: E } = globalThis.Nobite;
 
 const score = (href, extra = {}) => H.analyzeLink({ href, rawHref: href, ...extra });
 const ids = (result) => result.reasons.map((r) => r.id);
@@ -160,12 +160,12 @@ test('manifest: every file exists, permissions are the documented minimum', () =
   assert.equal(manifest.web_accessible_resources, undefined);
   assert.ok(manifest.description.length <= 132, 'the Web Store limit is 132 characters');
   const files = [manifest.background.service_worker, manifest.action.default_popup, ...Object.values(manifest.icons),
-    ...manifest.content_scripts.flatMap((c) => [...c.js, ...(c.css ?? [])]), 'warning/warning.html', 'welcome/welcome.html', 'files/files.html'];
+    ...manifest.content_scripts.flatMap((c) => [...c.js, ...(c.css ?? [])]), 'warning/warning.html', 'welcome/welcome.html', 'files/files.html', 'email/email.html'];
   for (const path of files) assert.ok(read(path).length, path);
 });
 
 test('no remote code, and only deep_scan.js talks to the network', () => {
-  for (const dir of ['background', 'content', 'files', 'popup', 'shared', 'warning', 'welcome']) {
+  for (const dir of ['background', 'content', 'email', 'files', 'popup', 'shared', 'warning', 'welcome']) {
     for (const name of readdirSync(file(dir))) {
       const code = read(`${dir}/${name}`);
       assert.doesNotMatch(code, /\beval\(|new Function|innerHTML|insertAdjacentHTML|document\.write/, `${dir}/${name}`);
@@ -188,7 +188,7 @@ test('storage: hostile or damaged input falls back to safe values', () => {
   const settings = S.cleanSettings({ paused: 'yes', ads: 'explode', shields: { links: false, extra: true }, __proto__: { polluted: 1 }, junk: 1 });
   assert.equal(settings.paused, false);
   assert.equal(settings.ads, 'dim');
-  assert.deepEqual(settings.shields, { links: false, files: true, privacy: true, search: true, trust: true });
+  assert.deepEqual(settings.shields, { links: false, mail: true, files: true, privacy: true, search: true, trust: true });
   assert.ok(!('junk' in settings));
   assert.deepEqual(S.cleanLists({ allow: ['a.example', 'b.example', 5, 'bad domain'], block: ['B.example'] }), { allow: ['a.example'], block: ['b.example'], pausedSites: [] });
   const notes = S.cleanNotes(JSON.parse('{"__proto__":{"rating":5},"a.example":{"rating":9,"note":" hi "},"b.example":{}}'));
@@ -420,16 +420,139 @@ test('files: fingerprint, sizes and damaged input', async () => {
   }
 });
 
+// ───────────────────────── Emails ─────────────────────────
+// All made up: .example cannot be registered, and 203.0.113.7 belongs to no one.
+
+const NO_LISTS = { allow: [], block: [], ratings: {} };
+const eml = (headers, body) => new Blob([Object.entries(headers).map(([name, value]) => `${name}: ${value}`).join('\r\n') + '\r\n\r\n' + body]);
+const page = (headers, body) => eml({ ...headers, 'MIME-Version': '1.0', 'Content-Type': 'text/html; charset=utf-8' }, body);
+const proven = (domain) => ({ 'Authentication-Results': `mx.google.com;\r\n dkim=pass header.i=@${domain};\r\n dmarc=pass (p=REJECT) header.from=${domain}` });
+const paste = (text, sender = '', html = []) => E.checkPasted({ text, html, sender }, NO_LISTS);
+const mailIs = async (name, checking, level, ...wanted) => {
+  const result = await checking;
+  assert.ok(result.ok, `${name}: ${result.error}`);
+  assert.equal(result.level, level, `${name}: ${result.score} ${ids(result)}`);
+  for (const id of wanted) assert.ok(ids(result).includes(id), `${name}: missing ${id}, got ${ids(result)}`);
+  return result;
+};
+const saved = (blob, lists = NO_LISTS) => E.checkEmailFile(blob, lists);
+
+test('emails: common scams are recognised', async () => {
+  await mailIs('free mailbox', saved(page({ From: '"PayPal Support" <desk88@gmail.com>', Subject: 'Your account has been limited' }, '<p>Dear customer, <a href="https://accounts-check.example/">verify your account</a> within 24 hours.</p>')), 'danger', 'sender-brand', 'mail-threat', 'mail-deadline');
+  await mailIs('look-alike sender', saved(page({ From: 'Billing <service@paypa1.example>', Subject: 'Receipt' }, '<p>Thank you.</p>')), 'danger', 'sender-domain');
+  await mailIs('another address as the name', saved(page({ From: '"service@paypal.com" <x@mailer.example>', Subject: 'Receipt' }, '<p>Thank you.</p>')), 'danger', 'sender-decoy');
+  await mailIs('foreign letters', saved(page({ From: `=?utf-8?B?${Buffer.from('РауРаl Support').toString('base64')}?= <x@mailer.example>`, Subject: 'Hi' }, '<p>Thank you.</p>')), 'danger', 'sender-letters');
+  await mailIs('link text lies', saved(page({ From: 'Ann <ann@friend.example>', Subject: 'Look' }, '<a href="http://203.0.113.7/x">https://www.paypal.com/</a>')), 'danger', 'mail-link');
+  await mailIs('password field', saved(page({ From: 'IT <it@company.example>', Subject: 'Sign in' }, '<form action="https://plain.example/a"><input name=p type=password></form>')), 'danger', 'mail-form');
+  await mailIs('blackmail', paste('I hacked your device and recorded you through your webcam. Send $900 in Bitcoin within 48 hours or I will send the video to all your contacts.'), 'danger', 'mail-blackmail');
+  await mailIs('gift cards', paste('I am in a meeting and need you to buy 5 gift cards. Scratch the back and send me the codes.', 'Anna Smith <office@outlook.com>'), 'danger', 'mail-gift-cards');
+  await mailIs('wallet', paste('To keep your wallet active, please enter your 12-word recovery phrase on the page below: https://wallet-sync.example/'), 'danger', 'mail-wallet');
+  await mailIs('fortune', paste('I am barrister John. My late client left an inheritance of $10.5 million. Reply with your full name so we can transfer the money.'), 'caution', 'mail-fortune');
+  await mailIs('bank change', paste('Please note that our bank details have changed. Please pay the invoice into the new account below. Kind regards', 'Accounts <accounts@supplier.example>'), 'caution', 'mail-bank-change');
+  await mailIs('fake bill', paste('Your subscription renewed for $399.99. If you did not authorize this payment, call us at +1 (800) 555-0199 to cancel.', 'PayPal <service@paypal.com>'), 'caution', 'mail-callback');
+  await mailIs('mailbox full', paste('Your mailbox is full and 14 messages are held. Click below to keep the same password: https://upgrade.example/'), 'caution', 'mail-mailbox');
+  await mailIs('parcel fee', paste('Your parcel is waiting. An outstanding customs fee of 1.99 must be paid to schedule redelivery: https://dhl-track.top/pay', 'DHL Express <noreply@dhl-track.top>'), 'danger', 'mail-parcel', 'sender-brand');
+  await mailIs('no sender given', paste('We noticed suspicious activity on your Netflix account. Please update your details here: https://members-billing.example/start'), 'caution', 'mail-brand');
+});
+
+test('emails: honest ones stay quiet, including real security alerts', async () => {
+  await mailIs('receipt', saved(page({ From: '"service@paypal.com" <service@paypal.com>', Subject: 'Receipt', ...proven('paypal.com') }, '<p>You sent $12.00.</p><a href="https://www.paypal.com/activity">View</a>')), 'safe');
+  const alert = '<p>Suspicious sign-in to your account was blocked. Review it now, this is urgent.</p>';
+  await mailIs('proven alert', saved(page({ From: 'Google <no-reply@accounts.google.com>', Subject: 'Security alert', ...proven('accounts.google.com') }, `${alert}<a href="https://accounts.google.com/x">Check activity</a>`)), 'safe');
+  await mailIs('pasted alert that only leads to Google', paste('Suspicious sign-in to your account was blocked. Review it now, this is urgent.', 'Google <no-reply@accounts.google.com>', [`${alert}<a href="https://accounts.google.com/x">Check activity</a>`]), 'safe');
+  await mailIs('the same alert, leading elsewhere', saved(page({ From: 'Google <no-reply@accounts.google.com>', Subject: 'Security alert', ...proven('accounts.google.com') }, `${alert}<a href="https://paypa1.example/x">Check activity</a>`)), 'danger', 'mail-link', 'mail-threat');
+  await mailIs('newsletter with counted clicks', saved(page({ From: 'Garden <news@garden.example>', Subject: 'Spring' }, '<a href="https://garden.us1.list-manage.com/track/click?u=1">www.garden.example</a>')), 'safe');
+  await mailIs('friend', paste('Are we still on for lunch tomorrow? Let me know if that works for you!', 'Tom <tom.baker@gmail.com>'), 'safe');
+  await mailIs('a first name that is also a bank', paste('Are we still on for lunch tomorrow? Let me know if that works for you!', 'Chase <chase@gmail.com>'), 'safe');
+  await mailIs('a code that must not be shared', paste('Your code is 123456. Never share your verification code, and do not send us your password or card number.', 'GitHub <noreply@github.com>'), 'safe');
+  await mailIs('shop advert', paste('Buy a gift card online today and we will send the code by email. Shop now: https://gifts.example/cards', 'Gifts <hello@gifts.example>'), 'safe');
+  await mailIs('interview', paste('Congratulations! You have been selected for an interview. Please confirm the time that suits you.', 'HR <jobs@company.example>'), 'safe');
+  await mailIs('country address', paste('Your parcel will arrive tomorrow between 10 and 12. You do not have to do anything.', 'DHL <info@dhl.pl>'), 'safe', 'sender-brand');
+  await mailIs('contact form', saved(eml({ From: 'Website <form@smallshop.example>', 'Reply-To': 'Ann <ann@gmail.com>', Subject: 'New message' }, 'Hello, do you have this in blue? Have a nice day.')), 'safe', 'mail-reply');
+});
+
+test('emails: attachments are opened and checked like files', async () => {
+  const withFile = (name, content, text = 'Please see the attached file.', type = 'application/octet-stream') => saved(eml({ From: 'Supplier <hello@supplier.example>', Subject: 'Files', 'Content-Type': 'multipart/mixed; boundary="outer"' },
+    `--outer\r\nContent-Type: multipart/alternative; boundary=outer2\r\n\r\n--outer2\r\nContent-Type: text/plain\r\n\r\n${text}\r\n--outer2--\r\n--outer\r\nContent-Type: ${type}\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment;\r\n ${name}\r\n\r\n${Buffer.from(content).toString('base64').replace(/.{60}/g, '$&\r\n')}\r\n--outer--\r\n`));
+  const program = await mailIs('program', withFile('filename="Invoice.pdf.exe"', programStub(true)), 'danger', 'mail-file');
+  assert.equal(program.files[0].name, 'Invoice.pdf.exe');
+  assert.deepEqual(globalThis.Nobite.dangersIn(program).map(({ id }) => id).slice(0, 2), ['fooled', 'access']);
+  const coded = await mailIs('name in pieces', withFile("filename*0*=utf-8''r%C3%A9sum%C3%A9; filename*1*=.pdf%2Eexe", programStub(true)), 'danger', 'mail-file');
+  assert.equal(coded.files[0].name, 'résumé.pdf.exe');
+  await mailIs('web page', withFile('filename="scan.html"', '<html><body>Loading</body></html>'), 'caution', 'mail-file');
+  await mailIs('locked archive and its password', withFile('filename="docs.zip"', zip({ 'a.txt': { text: 'x', locked: true } }), 'The files are attached. The password is 1234.'), 'caution', 'mail-locked');
+  const clean = await mailIs('letter', withFile('filename="letter.pdf"', '%PDF-1.7'), 'safe');
+  assert.equal(clean.files[0].label, 'No warning signs');
+  const inner = await saved(page({ From: '"PayPal" <x@gmail.com>', Subject: 'Inner' }, '<p>Hi</p>')).then((result) => result.level);
+  assert.equal(inner, 'danger');
+  await mailIs('email inside an email', saved(eml({ From: 'Ann <ann@friend.example>', Subject: 'Is this real?', 'Content-Type': 'multipart/mixed; boundary=b' }, '--b\n\nIs this real?\n--b\nContent-Type: message/rfc822\n\nFrom: "PayPal" <x@gmail.com>\nSubject: Inner\n\nHello\n--b--')), 'danger', 'mail-file');
+});
+
+test('emails: encodings, and links hidden in the code', async () => {
+  const { html, text, headers } = E.readSource('Subject: a\nContent-Type: multipart/alternative; boundary="x"\n\nignored\n--x\nContent-Type: text/plain; charset=windows-1251\nContent-Transfer-Encoding: quoted-printable\n\n=CF=F0=E8=E2=E5=F2 your =\naccount\n--x\nContent-Type: text/html; charset=utf-8\nContent-Transfer-Encoding: base64\n\n' + Buffer.from('<b>é</b>').toString('base64') + '\n--x--\nignored');
+  assert.equal(text.trim(), 'Привет your account');
+  assert.equal(html.trim(), '<b>é</b>');
+  assert.deepEqual(headers[0], ['subject', 'a']);
+  const links = (code) => E.readHtml(code).links.map((link) => `${link.href}|${link.text.trim()}`);
+  assert.deepEqual(links('<a title=">" href=\'https://a.example/?x=1&amp;y=2\'>One <b>two</b></a>'), ['https://a.example/?x=1&y=2|One two']);
+  assert.deepEqual(links('<a " HREF = https://a.example/ >x</a>'), ['https://a.example/|x'], 'a stray quote cannot hide a link');
+  assert.deepEqual(links('<a href="&#104;ttps://a.example/"><img alt="Pay now" src=x></a>'), ['https://a.example/|Pay now']);
+  assert.deepEqual(links('<!--[if mso]><v:rect href="https://a.example/"></v:rect><![endif]-->'), ['https://a.example/|'], 'Outlook shows these');
+  assert.deepEqual(links('<!-- <a href="https://a.example/">x</a> --><style>a{}</style><area href="https://b.example/">'), ['https://b.example/|']);
+  assert.equal(E.readHtml('<style>p{}</style><p>1 < 2 &amp; 3</p>').text.trim(), '1 < 2 & 3');
+  assert.deepEqual(E.parseSender('"Smith, Ann" <ann@a.example>'), { name: 'Smith, Ann', address: 'ann@a.example', host: 'a.example' });
+  assert.deepEqual(E.parseSender('ann@a.example (Ann)'), { name: 'Ann', address: 'ann@a.example', host: 'a.example' });
+});
+
+test('emails: raw source and forwarded copies can be pasted', async () => {
+  const raw = 'Delivered-To: me@home.example\nReceived: by 2002:a05\n\tfor <me@home.example>\nMIME-Version: 1.0\nFrom: PayPal <x@gmail.com>\nSubject: Hello\n\nHello there';
+  for (const text of [raw, `Original Message\nMessage ID\t1\n\n${raw}`]) {
+    const result = await mailIs('source', paste(text), 'danger', 'sender-brand');
+    assert.equal(result.subject, 'Hello');
+  }
+  const forwarded = await mailIs('forwarded', paste('---------- Forwarded message ---------\nFrom: PayPal <x@gmail.com>\nSubject: Your receipt\n\nThank you for the payment.'), 'danger', 'sender-brand');
+  assert.match(forwarded.notes.join(), /read from the text you pasted/);
+  const claimed = await paste('PayPal <service@paypal.com>\n\nSuspicious activity on your PayPal account. Please verify it here: https://verify-now.example/');
+  assert.equal(claimed.level, 'caution', 'a sender written in the text is not believed');
+});
+
+test('emails: nothing to check is never called clean, and limits are stated', async () => {
+  for (const text of ['', 'asdf', 'hello world', 'asdf qwer zxcv asdf qwer asdf uiop hjkl vbnm asdf qwer tyui ghjk']) assert.equal((await paste(text)).ok, false, text);
+  assert.match((await paste('Hello there my friend, how are you today?', 'asdf')).error, /name@example\.com/);
+  assert.match((await saved(new Blob(['hello world']))).error, /does not look like a saved email/);
+  assert.match((await saved(new Blob([OLE]))).error, /\.msg/);
+  const german = await paste('Guten Tag, unsere neuen Angebote sind da. Entdecken Sie jetzt die schönsten Möbel für Ihr Zuhause.', 'Möbel <news@moebel.example>');
+  assert.match(german.notes.join(), /does not look English/);
+  const forged = await mailIs('forged', saved(page({ From: 'Shop <news@shop.example>', Subject: 'News', 'Authentication-Results': 'mx.google.com; spf=fail; dmarc=fail' }, '<p>Our sale is here.</p>')), 'caution', 'mail-forged');
+  assert.match(forged.reasons[0].detail, /mx\.google\.com could not confirm/);
+  const blocked = await saved(page({ From: 'Shop <news@shop.example>', Subject: 'News' }, '<p>Our sale is here.</p>'), { ...NO_LISTS, block: ['shop.example'] });
+  assert.equal(blocked.level, 'danger', 'your blocklist counts for senders too');
+});
+
+test('emails: hostile input cannot freeze the check', async () => {
+  const big = 200_000;
+  const started = Date.now();
+  for (const body of ['<'.repeat(big), '<a "'.repeat(big / 4), '<!--'.repeat(big / 4), '<a href=x>'.repeat(big / 10), '&#'.repeat(big / 2), ' '.repeat(big), '='.repeat(big), '\n'.repeat(big), '--b\n'.repeat(big / 4), 'send me '.repeat(big / 8), 'http://'.repeat(big / 7), '<style>'.repeat(big / 7), 'your account '.repeat(big / 13), '@'.repeat(big)]) {
+    await paste(body);
+    await saved(page({ From: body.replace(/\s/g, ' '), Subject: 'x' }, body));
+    await saved(eml({ From: 'a@b.example', 'Content-Type': 'multipart/mixed; boundary=b', 'Content-Transfer-Encoding': 'quoted-printable' }, body));
+  }
+  let nested = 'x';
+  for (let i = 0; i < 60; i++) nested = `Content-Type: multipart/mixed; boundary=b${i}\n\n--b${i}\n${nested}\n--b${i}--`;
+  await saved(new Blob([`From: a@b.example\n${nested}`]));
+  assert.ok(Date.now() - started < 15_000, `${Date.now() - started} ms`);
+});
+
 // ───────────────────────── Dangers ─────────────────────────
 
 const { dangersIn, dangersOf, dangersInWords, DANGER_SIGNS } = globalThis.Nobite;
 
 test('dangers: every sign the checks can report has an answer to “what could go wrong”', () => {
-  const sources = ['shared/heuristics.js', 'shared/files.js', 'shared/text_signals.js', 'content/page_hygiene.js'].map(read).join('\n');
+  const sources = ['shared/heuristics.js', 'shared/files.js', 'shared/text_signals.js', 'shared/email.js', 'content/page_hygiene.js'].map(read).join('\n');
   const used = [...sources.matchAll(/(?:\badd\((?:isMain \? \d+ : \d+, |\d+, |points, )?|\bid: |\bsignal\(|\btest\()'([a-z-]+)'/g)].map((m) => m[1]);
   const other = new Set(['low-stock', 'crowd', 'deadline', 'address']); // parts of “urgency”, and the page address, which brings its own list
   const missing = [...new Set(used)].filter((id) => !DANGER_SIGNS.includes(id) && !id.startsWith('brand-') && !other.has(id) && !H.BRANDS?.some?.((brand) => brand.id === id));
-  assert.ok(used.length > 60);
+  assert.ok(used.length > 80);
   assert.deepEqual(missing, []);
   for (const id of DANGER_SIGNS) for (const kind of ['', 'exe', 'zip', 'reg', 'apk', 'url']) for (const danger of dangersOf([{ id, kind }])) assert.ok(danger.title && danger.detail);
 });
@@ -449,6 +572,23 @@ test('dangers: they fit the file or link, and clean results have none', async ()
 });
 
 // ───────────────────────── Website ─────────────────────────
+
+test('email: an open one is judged by the sender, words, links and file names on the page', async () => {
+  const page = (text, ...links) => ({ text, links: links.map(([href, label]) => ({ href, text: label })), password: false });
+  const bad = await E.checkOpened({ sender: '"PayPal Support" <desk88@gmail.com>', subject: 'Your account has been limited', page: page('Verify it within 24 hours at https://www.paypal.com/', ['https://paypa1.example/x', 'https://www.paypal.com/']), names: ['Statement.pdf.exe'] });
+  assert.equal(bad.level, 'danger');
+  assert.deepEqual(bad.links.map((link) => link.target), ['https://paypa1.example/x'], 'the text of a link is not a second link');
+  assert.deepEqual(['sender-brand', 'mail-link', 'mail-file'].filter((id) => !bad.reasons.some((reason) => reason.id === id)), []);
+  assert.match(bad.notes.join(), /checked by name only/);
+  for (const [sender, subject, text, link] of [
+    ['"PayPal" <service@paypal.com>', 'Receipt for your payment', 'You sent a payment of $10.00 USD to Steam. If this was not you, contact us within 24 hours.', ['https://www.paypal.com/myaccount', 'View transaction']],
+    ['"Bella Bakery" <news@bellabakery.example>', 'Spring breads', 'Our spring breads are here.', ['https://bellabakery.us4.list-manage.com/track/click?u=1', 'www.bellabakery.example']],
+    ['"Outdoor Shop" <deals@outdoorshop.example>', 'Last chance: 40% off ends tonight', 'Hurry, only a few hours left! Shop now.', ['https://links.outdoorshop.example/a', 'Shop now']],
+  ]) {
+    const good = await E.checkOpened({ sender, subject, page: page(text, link), names: ['Invoice-1043.pdf'] });
+    assert.equal(good.level, 'safe', `${sender}: ${JSON.stringify(good.reasons)}`);
+  }
+});
 
 test('website: its files exist, its download links are current, and it may not connect anywhere', () => {
   const root = new URL('../', import.meta.url);

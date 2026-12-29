@@ -3,7 +3,7 @@
 const path = require('node:path');
 const { Worker } = require('node:worker_threads');
 
-const IDLE = 20_000, LONGEST = { check: 60_000, fingerprint: 600_000 };
+const IDLE = 20_000, LONGEST = { check: 60_000, mail: 10_000, fingerprint: 600_000 };
 let worker = null, idle = null, next = 1;
 const waiting = new Map();
 
@@ -40,4 +40,4 @@ function run(job, input) {
   });
 }
 
-module.exports = { check: (file, options) => run('check', { file, ...options }), fingerprint: (file) => run('fingerprint', { file }), stop };
+module.exports = { check: (file, options) => run('check', { file, ...options }), mail: (copied, options) => run('mail', { ...copied, ...options }), fingerprint: (file) => run('fingerprint', { file }), stop };

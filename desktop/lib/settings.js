@@ -9,13 +9,15 @@ const { heuristics: H } = globalThis.Nobite;
 
 // Raise this when the app starts to read, store or send something new, and update
 // the setup text in pages/home.html. Everyone is then asked again.
-const DATA_PRACTICES = 1;
+//   1  links from other programs, copied links, new downloads
+//   2  copied emails and messages
+const DATA_PRACTICES = 2;
 
 const DEFAULTS = Object.freeze({
   agreed: 0,         // the DATA_PRACTICES version the user agreed to
   paused: false,
   links: true,       // links other apps hand to Nobite
-  copied: true,      // links on the clipboard
+  copied: true,      // links, emails and messages on the clipboard
   downloads: true,   // new files in the Downloads folder
   startup: true,     // start with the computer
   browser: '',       // the program that opens links after the check

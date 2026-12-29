@@ -21,6 +21,10 @@
     remote: ['Get into your computer', 'Fake support asks to control your PC, or to be paid for a repair you do not need.'],
     money: ['Take money you cannot get back', 'Gift cards and crypto are almost never refunded.'],
     wallet: ['Empty your crypto wallet', 'Whoever has the recovery phrase owns the wallet. No real service asks for it.'],
+    // emails
+    advance: ['Take a “fee” and give you nothing', 'The promised money, prize or job does not exist.'],
+    diverted: ['Send your payment to a criminal', 'A bank transfer is hard to get back once it is sent.'],
+    identity: ['Use your details to pretend to be you', 'Passwords, codes and documents are enough to get into accounts or open new ones.'],
     // files
     access: ['Read, change or lock your files', 'A program you open can reach the same files as you.'],
     logins: ['Steal your logins', 'It can copy saved passwords and get into your accounts, games and chats.'],
@@ -49,6 +53,12 @@
     return ['access', 'logins', ...(INSTALLERS.has(ending) ? ['extras'] : [])];
   }
 
+  /** For a link or a file inside an email: “sign:kind” of the worst thing about it. */
+  function within(sign) {
+    const [id, kind = ''] = sign.split(':');
+    return dangerIds({ id, kind });
+  }
+
   const disguised = (ending) => ['fooled', ...ofProgram(ending)];
   const BY_SIGN = {
     // heuristics.js
@@ -61,17 +71,23 @@
     'zip-locked': ['unseen'], locked: ['unseen'], 'zip-nested': ['inside'], 'zip-escape': ['outside'], 'zip-bomb': ['flood'],
     'svg-code': ['fake', 'fetch'], 'html-login': ['fake'], 'html-smuggle': ['fetch', 'access'], 'html-hidden': ['fake', 'fetch'], 'html-file': ['fake'],
     'script-fetch': ['fetch', 'access'], 'pdf-launch': ['access'], 'pdf-script': ['fetch'], 'pdf-attachment': ['inside'], 'shortcut-tool': ['access', 'fetch'],
+    // email.js
+    'sender-domain': ['fake'], 'sender-decoy': ['fake'], 'sender-brand': ['fake'], 'sender-letters': ['fake'], 'mail-brand': ['fake'], 'mail-forged': ['fake'], 'mail-reply': ['identity'], 'mail-form': ['fake'],
+    'mail-link': within, 'mail-file': within, 'mail-locked': ['unseen'], 'mail-hidden': [], 'mail-greeting': [], 'mail-deadline': [],
+    'mail-threat': ['fake'], 'mail-mailbox': ['fake'], 'mail-parcel': ['fake'], 'mail-refund': ['fake'], 'mail-secrets': ['identity'], 'mail-wallet': ['wallet'],
+    'mail-blackmail': ['money'], 'mail-gift-cards': ['money'], 'mail-boss': ['money'], 'mail-callback': ['remote'], 'mail-bank-change': ['diverted'], 'mail-fortune': ['advance', 'identity'], 'mail-prize': ['advance', 'fake'], 'mail-easy-money': ['advance'],
     // text_signals.js and page_hygiene.js
     urgency: ['rush'], timer: ['rush'], copy: [], 'tech-support': ['remote', 'money'], 'crypto-doubling': ['money'], 'gift-card-payment': ['money'], 'recovery-phrase': ['wallet'],
   };
 
+  function dangerIds({ id, kind = '' }) {
+    const entry = Object.hasOwn(BY_SIGN, id) ? BY_SIGN[id] : id.startsWith('brand-') ? ['fake'] : [];
+    return typeof entry === 'function' ? entry(kind) : entry;
+  }
+
   /** The dangers that go with some signs: [{ id, title, detail }], the strongest sign first. */
   function dangersOf(reasons, limit = 4) {
-    const ids = reasons.flatMap(({ id, kind = '' }) => {
-      const entry = Object.hasOwn(BY_SIGN, id) ? BY_SIGN[id] : id.startsWith('brand-') ? ['fake'] : [];
-      return typeof entry === 'function' ? entry(kind) : entry;
-    });
-    return [...new Set(ids)].slice(0, limit).map((id) => ({ id, title: DANGERS[id][0], detail: DANGERS[id][1] }));
+    return [...new Set(reasons.flatMap(dangerIds))].slice(0, limit).map((id) => ({ id, title: DANGERS[id][0], detail: DANGERS[id][1] }));
   }
 
   /** The same for a whole result. A result without a warning has none to list. */

@@ -13,17 +13,22 @@ chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' &
 
 $('agree').addEventListener('click', async () => {
   $('agree').disabled = true;
+  await S.updateSettings((settings) => { settings.shields.mail = $('mail').checked; });
   await S.agree();
   await chrome.runtime.sendMessage({ type: 'state:apply' });
   $('status').textContent = 'Nobite is on. Reload any pages that were already open. Settings are behind its toolbar icon.';
+});
+$('mail').addEventListener('change', async () => {
+  if ((await S.load()).consented) S.updateSettings((settings) => { settings.shields.mail = $('mail').checked; });
 });
 $('decline').addEventListener('click', () => {
   $('status').textContent = 'Nobite stays off. To turn it on later, click its toolbar icon.';
 });
 
 async function show() {
-  const { consented, agreedBefore } = await S.load();
+  const { consented, agreedBefore, settings } = await S.load();
+  if (consented) $('mail').checked = settings.shields.mail;
   $('choice').hidden = consented;
-  if (!consented && agreedBefore) $('lead').textContent = 'Nobite now checks files too, so it needs your agreement again. It stays off until then.';
-  if (consented) $('lead').textContent = 'Nobite has to read links, pages and download names to check them. You agreed to this, and you can pause or remove it at any time.';
+  if (!consented && agreedBefore) $('lead').textContent = 'Nobite now checks the emails you open too, so it needs your agreement again. It stays off until then.';
+  if (consented) $('lead').textContent = 'Nobite has to read links, pages, emails and download names to check them. You agreed to this, and you can pause or remove it at any time.';
 }

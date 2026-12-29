@@ -6,7 +6,11 @@
  *     dialog. Danger opens the full-page warning, which belongs to the extension
  *     and so cannot be altered by the page.
  *
- * Links are checked only when pointed at or clicked, so an idle page costs nothing.
+ *  3. By itself: goes through the links on the page and marks the dangerous ones.
+ *     page_hygiene.js shows them in its note.
+ *
+ * Step 3 works in small slices while the page is idle, at a few moments after loading
+ * and after scrolling, instead of watching every change.
  */
 (() => {
   'use strict';
@@ -147,6 +151,75 @@
   // A scroll event can arrive just after the pointer lands on a new link, so it
   // closes a visible badge but does not cancel one that is about to open.
   addEventListener('scroll', () => { if (badge?.matches(':popover-open')) hideBadge(); }, { capture: true, passive: true });
+
+  // ───────────────────────────── The whole page ─────────────────────────────
+
+  const MOST_LINKS = 3000;
+  const found = new Map();        // link element -> { href, host, title, dangers }
+  const looked = new WeakMap();   // link element -> the address that was checked
+  let looking = false, again = false;
+
+  const idle = () => new Promise((resolve) => requestIdleCallback(resolve, { timeout: 1500 }));
+  const wanted = () => C.active('links');
+  function tell() {
+    globalThis.Nobite.dangerousLinks = [...found].map(([node, link]) => ({ node, ...link }));
+    globalThis.Nobite.onDangerousLinks?.();
+  }
+
+  function mark(node, on) {
+    if (on) node.style.setProperty('outline', '2px dashed #e5484d', 'important');
+    else { node.style.removeProperty('outline'); if (!node.getAttribute('style')) node.removeAttribute('style'); }
+  }
+
+  /** Checks links that were not checked before. Tells page_hygiene.js when the list changed. */
+  async function lookAround() {
+    if (looking) { again = true; return; }
+    if (document.hidden || !wanted()) return;
+    looking = true;
+    let changed = false;
+    for (const [node, link] of found) if (!node.isConnected || describe(node)?.href !== link.href) { mark(node, false); found.delete(node); changed = true; }
+    try {
+      const links = [...document.links].slice(0, MOST_LINKS).filter((node) => looked.get(node) !== node.href);
+      for (let start = 0; start < links.length && wanted(); start += 50) {
+        await idle();
+        for (const node of links.slice(start, start + 50)) {
+          looked.set(node, node.href);
+          const link = describe(node);
+          // The page's own address is judged once, by page_hygiene.js, not for every menu item.
+          if (!link || !node.isConnected || !node.hostname || node.hostname === C.pageHost()) continue;
+          const result = check(link);
+          if (!result.ok || result.level !== 'danger' || !(node.checkVisibility?.() ?? true)) continue;
+          mark(node, true);
+          found.set(node, { href: link.href, host: result.displayHost, title: result.reasons[0].title, dangers: globalThis.Nobite.dangersIn(result) });
+          changed = true;
+        }
+      }
+    } finally { looking = false; }
+    if (changed) tell();
+    if (again) { again = false; lookAround(); }
+  }
+
+  function forget() {
+    for (const node of found.keys()) { mark(node, false); looked.delete(node); }
+    if (found.size) { found.clear(); tell(); }
+  }
+
+  if (C.isTop) {
+    globalThis.Nobite.lookAround = lookAround; // mail_watch.js asks for it when an email opens
+    let begun = false;
+    let later = 0;
+    const begin = () => {
+      for (const seconds of [0, 2, 6, 15]) setTimeout(lookAround, seconds * 1000 + 300);
+      addEventListener('scroll', () => { clearTimeout(later); later = setTimeout(lookAround, 700); }, { capture: true, passive: true });
+      document.addEventListener('visibilitychange', () => setTimeout(lookAround, 300));
+    };
+    C.onConfig(() => {
+      // Lists and switches may have changed, so earlier answers no longer count.
+      forget();
+      for (const node of document.links) looked.delete(node);
+      if (!begun) { begun = true; if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true }); } else setTimeout(lookAround, 100);
+    });
+  }
 
   // ───────────────────────────── Interception ─────────────────────────────
 

@@ -4,8 +4,8 @@
   "manifest_version": 3,
   "name": "Nobite: Check Links Before You Click",
   "short_name": "Nobite",
-  "version": "1.2.1",
-  "description": "Checks links and downloads for warning signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
+  "version": "1.3.0",
+  "description": "Checks links, emails and downloads for scam signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
   "minimum_chrome_version": "116",
 
   "permissions": [
@@ -89,6 +89,12 @@
       "run_at": "document_start",
       "all_frames": true,
       "match_origin_as_fallback": true
+    },
+    {
+      // Checks each email that is opened in Gmail or Outlook on the web. Only there.
+      "matches": ["https://mail.google.com/*", "https://outlook.live.com/*", "https://outlook.office.com/*", "https://outlook.office365.com/*", "https://outlook.cloud.microsoft/*"],
+      "js": ["shared/files.js", "shared/text_signals.js", "shared/email.js", "shared/email_view.js", "content/mail_watch.js"],
+      "run_at": "document_idle"
     },
     {
       // Module 3. Match patterns cannot express "google.<any country>", so a glob

@@ -7,8 +7,12 @@
   <link rel="stylesheet" href="../../extension/popup/popup.css">
   <link rel="stylesheet" href="pages.css">
   <script src="../../extension/shared/heuristics.js" defer></script>
+  <script src="../../extension/shared/files.js" defer></script>
   <script src="../../extension/shared/dangers.js" defer></script>
+  <script src="../../extension/shared/text_signals.js" defer></script>
+  <script src="../../extension/shared/email.js" defer></script>
   <script src="../../extension/shared/report_view.js" defer></script>
+  <script src="../../extension/shared/email_view.js" defer></script>
   <script src="words.js" defer></script>
   <script src="home.js" defer></script>
 </head>
@@ -25,12 +29,12 @@
   <main id="setup" hidden>
     <section>
       <h2 class="big">What Nobite reads, and where it goes</h2>
-      <p class="hint">Nobite has to read links and files to check them. It stays off until you agree.</p>
+      <p class="hint" id="setup-lead">Nobite has to read links, messages and files to check them. It stays off until you agree.</p>
       <dl class="uses">
         <dt>Links other programs open</dt>
         <dd>If you make Nobite your default browser. Clean links go straight on to your real browser. Risky ones wait for your answer.</dd>
-        <dt><label class="row"><span>Links you copy</span><input type="checkbox" role="switch" id="setup-copied" checked></label></dt>
-        <dd>It looks at copied text once a second, and only checks it when it is one single link. It keeps no copy of it.</dd>
+        <dt><label class="row"><span>Links and messages you copy</span><input type="checkbox" role="switch" id="setup-copied" checked></label></dt>
+        <dd>It looks at copied text once a second. It checks a single link, and an email or message that is long enough to be a scam. It keeps no copy, and skips what a password manager copies.</dd>
         <dt><label class="row"><span>New files in your Downloads folder</span><input type="checkbox" role="switch" id="setup-downloads" checked></label></dt>
         <dd>The name, the web address it came from and what is inside. Files are never opened, changed or uploaded.</dd>
         <dt><label class="row"><span data-word="startup">Start with Windows</span><input type="checkbox" role="switch" id="setup-startup" checked></label></dt>
@@ -63,6 +67,11 @@
       </form>
       <div class="drop" id="drop"><span>Drop a file here to look inside it</span>
         <button type="button" class="pl-button pl-small" id="pick">Choose a file</button></div>
+      <details class="mail" id="mail"><summary>Check an email</summary>
+        <p class="hint">Paste it here. It is checked on <span data-word="device">this PC</span>, and not saved or sent.</p>
+        <div id="mail-form"></div>
+        <p class="problem" id="mail-problem" role="alert"></p>
+        <div id="mail-result" aria-live="polite"></div></details>
 
       <section class="block"><h2>Latest results</h2>
         <ul class="plain downloads" id="recent"></ul>

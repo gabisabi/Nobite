@@ -10,7 +10,8 @@ const { h } = R;
 const $ = (id) => document.getElementById(id);
 
 const SHIELDS = [
-  ['links', 'Link safety', 'Checks links on hover and stops risky clicks'],
+  ['links', 'Link safety', 'Marks dangerous links, stops risky clicks'],
+  ['mail', 'Email checks', 'Checks emails you open in Gmail or Outlook'],
   ['files', 'File checks', 'Checks the name and source of each download'],
   ['privacy', 'Privacy', 'Strips tracking from addresses, blocks trackers'],
   ['search', 'Search cleanup', 'Tones down ads and copycat sites in results'],
@@ -19,6 +20,7 @@ const SHIELDS = [
 const COUNTER_LABELS = [
   ['linksChecked', 'Links checked locally'],
   ['threatsWarned', 'Risky links stopped'],
+  ['mailsChecked', 'Emails checked'],
   ['filesChecked', 'Files checked'],
   ['trackersBlocked', 'Tracker requests blocked'],
   ['urlsCleaned', 'Addresses cleaned of tracking'],
@@ -29,6 +31,9 @@ const STRENGTH = [['off', 'Leave as is'], ['dim', 'Dim'], ['hide', 'Hide']];
 const FIELDS = [
   ['Links', [
     ['hoverBadge', 'Hover badge', 'Risky links are always stopped when clicked', [['external', 'Links to other sites'], ['all', 'Every link'], ['risky', 'Risky links only']]],
+  ]],
+  ['Emails', [
+    ['mailResults', 'Show results by themselves', 'When you open one in Gmail or Outlook', [['all', 'Every email'], ['risky', 'Caution and Danger'], ['danger', 'Danger only']]],
   ]],
   ['Downloads', [
     ['downloadResults', 'Show results by themselves', 'As soon as a download finishes', [['all', 'Every download'], ['risky', 'Caution and Danger'], ['danger', 'Danger only']]],
@@ -279,6 +284,7 @@ async function renderKey() {
 
 function wire() {
   for (const id of ['open-setup', 'data-use']) $(id).addEventListener('click', () => openPage('welcome/welcome.html'));
+  $('check-email').addEventListener('click', () => openPage('email/email.html'));
   $('check-file').addEventListener('click', () => openPage('files/files.html'));
   $('master').addEventListener('change', (event) => S.updateSettings((settings) => { settings.paused = !event.target.checked; }));
 

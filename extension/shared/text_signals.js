@@ -163,5 +163,5 @@
     return hasEmailField ? matches >= 1 : matches >= 2;
   }
 
-  root.textSignals = Object.freeze({ findUrgency, findScams, parseRemaining, findLowSignalCopy, isMarketingOverlay });
+  root.textSignals = Object.freeze({ quote, findUrgency, findScams, parseRemaining, findLowSignalCopy, isMarketingOverlay });
 })();

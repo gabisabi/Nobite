@@ -2,7 +2,7 @@
 
 ## The short version
 
-Nobite reads addresses, link text and page wording. It finds **patterns that scams often use**. It does not know whether a site or file is honest, is not antivirus, and does not replace the protection you already have. Keep Safe Browsing (Chrome, Brave) or SmartScreen (Edge) turned on, and your antivirus too.
+Nobite reads addresses, link text, emails and page wording. It finds **patterns that scams often use**. It does not know whether a site, email or file is honest, is not antivirus, and does not replace the protection you already have. Keep Safe Browsing (Chrome, Brave) or SmartScreen (Edge) turned on, and your antivirus too.
 
 “Safe” means a score under 30: no local red flags. It is not a verdict about the site. An address that is written correctly but does not exist, such as `asdf.asdf`, also gets it, because Nobite does not look addresses up online. If you want a stricter label, change `LEVEL_LABELS` in `shared/heuristics.js` to something like “No flags”.
 
@@ -17,6 +17,8 @@ Nobite reads addresses, link text and page wording. It finds **patterns that sca
 - Where a short link leads. Finding out would need a request.
 - What is inside a file behind a link. Before the download it only sees the name in the address.
 
+**Marked by themselves:** links rated Danger get a red dashed line, and a note lists them. Links rated Caution show it only when you point at or click them. On very long pages the first 3,000 links are checked.
+
 **Clicks it does not intercept:** right-click then “Open link in new tab”, dragging a link, form buttons, scripts that navigate without a link, links inside closed shadow roots, and addresses you type or open from another program. If such a page has a risky address, the trust shield may still show a note after it loads.
 
 **False alarms happen.** Honest downloads from unlisted sites show Caution, as do fan sites with a brand in the name. “Always trust” fixes one domain at a time.
@@ -24,6 +26,19 @@ Nobite reads addresses, link text and page wording. It finds **patterns that sca
 Domain owners are worked out with a compact suffix table instead of the full Public Suffix List, so a few unusual country endings may be split wrongly.
 
 It does not run on browser pages, the extension stores or the built-in PDF viewer.
+
+## Emails
+
+**By itself,** the extension checks an email when you open it in Gmail or Outlook on the web. It does not work in other webmail, or in mail programs such as Thunderbird or the Outlook app. For those, use “Check an email”.
+
+- **It has been tried on copies of Gmail's and Outlook's page code, not on real accounts.** Google and Microsoft change that code without notice. If no note appears when you open an email, it was not checked.
+- Scam wording is English only. In other languages it still checks links, files and the sender.
+- An address can be forged. Only a saved email shows whether your mail service could confirm the sender. Outlook on the web may leave that part out of the file it saves.
+- It knows the real addresses of a limited list of companies. A fake of one that is not listed, such as a small bank, can look clean.
+- A scam that is only a picture, or a polite first message with no request yet, shows no warning signs.
+- Attached files of an open email are checked by name only.
+- Honest emails are flagged too, for example a forwarded scam, a short link or a ZIP file.
+- Outlook's own .msg files cannot be read.
 
 ## Files
 
@@ -43,6 +58,7 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 ## Desktop app
 
 - **It can only check links the system hands to it.** That needs Nobite to be the default browser. Links clicked inside a browser stay in that browser, so use the extension there too. Apps that open links in a window of their own are not covered.
+- **It cannot see what is open in other programs,** including your mail. Reading other windows is what spyware does. Copy a message and it is checked, or save an email to Downloads. For copied messages it speaks up only for Danger, to avoid interrupting you. This part is new in version 1.3.0.
 - It looks at the Downloads folder only, and at files directly inside it.
 - It checks files after they are saved, and does not stop you from opening them.
 - It is not signed, so Windows warns about an unknown publisher, and macOS refuses to open it until you allow it in System Settings.

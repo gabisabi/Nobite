@@ -17,3 +17,5 @@
 .home select { margin-top: 8px; max-width: 100%; padding: 7px 9px; font: 13px var(--pl-font); color: var(--pl-text); background: var(--pl-raised); border: 1px solid var(--pl-line); border-radius: 7px; }
 .home select:focus-visible { outline: 2px solid var(--pl-accent); outline-offset: 1px; }
 .downloads button:disabled { cursor: default; } .downloads button:disabled:hover span:first-child { text-decoration: none; }
+.mail { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--pl-line); border-radius: 10px; }
+.mail > summary { cursor: pointer; font-weight: 600; } .mail > .hint { margin: 6px 0 12px; } #mail-result:not(:empty) { margin-top: 18px; }

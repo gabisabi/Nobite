@@ -2,7 +2,7 @@
 
 # Nobite
 
-**A free browser extension that checks links and downloads for warning signs before you open them.** It also strips tracking from addresses, tidies search results and points out pressure tactics. The checks run on your own computer, with no account, ads or tracking. Nothing is sent anywhere unless you use the optional Deep Scan with your own VirusTotal key.
+**A free browser extension that checks links, emails and downloads for warning signs before you trust them.** It also strips tracking from addresses, tidies search results and points out pressure tactics. The checks run on your own computer, with no account, ads or tracking. Nothing is sent anywhere unless you use the optional Deep Scan with your own VirusTotal key.
 
 **[Open the website](https://gabisabi.github.io/Nobite/)** to try the check on a link without installing anything.
 
@@ -30,7 +30,7 @@ If you loaded Nobite from a folder before, remove that copy on `edge://extension
 
 **If Developer mode is greyed out,** your browser is managed by a school or company that does not allow it.
 
-Nobite spots warning signs. It cannot promise that a link or file is safe, and it does not replace antivirus.
+Nobite spots warning signs. It cannot promise that a link, email or file is safe, and it does not replace antivirus.
 
 ## App for Windows, Mac and Linux (test version)
 
@@ -85,14 +85,17 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step. The desktop a
 | `extension/manifest.json` | Permissions, each with a comment saying why it is needed |
 | `extension/background/service_worker.js` | Applies settings, counts what the rules did, opens warnings, routes messages |
 | `extension/background/deep_scan.js` | VirusTotal lookup and the URLhaus / Safe Browsing hooks. The only networking code |
+| `extension/email/` | The “Check an email” page, for emails you paste or choose |
 | `extension/files/` | The “Check a file” page, also opened by itself for downloads with a warning |
 | `extension/content/common.js` | Messaging, settings snapshot and isolated UI for the content scripts |
-| `extension/content/link_shield.js` | Module 1: hover badge, click interception, in-page dialog |
+| `extension/content/mail_watch.js` | Checks each email you open in Gmail or Outlook on the web. Its selectors need updating if those pages change |
+| `extension/content/link_shield.js` | Module 1: marks dangerous links, hover badge, click interception, in-page dialog |
 | `extension/content/search_cleaner.js`, `.css` | Module 3: ads, copycat sites, block button, filter chips, trust tags |
 | `extension/content/page_hygiene.js` | Modules 4 and 5: pressure tactics, scam wording, newsletter pop-ups |
 | `extension/rules/privacy_rules.json` | Module 2: parameter stripping (ids below 1000) and tracker blocking (1000 and up) |
 | `extension/shared/heuristics.js` | Scoring engine and brand list |
 | `extension/shared/files.js` | File checks: name, source, real type and contents |
+| `extension/shared/email.js`, `email_view.js` | Email checks: sender, wording, links and files, and how the result looks |
 | `extension/shared/dangers.js` | What could go wrong, in plain words, for every sign the checks can report |
 | `extension/shared/text_signals.js` | Text patterns for Module 4 |
 | `extension/shared/search_lists.js` | Search page selectors and the copycat starter list |
@@ -103,7 +106,7 @@ Manifest V3, in plain HTML, CSS and JavaScript with no build step. The desktop a
 | `desktop/` | The desktop app: `main.js`, `pages/`, and `lib/`, where `system.js` and `browsers*.js` hold what differs between Windows, macOS and Linux. Built by `tools/build_app.mjs` |
 | `tests/`, `tools/`, `store/` | Tests and demo pages, the store packager and image generator, the store images |
 
-### How links and files are scored
+### How links, emails and files are scored
 
 Each check adds points and a reason. The total is capped at 100: under 30 is Safe (for a file, “No warning signs”), 30 to 59 is Caution, 60 and up is Danger. Your allowlist skips the checks, except the one for disguised file names, and your blocklist always warns.
 
@@ -125,6 +128,7 @@ Caution opens a dialog on the page. Danger opens a page that belongs to the exte
 | Block another tracker | Copy a line at the end of `privacy_rules.json`, with a new id |
 | Strip another parameter | Add it to **every** strip rule in `privacy_rules.json` and to `TRACKING_PARAMS` in `heuristics.js` (a test checks they match) |
 | Protect another brand | Add an entry to `BRANDS` in `heuristics.js` |
+| Fix the email check after Gmail or Outlook changes | Update the lists at the top of `mail_watch.js` |
 | Fix a search engine after a redesign | Update its selectors in `search_lists.js` and `search_cleaner.css` |
 
 ### Run the tests

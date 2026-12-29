@@ -21,20 +21,22 @@
   const H = root.heuristics;
 
   const LIST_NAMES = ['allow', 'block', 'pausedSites'];
-  const COUNTERS = ['linksChecked', 'threatsWarned', 'filesChecked', 'trackersBlocked', 'urlsCleaned', 'spamHidden', 'popupsHidden'];
+  const COUNTERS = ['linksChecked', 'threatsWarned', 'filesChecked', 'mailsChecked', 'trackersBlocked', 'urlsCleaned', 'spamHidden', 'popupsHidden'];
   const LIMITS = { listEntries: 5000, notes: 5000, noteLength: 500, importBytes: 2_000_000 };
 
   // Raise this when the extension starts to read, store or send something new, and
   // update welcome.html. Everyone is then asked again before anything runs.
   //   1  links, page text, search results, Deep Scan of addresses
   //   2  name, size and source of downloads, files the user picks, Deep Scan of fingerprints
-  const DATA_PRACTICES = 2;
+  //   3  the emails opened in Gmail and Outlook on the web
+  const DATA_PRACTICES = 3;
 
   const DEFAULT_SETTINGS = Object.freeze({
     paused: false,
-    shields: Object.freeze({ links: true, files: true, privacy: true, search: true, trust: true }),
+    shields: Object.freeze({ links: true, mail: true, files: true, privacy: true, search: true, trust: true }),
     hoverBadge: 'external',  // external | all | risky
     downloadResults: 'all',  // all | risky | danger: which results appear by themselves
+    mailResults: 'all',      // the same for emails
     ads: 'dim',              // off | dim | hide
     contentFarms: 'dim',     // off | dim | hide
     blockedResults: 'hide',  // dim | hide
@@ -48,6 +50,7 @@
   const CHOICES = {
     hoverBadge: ['external', 'all', 'risky'],
     downloadResults: ['all', 'risky', 'danger'],
+    mailResults: ['all', 'risky', 'danger'],
     ads: ['off', 'dim', 'hide'],
     contentFarms: ['off', 'dim', 'hide'],
     blockedResults: ['dim', 'hide'],

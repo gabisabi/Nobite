@@ -30,5 +30,6 @@ h1 { margin: 0 0 8px; font-size: clamp(26px, 4.4vw, 34px); line-height: 1.15; fo
 .drop p { margin: 0; color: var(--pl-dim); }
 .drop.small { padding: 22px; }
 .over .drop { border-color: var(--pl-accent); background: var(--pl-surface); }
+#form.again { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--pl-line); }
 .fine { margin: 22px 0 0; color: var(--pl-dim); font-size: 13px; max-width: 62ch; }
 @media (max-width: 640px) { main { padding-top: 20px; } .brand { margin-bottom: 14px; } .lead { margin-bottom: 18px; } }

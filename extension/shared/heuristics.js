@@ -70,7 +70,7 @@
       domains: ['apple.com', 'icloud.com', 'me.com', 'mac.com', 'apple.news', 'apple.co', 'mzstatic.com',
         'cdn-apple.com', 'itunes.com', 'appleid.com', 'icloud-content.com', 'swift.org'] },
     { id: 'paypal', name: 'PayPal', keys: ['paypal'],
-      domains: ['paypal.com', 'paypal.me', 'paypalobjects.com', 'paypal-community.com', 'paypal-corp.com', 'xoom.com', 'venmo.com'] },
+      domains: ['paypal.com', 'paypal.de', 'paypal.co.uk', 'paypal.me', 'paypalobjects.com', 'paypal-community.com', 'paypal-corp.com', 'xoom.com', 'venmo.com'] },
     { id: 'amazon', name: 'Amazon', keys: ['amazon'], generic: ['amazon'], suffixes: AMAZON_SUFFIXES,
       domains: ['amazon.com', 'amzn.to', 'amzn.com', 'a.co', 'amazonaws.com', 'aws.com', 'media-amazon.com',
         'ssl-images-amazon.com', 'primevideo.com', 'amazon.jobs', 'aboutamazon.com', 'cloudfront.net', 'amazonpay.com',
@@ -91,7 +91,7 @@
     { id: 'meta', name: 'Meta', keys: ['facebook', 'instagram', 'whatsapp', 'meta'], lookOnly: ['meta'],
       domains: ['facebook.com', 'fb.com', 'fb.me', 'fb.watch', 'fbcdn.net', 'instagram.com', 'cdninstagram.com',
         'ig.me', 'whatsapp.com', 'whatsapp.net', 'wa.me', 'messenger.com', 'm.me', 'meta.com', 'meta.ai',
-        'threads.net', 'threads.com', 'oculus.com', 'facebook.net'] },
+        'threads.net', 'threads.com', 'oculus.com', 'facebook.net', 'facebookmail.com', 'metamail.com'] },
   ];
 
   // Official hosts where *anyone* can publish. The brand is real; the content

@@ -2,6 +2,8 @@
  * content/page_hygiene.js — Module 4 (fake urgency, scam wording, low-signal
  * copy) and the optional newsletter pop-up hider from Module 5.
  *
+ * Also lists the dangerous links that link_shield.js found on the page.
+ *
  * Reads the page after it settles and shows one small, dismissible note, which
  * opens by itself when the address looks dangerous or the page reads like a scam. Each
  * finding is labelled "Heuristic Signal" and quotes its evidence. Page text
@@ -243,8 +245,17 @@
     summary:focus-visible { outline: 2px solid var(--pl-accent); border-radius: 4px; }
     ul { list-style: none; margin: 0; padding: 0 0 4px; } li { padding: 9px 0; border-top: 1px solid var(--pl-line); }
     small { display: block; color: var(--pl-caution); font-size: 12px; } p { margin: 2px 0 0; color: var(--pl-dim); overflow-wrap: anywhere; }
+    .link { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; } .link > span { min-width: 0; overflow-wrap: anywhere; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0 8px; border-top: 1px solid var(--pl-line); color: var(--pl-dim); }`;
   let surface = null;
+
+  N.onDangerousLinks = () => render(); // the list itself is N.dangerousLinks
+
+  /** Scrolls to a link and makes it stand out for a moment. */
+  function pointAt(node) {
+    node.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) node.animate([{ outlineOffset: '14px' }, { outlineOffset: '2px' }], { duration: 700, iterations: 2 });
+  }
 
   // The service worker reports a finished download that had no warning signs.
   let cleanDownload = '';
@@ -261,6 +272,14 @@
 
   function render() {
     const visible = C.active('trust') && !dismissed ? [...signals.values()] : [];
+    const links = dismissed ? [] : (N.dangerousLinks ?? []).filter((link) => !N.inCheckedMail?.(link.node));
+    if (links.length) {
+      const same = new Map(links.map((link) => [link.node.href, link]));
+      visible.push({
+        title: same.size === 1 ? 'a link on this page looks dangerous' : `${same.size} links on this page look dangerous`, level: 'danger', dangers: links.flatMap((link) => link.dangers),
+        detail: 'Marked with a red dashed line. Nobite also stops you if you click one.', links: [...same.values()],
+      });
+    }
     const popup = popupsOn() && undoPopup;
     if (!visible.length && !popup && !cleanDownload) { surface?.host.remove(); return; }
     surface ??= C.createSurface(CSS);
@@ -278,8 +297,10 @@
       const dangers = [...new Map(visible.flatMap((entry) => entry.dangers).map((danger) => [danger.id, danger])).values()];
       const details = h('details', { open: open },
         h('summary', {}, h('span.verdict', {}, worst.level === 'danger' ? 'Danger: ' : 'Caution: '), worst.title, visible.length > 1 && ` (and ${visible.length - 1} more)`),
-        h('ul', {}, ...visible.map(({ title, detail }) => h('li', {}, h('small', {}, 'Heuristic Signal'), h('b', {}, title), h('p', {}, R.visible(detail))))),
-        dangers.length > 0 && h('p.could', {}, `If this page is harmful, it could ${N.dangersInWords(dangers)}.`),
+        h('ul', {}, ...visible.map(({ title, detail, links: found }) => h('li', {}, h('small', {}, 'Heuristic Signal'), h('b', {}, title[0].toUpperCase() + title.slice(1)), h('p', {}, R.visible(detail)),
+          ...(found ?? []).slice(0, 5).map((link) => h('div.link', {}, h('span', {}, h('span.file', {}, R.visible(link.host)), h('p', {}, link.title)), small('Show', () => pointAt(link.node)))),
+          found?.length > 5 && h('p', {}, `And ${found.length - 5} more.`)))),
+        dangers.length > 0 && h('p.could', {}, `If ${visible.length === 1 && links.length ? 'such a link' : 'this page'} is harmful, it could ${N.dangersInWords(dangers)}.`),
         h('div.foot', {}, h('span', {}, 'Patterns, not proof.'), small('Dismiss', () => { dismissed = true; render(); })));
       details.addEventListener('toggle', () => { open = details.open; });
       box.append(details);

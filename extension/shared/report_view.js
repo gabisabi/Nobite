@@ -195,5 +195,5 @@
     setTimeout(() => { for (const button of buttons) button.disabled = false; }, 500);
   }
 
-  root.report = Object.freeze({ h, holdBriefly, visible, address, render, renderFile, verdict, inspect, applyStyles });
+  root.report = Object.freeze({ h, holdBriefly, visible, address, render, renderFile, verdict, dangers, why, reasons, block, inspect, applyStyles });
 })();

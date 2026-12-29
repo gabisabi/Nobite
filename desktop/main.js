@@ -5,7 +5,8 @@
  * Waits in the background and checks three things with the extension's own code:
  *   links other apps open   the system hands them over when Nobite is the default
  *                           browser. Clean ones go straight on to the real browser.
- *   links that are copied   a warning opens by itself.
+ *   links that are copied   a warning opens by itself. So it does for a copied email or
+ *                           message, but only when it looks dangerous.
  *   new downloads           name, source and contents. Every result shows by itself.
  *
  * Nothing runs before the user agrees in the first window. The app has no network
@@ -215,7 +216,11 @@ async function offerCopy(href) {
 let lastCopied = null, reading = false;
 const mark = (text) => createHash('sha256').update(text).digest('base64');
 
-/** Looks at the clipboard once a second, and only at text that is one single link. */
+/**
+ * Looks at the clipboard once a second. One single link is checked as a link, and text
+ * that is long enough to be a message is checked for scams. Anything else is left alone,
+ * and so is everything a password manager marked as secret.
+ */
 async function checkClipboard() {
   if (!active('copied') || reading) { if (!reading) lastCopied = null; return; }
   reading = true;
@@ -225,12 +230,31 @@ async function checkClipboard() {
     const first = lastCopied === null;
     if (now === lastCopied) return;
     lastCopied = now;
-    if (first || text.length > 4000 || !/^\s*https?:\/\/\S+\s*$/i.test(text)) return;
+    if (first) return;
+    if (text.length > 4000 || !/^\s*https?:\/\/\S+\s*$/i.test(text)) return void await checkCopiedMail(text);
     const result = analyze(text.trim());
     if (!result.ok || result.level === 'safe') return;
     note({ kind: 'link', name: result.displayHost, level: result.level, label: result.label });
     showReport({ kind: 'link', from: 'copied', href: text.trim(), result });
   } catch { /* another program holds the clipboard; try again next time */ } finally { reading = false; }
+}
+
+/** The formatted version of what was copied. Only this holds the real address behind each link. */
+async function copiedHtml() {
+  try {
+    const item = (await clipboard.read()).find(({ types }) => types.includes('text/html'));
+    return item ? await (await item.getType('text/html')).text() : '';
+  } catch { return ''; }
+}
+
+/** People copy all kinds of text, so this speaks up only for Danger, never for Caution. */
+async function checkCopiedMail(text) {
+  if (text.length < 40 || text.length > 200_000 || !/\s\S+\s/.test(text.trim())) return;
+  const html = await copiedHtml();
+  const result = await checker.mail({ text, html: html && html.length < 1_000_000 ? [html] : [] }, { allow: settings.get().trusted });
+  if (!result.ok || result.level !== 'danger') return;
+  note({ kind: 'mail', name: result.subject || 'Copied email or message', level: result.level, label: result.label });
+  showReport({ kind: 'mail', from: 'copied', result });
 }
 
 async function checkPath(file, { automatic = false, pass = false } = {}) {
@@ -315,7 +339,7 @@ const CALLS = {
     const [installed, { ours }] = await Promise.all([browsers.list(), browsers.current()]);
     if (browser && !installed.some((entry) => entry.path.toLowerCase() === browser.toLowerCase())) installed.unshift({ name: path.basename(browser).replace(/\.(exe|app|desktop)$/i, ''), path: browser });
     return {
-      agreed: settings.agreed(), switches: Object.fromEntries(SWITCHES.map((name) => [name, switches[name]])), trusted, hasKey: Boolean(key),
+      agreed: settings.agreed(), agreedBefore: settings.get().agreed > 0, switches: Object.fromEntries(SWITCHES.map((name) => [name, switches[name]])), trusted, hasKey: Boolean(key),
       browsers: installed, browser: browser || installed[0]?.path || '', isDefault: ours, recent: recent.map(({ file, ...entry }) => entry), folder: system.downloadsFolder(), version: app.getVersion(),
     };
   },

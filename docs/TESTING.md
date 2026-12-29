@@ -70,7 +70,7 @@ node tests/serve.mjs
 
 Then open `http://localhost:8099`.
 
-**Module 1: links.** Hover any row for the badge. Click a Caution row: a dialog opens on the page. Click a Danger row: a full warning page opens. Try **Go Back Safely** and **Inspect Only (No Open)** on both, then middle-click a Danger row to see the warning in its own tab. The rows marked safe open normally.
+**Module 1: links.** The Danger rows get a red dashed line, and a note at the bottom left lists them. Hover any row for the badge. Click a Caution row: a dialog opens on the page. Click a Danger row: a full warning page opens. Try **Go Back Safely** and **Inspect Only (No Open)** on both, then middle-click a Danger row to see the warning in its own tab. The rows marked safe open normally.
 
 **Module 2: privacy.** Open `https://example.com/?utm_source=test&fbclid=123&page=2`. The address bar should end up as `https://example.com/?page=2`. Then visit a large news site and open the popup: it lists what was blocked on that page. If a site misbehaves, use **Pause on this site**.
 
@@ -89,6 +89,8 @@ In the popup, choose **Rate or add a note** and give a site 1 or 2. Links to it 
 
 **File checks.** Nothing here can run or do harm. Open Notepad, type a few words and save the file as `invoice.pdf.exe` (with **Save as type** set to **All files**). Then click the Nobite icon, press **Check a file** and drop it in. Expected: Danger, “Disguised as a .pdf file”. Delete the file afterwards. An ordinary photo or PDF should show “No warning signs”. Then download any small ZIP: a window opens by itself with Caution and lists what could go wrong. Download a picture: a short note says it has no warning signs.
 
+**Email checks.** Open any email in Gmail or Outlook on the web. A short note says it has no warning signs, or a card opens with what to do. To see a warning without waiting for a scam, send yourself an email with the text `Dear customer, your account has been limited. Verify it within 24 hours: https://paypa1.example/x` and open it. The address does not exist. If nothing appears, press **Check an email** in the popup and paste it there.
+
 **Module 5: dashboard.** Turn on **Hide newsletter pop-ups** in Settings. The newsletter demo should lose its pop-up and offer **Show it**, while the paywall, login and cookie demos keep theirs. Switch each shield and the main switch off and on. In Lists & notes, export a backup, remove an entry and import the file again (importing opens a full tab, because a file window closes the popup).
 
 **Deep Scan (optional).** Scan any address in the popup, press **Deep Scan with VirusTotal** and paste your own free key. Use a public address such as `https://example.com/`, because VirusTotal receives it.
@@ -99,9 +101,10 @@ In the popup, choose **Rate or add a note** and give a site 1 or 2. Links to it 
 2. Paste `https://example.com/` into a notes program, Discord or an email to yourself and click it there. It should open in your normal browser as usual.
 3. Do the same with `https://paypa1.example/signin`. Nobite should ask first, and **Do Not Open** should leave it closed. The address does not exist, so nothing can load.
 4. Copy `https://paypa1.example/signin`. A warning should open by itself.
-5. Save the Notepad file `invoice.pdf.exe` from the file check above into **Downloads**. A warning should open by itself.
-6. On Windows, right-click any file (on Windows 11, choose **Show more options** first) and press **Check with Nobite**. Elsewhere, open Nobite and choose or drop a file.
-7. Restart the computer. The Nobite icon should be next to the clock on Windows (perhaps behind the small arrow) and in the menu bar on a Mac. Some Linux desktops do not show such icons.
+5. Copy `Dear customer, your account has been limited. Verify it within 24 hours: https://paypa1.example/x`. A warning should open by itself (version 1.3.0 and later).
+6. Save the Notepad file `invoice.pdf.exe` from the file check above into **Downloads**. A warning should open by itself.
+7. On Windows, right-click any file (on Windows 11, choose **Show more options** first) and press **Check with Nobite**. Elsewhere, open Nobite and choose or drop a file.
+8. Restart the computer. The Nobite icon should be next to the clock on Windows (perhaps behind the small arrow) and in the menu bar on a Mac. Some Linux desktops do not show such icons.
 
 To undo it all, choose your old browser as the default again and uninstall Nobite like any other app.
 
