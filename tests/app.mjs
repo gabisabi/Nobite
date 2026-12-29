@@ -65,7 +65,7 @@ function connectionsIn(file) {
   if (onLinux) assert.ok(events.some((event) => event.type === request), 'the log shows requests');
   return events.filter((event) => event.type === attempt).map((event) => event.params?.address).filter(Boolean);
 }
-const start = () => electron.launch({ executablePath: program, args: [`--log-net-log=${netLog}`, ...args], env });
+const start = (...items) => electron.launch({ executablePath: program, args: [`--log-net-log=${netLog}`, ...args, ...(items.length ? ['--', ...items] : [])], env });
 let app = await start();
 const problems = [];
 const watch = (page) => { page.on('pageerror', (error) => problems.push(String(error))); page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); }); };
@@ -121,6 +121,28 @@ await test('agreeing turns the checks on', async () => {
   connections.push(...connectionsIn(netLog)); // the next start overwrites the log
   // Elsewhere the list comes from the system, so set the stand-in by hand.
   writeFileSync(join(profile, 'settings.json'), JSON.stringify({ ...settings(), browser: onLinux ? '' : browser }));
+  app = await start();
+  app.on('window', watch);
+  await until(() => page('home'), 'the main window again');
+});
+
+await test('after an update that reads something new, links still open and Nobite asks again', async () => {
+  await app.close();
+  connections.push(...connectionsIn(netLog));
+  const before = settings();
+  writeFileSync(join(profile, 'settings.json'), JSON.stringify({ ...before, agreed: 1 }));
+  app = await start('https://plain.example/after-update');
+  app.on('window', watch);
+  const window = await until(() => page('home'), 'the window that asks');
+  await window.waitForSelector('#agree:visible');
+  await until(() => openedLinks().includes('https://plain.example/after-update'), 'the browser');
+  await window.click('#agree');
+  await window.waitForSelector('#tool:visible');
+  assert.equal(settings().agreed, 2);
+  writeFileSync(join(profile, 'settings.json'), JSON.stringify(before));
+  await app.close();
+  connections.push(...connectionsIn(netLog));
+  rmSync(opened);
   app = await start();
   app.on('window', watch);
   await until(() => page('home'), 'the main window again');
