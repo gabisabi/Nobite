@@ -43,7 +43,13 @@ Names ending in `.example` are reserved and belong to nobody. `192.0.2.10` and `
 | Raw IP address | `http://192.0.2.10/login` | Caution |
 | Disguised IP address | `http://3221225994/` | Danger |
 | Raw IPv6 address | `http://[2001:db8::1]/` | Caution |
-| Too many subdomains | `https://a.b.c.d.dummy.example/` | Caution |
+| Many subdomains and login words | `https://a.b.c.d.secure-login.example/` | Caution |
+| Ending that comes too early | `https://www.dummy-shop.com.session.example/` | Caution |
+| Name made of alarm words | `https://secure-login-verify.example/` | Caution |
+| Company name plus alarm words | `https://dhl-parcel-fee.example/pay` | Caution |
+| Page on a home connection service | `https://_nobite-dummy.duckdns.org/` | Caution |
+| Page hidden in a system folder | `https://dummy.example/wp-content/uploads/login.php` | Caution |
+| Real address copied into the path | `https://dummy.example/www.paypal.com/signin` | Caution |
 | Often-abused ending (.tk) | `https://_nobite-dummy.tk/` | Caution |
 | Often-abused ending (.zip) | `https://_nobite-dummy.zip/` | Caution |
 | Program download | `https://downloads.example/setup.exe` | Caution |

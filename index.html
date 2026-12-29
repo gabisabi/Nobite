@@ -17,11 +17,13 @@
 <link rel="icon" href="extension/icons/icon48.png">
 <link rel="preload" href="site/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css?v=3b06a3084a">
-<script src="extension/shared/heuristics.js?v=44ecbded0b" defer></script>
-<script src="extension/shared/files.js?v=7b19537bb1" defer></script>
-<script src="extension/shared/dangers.js?v=ec49d72e11" defer></script>
+<script src="extension/shared/heuristics.js?v=da7e5bb820" defer></script>
+<script src="extension/shared/files.js?v=a277d751b8" defer></script>
+<script src="extension/shared/dangers.js?v=3d433d46af" defer></script>
 <script src="extension/shared/text_signals.js?v=7850c26f3e" defer></script>
-<script src="extension/shared/email.js?v=f632472181" defer></script>
+<script src="extension/shared/wording_table.js?v=99b60097ca" defer></script>
+<script src="extension/shared/wording.js?v=617f1970e0" defer></script>
+<script src="extension/shared/email.js?v=71057473ee" defer></script>
 <script src="extension/shared/report_view.js?v=8efaf21f95" defer></script>
 <script src="extension/shared/email_view.js?v=04d5137a49" defer></script>
 <script src="site/site.js?v=11af679abf" defer></script>
@@ -165,7 +167,7 @@
   <p class="zone" data-depth="1000"><b>Midnight zone</b><span>1,000 m. No sunlight gets this far.</span></p>
   <article class="creature" data-depth="1200">
     <svg class="art a-angler" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><g class="d glow"><circle cx="64" cy="70" r="64" fill="url(#lure)"/></g><path class="o" pathLength="1" d="M196 92C184 34 116 14 72 56" fill="none"/><path class="o" pathLength="1" d="M150 110C212 72 314 86 356 154C378 144 402 126 436 122C424 152 424 188 442 222C406 218 380 206 356 196C324 268 220 306 130 276C92 264 62 238 48 204L64 198C104 218 154 202 180 166C152 152 112 148 84 154C98 134 124 118 150 110z"/><path class="o" pathLength="1" d="M256 200C284 214 296 242 286 266C262 256 248 228 256 200z"/><g class="d"><path d="M94 152l6 30 9-31zM118 150l6 32 9-30zM144 154l4 26 10-20zM74 203l5-36 10 41zM98 210l8-38 9 37zM124 207l8-32 9 25zM148 194l7-22 8 10z" fill="#e8f0f6"/><circle cx="178" cy="132" r="13" fill="#e8f0f6"/><circle cx="174" cy="133" r="6" fill="#0a1828"/><path d="M262 88l14-22 6 30M300 104l20-16-2 30" fill="none" stroke="#c6d7e5" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><circle class="glow" cx="66" cy="66" r="15" fill="#ff9a75"/></g></svg>
-    <div><p class="m">1,200 m</p><h3>Anglerfish</h3><p>That little light looks like food, right up to the teeth. “Claim your prize” messages are the same thing with a link on the end.</p><p class="says danger" data-link="https://paypal.com-claim-prize.example/login"><b>Danger 60</b> <code>paypal.com-claim-prize.example</code></p></div>
+    <div><p class="m">1,200 m</p><h3>Anglerfish</h3><p>That little light looks like food, right up to the teeth. “Claim your prize” messages are the same thing with a link on the end.</p><p class="says danger" data-link="https://paypal.com-claim-prize.example/login"><b>Danger 100</b> <code>paypal.com-claim-prize.example</code></p></div>
   </article>
   <article class="creature flip" data-depth="2000">
     <svg class="art a-gulper" viewBox="0 0 480 340" aria-hidden="true" fill="#10283f" stroke="#c6d7e5"><path class="o" pathLength="1" d="M398 262C444 306 474 250 440 218S376 190 402 150" fill="none"/><path class="o" pathLength="1" d="M256 132C194 100 132 72 80 70C56 70 52 94 72 102C132 116 192 142 216 176C160 180 100 196 60 232C90 288 196 300 268 238C330 218 370 232 400 264C388 218 330 172 256 132z"/><g class="d"><circle cx="92" cy="86" r="8" fill="#e8f0f6"/><circle cx="90" cy="86" r="4" fill="#0a1828"/><path d="M92 228C132 202 178 196 214 200M118 252C154 226 196 218 232 216" fill="none" stroke="#46657f" stroke-width="5" stroke-linecap="round"/><circle class="glow" cx="402" cy="146" r="30" fill="url(#tail)"/><circle class="glow" cx="402" cy="146" r="10" fill="#ef7a55"/></g></svg>

@@ -25,6 +25,7 @@
     advance: ['Take a “fee” and give you nothing', 'The promised money, prize or job does not exist.'],
     diverted: ['Send your payment to a criminal', 'A bank transfer is hard to get back once it is sent.'],
     identity: ['Use your details to pretend to be you', 'Passwords, codes and documents are enough to get into accounts or open new ones.'],
+    pills: ['Send you fake medicine, or none', 'Medicine sold this way can be harmful, and the card you pay with can be misused.'],
     // files
     access: ['Read, change or lock your files', 'A program you open can reach the same files as you.'],
     logins: ['Steal your logins', 'It can copy saved passwords and get into your accounts, games and chats.'],
@@ -65,6 +66,7 @@
     'script-url': ['hijack'], 'custom-block': [], userinfo: ['fake'], 'deceptive-text': ['fake'], homograph: ['fake'], lookalike: ['fake'], typosquat: ['fake'], 'mixed-script': ['fake'], punycode: ['fake'],
     'raw-ip': ['fake', 'hidden'], shortener: ['hidden'], 'risky-download': ofProgram, 'double-extension': disguised, 'user-content': ['fake'], 'nested-redirect': ['hidden'],
     'no-https': ['snoop'], 'low-rating': [], 'many-subdomains': ['fake'], 'risky-tld': ['fake'], 'free-hosting': ['fake'], 'many-hyphens': ['fake'], 'bait-words': ['fake'], 'odd-port': ['fake'],
+    'early-ending': ['fake'], 'home-server': ['fake'], 'random-name': ['fake'], 'system-folder': ['fake'], 'copied-address': ['fake'], 'login-page': ['fake'], 'email-inside': ['fake'],
     // files.js
     type: ofProgram, 'name-flipped': disguised, 'name-decoy': disguised, 'name-padded': disguised, 'name-hidden': ['fooled'], mismatch: (kind) => (kind ? ['fooled', 'access', 'logins'] : ['fooled']), source: ['copy'], unsigned: ['stranger'],
     macros: ['macros', 'logins'], 'remote-template': ['fetch'], embedded: ['inside'], unreadable: ['inside'], 'zip-disguise': ['fooled', 'access', 'logins'], 'zip-program': ['access', 'logins'],
@@ -76,6 +78,7 @@
     'mail-link': within, 'mail-file': within, 'mail-locked': ['unseen'], 'mail-hidden': [], 'mail-greeting': [], 'mail-deadline': [],
     'mail-threat': ['fake'], 'mail-mailbox': ['fake'], 'mail-parcel': ['fake'], 'mail-refund': ['fake'], 'mail-secrets': ['identity'], 'mail-wallet': ['wallet'],
     'mail-blackmail': ['money'], 'mail-gift-cards': ['money'], 'mail-boss': ['money'], 'mail-callback': ['remote'], 'mail-bank-change': ['diverted'], 'mail-fortune': ['advance', 'identity'], 'mail-prize': ['advance', 'fake'], 'mail-easy-money': ['advance'],
+    'mail-family': ['money'], 'mail-police': ['money', 'identity'], 'mail-pills': ['pills'], 'mail-urgent': [], 'mail-reads': ['fake', 'money'],
     // text_signals.js and page_hygiene.js
     urgency: ['rush'], timer: ['rush'], copy: [], 'tech-support': ['remote', 'money'], 'crypto-doubling': ['money'], 'gift-card-payment': ['money'], 'recovery-phrase': ['wallet'],
   };

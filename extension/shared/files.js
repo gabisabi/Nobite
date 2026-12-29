@@ -92,6 +92,9 @@
   /** Adds a finding to a finished report, for something learned separately. */
   const addReason = (result, reason) => Object.assign(result, finish(result, [...result.reasons, reason]));
 
+  // Office documents say in their ending that they may hold macros; plain .docx and .xlsx cannot.
+  const MACRO_DOCUMENT = /^(?:docm|dotm|xlsm|xltm|xlam|pptm|potm|ppsm|ppam)$/;
+
   function checkDownload({ name, size = null, url = '', allow, block, ratings }) {
     const clean = baseName(name) || 'unnamed file';
     const { ext } = nameParts(clean);
@@ -101,6 +104,7 @@
     const risk = riskOf(ext);
     if (trick) reasons.push(trick);
     else if (risk && !source.allowed) reasons.push({ id: 'type', kind: ext, points: risk[0], title: `A .${ext} file`, detail: `This is ${risk[1]}. Only open it if you asked for it and know the source.` });
+    else if (MACRO_DOCUMENT.test(ext) && !source.allowed) reasons.push({ id: 'macros', points: 30, title: 'A document that can hold macros', detail: 'Macros are small programs inside a document. Never press “Enable content” unless you know who made it and why it needs them.' });
     return finish({ name: clean, size, ext, source: source.host, type: '', contents: false, notes: [] }, reasons);
   }
 

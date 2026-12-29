@@ -8,12 +8,14 @@ Nobite reads addresses, link text, emails and page wording. It finds **patterns 
 
 ## Links
 
-**Can notice:** look-alike and misspelled names for the 11 listed brands, fake letters from other alphabets, link text that names a different site, raw or disguised IP addresses, `@` tricks, deep subdomains, often-abused endings, shorteners, and downloads whose name shows a risky type.
+**Can notice:** look-alike and misspelled names for 11 much-copied brands, the names of about 130 more companies on addresses that are not theirs, fake letters from other alphabets, link text that names a different site, raw or disguised IP addresses, `@` tricks, a well-known ending in the middle of an address, names made of alarm words, free hosting and home servers that scammers like, pages hidden in a site's system folders, often-abused endings, shorteners, and downloads whose name shows a risky type.
+
+**It misses more scam links than it notices.** In a test with 21,819 scam links it had never seen, it warned about 38 of every 100, and wrongly about 2 of every 1,000 ordinary links. [How this was measured](WORDING.md#how-well-it-works).
 
 **Cannot notice:**
 
 - A scam on a new domain with an ordinary name, or on a real site that was hacked. Both can score 0.
-- Imitations of brands outside the list, such as your bank.
+- Imitations of companies outside the list, such as a small bank.
 - Where a short link leads. Finding out would need a request.
 - What is inside a file behind a link. Before the download it only sees the name in the address.
 
@@ -33,6 +35,7 @@ It does not run on browser pages, the extension stores or the built-in PDF viewe
 
 - **It has been tried on copies of Gmail's and Outlook's page code, not on real accounts.** Google and Microsoft change that code without notice. If no note appears when you open an email, it was not checked.
 - Scam wording is English only. In other languages it still checks links, files and the sender.
+- **It misses some scams.** In tests with messages it had never seen, it noticed about 8 of 10 real phishing emails and half of the scam text messages, and wrongly warned about 1 or 2 of every 100 honest emails. New kinds of scams will be missed more often. [How this was measured](WORDING.md#how-well-it-works).
 - An address can be forged. Only a saved email shows whether your mail service could confirm the sender. Outlook on the web may leave that part out of the file it saves.
 - It knows the real addresses of a limited list of companies. A fake of one that is not listed, such as a small bank, can look clean.
 - A scam that is only a picture, or a polite first message with no request yet, shows no warning signs.

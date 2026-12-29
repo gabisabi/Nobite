@@ -9,7 +9,7 @@ const { createHash } = require('node:crypto');
 const { parentPort } = require('node:worker_threads');
 
 const shared = path.join(__dirname, '..', '..', 'extension', 'shared');
-for (const name of ['heuristics', 'files', 'text_signals', 'email']) require(path.join(shared, `${name}.js`));
+for (const name of ['heuristics', 'files', 'text_signals', 'wording_table', 'wording', 'email']) require(path.join(shared, `${name}.js`));
 const { files: F, email: E } = globalThis.Nobite;
 
 const JOBS = {
