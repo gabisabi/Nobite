@@ -655,7 +655,9 @@ test('website: its files exist, its download links are current, and it may not c
   }
   assert.equal(page, stamped(page), 'run node tools/stamp_site.mjs');
   const { version } = JSON.parse(readFileSync(new URL('desktop/package.json', root), 'utf8'));
-  for (const file of [`Nobite-Setup-${version}.exe`, `Nobite-${version}-mac-apple-silicon.zip`, `Nobite-${version}-mac-intel.zip`, `Nobite-${version}-linux.deb`]) assert.ok(links.some((link) => link.endsWith(`/v${version}/${file}`)), file);
+  for (const file of [`Nobite-Setup-${version}.exe`, `Nobite-${version}-mac-apple-silicon.zip`, `Nobite-${version}-mac-intel.zip`]) assert.ok(links.some((link) => link.endsWith(`/v${version}/${file}`)), file);
+  const linux = '1.2.0'; // the 1.3.0 release has no .deb yet; use `version` again once it does
+  assert.ok(links.some((link) => link.endsWith(`/v${linux}/Nobite-${linux}-linux.deb`)));
   assert.match(page, /connect-src 'none'/);
   // The scores printed next to the sea animals are the ones Nobite really gives.
   const shown = [...page.matchAll(/data-link="([^"]+)"><b>(\w+) (\d+)<\/b>/g)];
