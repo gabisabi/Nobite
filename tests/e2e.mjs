@@ -699,6 +699,11 @@ await test('popup scanner: same verdict as the page, Markdown and copied links',
     assert.equal((await dash.innerText('#scan-result .pl-level')).toLowerCase(), level, check);
   }
   // A link copied from an email carries its real address only in the HTML flavour.
+  for (const nonsense of ['asdf', 'hello world', '123']) {
+    await dash.fill('#scan-input', nonsense);
+    await dash.press('#scan-input', 'Enter');
+    assert.match(await dash.innerText('#scan-result'), /^That is not a web address/, nonsense);
+  }
   await dash.fill('#scan-input', '');
   await dash.evaluate(() => {
     const data = new DataTransfer();

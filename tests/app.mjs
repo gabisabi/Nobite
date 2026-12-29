@@ -209,9 +209,9 @@ await test('downloads: finished files are looked into, and a warning opens by it
 
 await test('checking by hand: links, files and nonsense', async () => {
   const main = page('home');
-  await main.fill('#scan-input', 'not a link');
+  await main.fill('#scan-input', 'asdf');
   await main.click('#scan button');
-  await until(async () => /not a valid|not web links|Paste/.test(await main.innerText('#scan-problem')), 'an explanation');
+  await until(async () => /not a web address/.test(await main.innerText('#scan-problem')), 'an explanation');
   await main.fill('#scan-input', 'https://plain.example/');
   await main.press('#scan-input', 'Enter');
   const clean = await report('No warning signs in this link');

@@ -4,7 +4,7 @@
   "manifest_version": 3,
   "name": "Nobite: Check Links Before You Click",
   "short_name": "Nobite",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Checks links and downloads for warning signs. Strips tracking, tidies search, flags pressure tactics. Runs locally, no account.",
   "minimum_chrome_version": "116",
 

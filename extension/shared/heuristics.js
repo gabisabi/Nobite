@@ -553,7 +553,7 @@
   function analyzeLink(input) {
     const href = String(input.href ?? '').trim();
     let original;
-    try { original = new URL(href); } catch { return { ok: false, error: 'That is not a valid web address.' }; }
+    try { original = new URL(href); } catch { return { ok: false, error: 'That is not a web address. Try something like example.com/page.' }; }
 
     const reasons = [];
     const add = (id, points, title, detail, kind = '') => reasons.push({ id, points, title, detail, ...(kind && { kind }) });
@@ -730,13 +730,28 @@
   function parsePastedLink(input) {
     const text = String(input ?? '').trim();
     const markdown = text.match(/^\[([^\]]*)\]\(\s*<?([^)\s>]+)>?[^)]*\)$/);
-    if (markdown) return { href: withScheme(markdown[2]), text: markdown[1] };
+    if (markdown) return { href: typedAddress(markdown[2]), text: markdown[1] };
     const html = text.match(/^<a\b[^>]*\bhref\s*=\s*["']?([^"'\s>]+)["']?[^>]*>([\s\S]*?)<\/a>$/i);
-    if (html) return { href: withScheme(html[1].replaceAll('&amp;', '&')), text: html[2].replace(/<[^>]+>/g, '') };
-    return { href: withScheme(text), text: '' };
+    if (html) return { href: typedAddress(html[1].replaceAll('&amp;', '&')), text: html[2].replace(/<[^>]+>/g, '') };
+    return { href: typedAddress(text), text: '' };
   }
-  const withScheme = (text) =>
-    (/^(https?:|javascript:|data:|vbscript:|file:|blob:|mailto:|tel:|ftp:)/i.test(text) || !text ? text : 'https://' + text.replace(/^\/+/, ''));
+
+  /**
+   * Typed text as an address, or '' if it cannot be one. Browsers accept almost anything after
+   * https://, such as "asdf", "some words" or "123", and nothing in those looks risky. Without
+   * this check they would score "Safe".
+   */
+  function typedAddress(text) {
+    if (/^(javascript|data|vbscript|file|blob|mailto|tel|ftp):/i.test(text)) return text;
+    const complete = /^https?:/i.test(text);
+    const href = complete ? text : 'https://' + text.replace(/^\/+/, '');
+    let host;
+    try { host = new URL(href).hostname.replace(/\.$/, ''); } catch { return ''; }
+    if (host.startsWith('[')) return href; // IPv6
+    // Browsers read any number as an IP address. Scams hide behind those too, but then with http:// in front.
+    if (/^\d+(\.\d+){3}$/.test(host)) return complete || /^\/*(\d+\.){3}\d+(?![\d.])/.test(text) ? href : '';
+    return /^([a-z\d_-]+\.)+[a-z][a-z\d-]*[a-z\d]$/.test(host) ? href : '';
+  }
 
   /** Breaks a URL into labelled parts for the "Inspect Only" view. Opens nothing. */
   function inspectUrl(href) {

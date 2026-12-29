@@ -21,18 +21,12 @@
   const show = (...nodes) => $('result').replaceChildren(...nodes);
   const problem = (text) => show(R.h('p.pl-none', {}, text));
 
-  /** Browsers turn “some words” into the host some%20words, which has no dot and leads nowhere. */
-  function isAddress(href) {
-    try { return /^[^%]+\.[^%]+$|^\[/.test(new URL(href).hostname); } catch { return false; }
-  }
-
   function checkLink() {
     turn++;
     const value = $('link').value.trim();
     for (const button of $('examples').children) button.setAttribute('aria-pressed', String(button.dataset.link === value));
     if (!value) return problem('Paste a link first.');
     const { href, text } = H.parsePastedLink(value);
-    if (/^https?:/i.test(href) && !isAddress(href)) return problem('That is not a web address. Try something like example.com/page.');
     const result = H.analyzeLink({ href, rawHref: href, text, ...NONE });
     if (result.ok) show(R.render(result)); else problem(result.error);
   }

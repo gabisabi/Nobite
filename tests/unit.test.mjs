@@ -125,6 +125,16 @@ test('pasted input: bare domain, Markdown and HTML links', () => {
   assert.equal(score('not a url').ok, false);
 });
 
+test('typed nonsense gets no score, and unusual but real addresses still do', () => {
+  const typed = (text) => score(H.parsePastedLink(text).href);
+  for (const text of ['', ' ', 'asdf', 'hello world', 'hello%20world', 'not a link', '???', '...', '123', '1.5', '12:30', '1.2.3', '1.2.3.4.5', 'hello.World!', 'e.g.', 'a.b', 'localhost', 'https://asdf', 'http://', '/login', '[click](asdf)', '<a href="/login">x</a>', 'C:\\Users\\me', 'example.com, thanks']) assert.equal(typed(text).ok, false, text);
+  for (const text of ['example.com', 'EXAMPLE.com', '//example.com/a', 'example.com:8080/x?y=1#z', 'münchen.de', 'xn--mnchen-3ya.de', 'пример.рф', 'a_b.example.com', 'example.com.', '192.168.1.1/admin', 'http://[::1]/', 'https://x.example/a b']) assert.equal(typed(text).ok, true, text);
+  // The tricks the box is there for must not become “not an address”.
+  assert.equal(typed('https://paypal.com@203.0.113.7/login').level, 'danger');
+  for (const text of ['http://3405803783/login', 'http://0xCB007107/', '203.0.113.7/login', 'http://203.0.113.7:8080/']) assert.notEqual(typed(text).level, 'safe', text);
+  assert.equal(typed('javascript:alert(1)').level, 'danger');
+});
+
 test('privacy rules: valid, unique, and in step with the code', () => {
   const rules = JSON.parse(read('rules/privacy_rules.json'));
   assert.equal(new Set(rules.map((r) => r.id)).size, rules.length);

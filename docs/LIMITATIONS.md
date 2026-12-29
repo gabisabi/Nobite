@@ -4,7 +4,7 @@
 
 Nobite reads addresses, link text and page wording. It finds **patterns that scams often use**. It does not know whether a site or file is honest, is not antivirus, and does not replace the protection you already have. Keep Safe Browsing (Chrome, Brave) or SmartScreen (Edge) turned on, and your antivirus too.
 
-“Safe” means a score under 30: no local red flags. It is not a verdict about the site. If you want a stricter label, change `LEVEL_LABELS` in `shared/heuristics.js` to something like “No flags”.
+“Safe” means a score under 30: no local red flags. It is not a verdict about the site. An address that is written correctly but does not exist, such as `asdf.asdf`, also gets it, because Nobite does not look addresses up online. If you want a stricter label, change `LEVEL_LABELS` in `shared/heuristics.js` to something like “No flags”.
 
 ## Links
 
