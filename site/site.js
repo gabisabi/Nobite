@@ -116,9 +116,10 @@
   }, { rootMargin: '0px 0px -22% 0px' });
   for (const animal of document.querySelectorAll('.creature')) watcher.observe(animal);
 
-  // Show the install steps for the visitor's own system first.
+  // Show the install steps for the visitor's own system and browser first.
   const system = /Mac/.test(navigator.platform) ? 'mac' : /Linux/.test(navigator.platform) ? 'linux' : 'windows';
-  for (const name of ['windows', 'mac', 'linux']) $(name).open = name === system || $(name).matches(':target');
+  const browser = /Edg\//.test(navigator.userAgent) ? 'edge' : 'chrome';
+  for (const name of ['windows', 'mac', 'linux', 'edge', 'chrome']) $(name).open = name === system || name === browser || $(name).matches(':target');
 
   // ───────────── Sound ─────────────
   // Bubbles and water, made by the browser itself, so there is no file to load.

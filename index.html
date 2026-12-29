@@ -21,7 +21,7 @@
 <script src="extension/shared/files.js?v=d83a77b754" defer></script>
 <script src="extension/shared/dangers.js?v=11b8d057df" defer></script>
 <script src="extension/shared/report_view.js?v=44138eb9f8" defer></script>
-<script src="site/site.js?v=19213e4e25" defer></script>
+<script src="site/site.js?v=f20d84a15c" defer></script>
 </head>
 <body>
 
@@ -199,14 +199,25 @@
     <article id="extension">
       <h3>Browser extension</h3>
       <p>For Edge, Chrome and Brave. Checks links, downloads, tracking and search while you browse.</p>
-      <a class="button solid" href="download/nobite.zip" download>Download nobite.zip</a>
-      <ol>
-        <li>Right-click the zip and choose <b>Extract All</b>. Keep the folder somewhere permanent.</li>
-        <li>Open <code>edge://extensions</code>, <code>chrome://extensions</code> or <code>brave://extensions</code>.</li>
-        <li>Turn on <b>Developer mode</b> and leave it on.</li>
-        <li>Click <b>Load unpacked</b> and choose the <code>nobite</code> folder.</li>
-        <li>Click <b>Agree and turn on</b>, then reload your open tabs.</li>
-      </ol>
+      <details id="edge" open>
+        <summary>Edge</summary>
+        <a class="button solid" href="https://microsoftedge.microsoft.com/addons/detail/maldpfliikhfbnedgagleihcjeffbbmi">Get it from Microsoft’s store</a>
+        <ol>
+          <li>Open the store page in Edge, click <b>Get</b> and confirm.</li>
+          <li>Click <b>Agree and turn on</b>, then reload your open tabs. Edge installs updates by itself.</li>
+        </ol>
+      </details>
+      <details id="chrome">
+        <summary>Chrome and Brave</summary>
+        <a class="button solid" href="download/nobite.zip" download>Download nobite.zip</a>
+        <ol>
+          <li>Right-click the zip and choose <b>Extract All</b>. Keep the folder somewhere permanent.</li>
+          <li>Open <code>chrome://extensions</code> or <code>brave://extensions</code>.</li>
+          <li>Turn on <b>Developer mode</b> and leave it on.</li>
+          <li>Click <b>Load unpacked</b> and choose the <code>nobite</code> folder.</li>
+          <li>Click <b>Agree and turn on</b>, then reload your open tabs.</li>
+        </ol>
+      </details>
     </article>
     <article id="app">
       <h3>App for Windows, Mac and Linux <span>test version</span></h3>

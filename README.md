@@ -8,11 +8,19 @@
 
 ## Install it
 
-Works in Chrome, Edge and Brave on a computer.
+Works in Edge, Chrome and Brave on a computer.
+
+### Edge
+
+**[Get Nobite from Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/maldpfliikhfbnedgagleihcjeffbbmi)**. Open the page in Edge, press **Get**, then press **Agree and turn on** in the page that opens. Edge installs updates by itself.
+
+If you loaded Nobite from a folder before, remove that copy on `edge://extensions`, so that you do not have it twice.
+
+### Chrome and Brave
 
 1. **[Download nobite.zip](https://raw.githubusercontent.com/gabisabi/Nobite/main/download/nobite.zip)**
 2. Right-click the file and choose **Extract All**. You get a folder called `nobite`. Keep it somewhere permanent, such as Documents, because the browser loads Nobite from it every time it starts.
-3. Open the extensions page: type `chrome://extensions` in the address bar (`edge://extensions` in Edge, `brave://extensions` in Brave).
+3. Open the extensions page: type `chrome://extensions` in the address bar (`brave://extensions` in Brave).
 4. Turn on **Developer mode**. Leave it on, or the browser switches Nobite off.
 5. Click **Load unpacked** and choose the `nobite` folder. It is the right one if `manifest.json` is directly inside it.
 6. A page opens that says what Nobite reads and sends. Click **Agree and turn on**.
