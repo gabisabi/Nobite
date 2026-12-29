@@ -48,6 +48,11 @@ test('docs: the test table and store summary match the code', () => {
     checksum.writeUInt32LE(crc32(read(name)));
     assert.ok(zipped.includes(checksum), `download/nobite.zip has an old ${name}`);
   }
+  const setup = readFileSync(new URL('../download/README.txt', import.meta.url));
+  const checksum = Buffer.alloc(4);
+  checksum.writeUInt32LE(crc32(setup));
+  assert.ok(zipped.includes(checksum), 'download/nobite.zip has an old README.txt');
+  assert.match(String(setup), /^[\x20-\x7e\r\n]+$/, 'plain letters, so every text editor shows it');
   // Google wants one more sentence than Microsoft allows. Otherwise the two policies are the same.
   const google = /\n\nNobite's use of information received through browser permissions follows the Chrome Web Store User Data Policy[^\n]*/;
   assert.match(doc('PRIVACY-CHROME.md'), google);
